@@ -60,7 +60,7 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
 
   return (
     <div className="phone sub-screen" style={{ gap: 14 }}>
-      <BackHeader title="Klávesnice" onBack={props.onBack} offline={props.offline} />
+      <BackHeader title="Klávesnice" back="control" backLabel="Zpět na ovládání" onBack={props.onBack} offline={props.offline} />
 
       <div className="kb-tabs">
         <Segmented

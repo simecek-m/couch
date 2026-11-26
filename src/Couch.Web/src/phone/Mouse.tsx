@@ -211,7 +211,7 @@ export function Mouse(props: { send: Send; onBack: () => void; offline: boolean 
 
   return (
     <div className="phone sub-screen" style={{ gap: 12 }}>
-      <BackHeader title="Myš" onBack={props.onBack} offline={props.offline} />
+      <BackHeader title="Myš" back="control" backLabel="Zpět na ovládání" onBack={props.onBack} offline={props.offline} />
       <div ref={padRef} role="application" aria-label="Touchpad" className="touchpad">
         <div className="touchpad-help">
           <span>

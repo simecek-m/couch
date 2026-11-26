@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../shared/api';
 import { AUDIO_LABELS, DISPLAY_LABELS, MODE_IDS, MODE_NAMES, STEAM_LABELS, STEP_LABELS, type ModeId, type PhoneState } from '../shared/types';
 import type { Route } from './router';
-import { PhoneHeader, TabBar } from './chrome';
+import { PhoneHeader } from './chrome';
 
 export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; offline: boolean }) {
   const { state, navigate, offline } = props;
@@ -23,9 +23,9 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
   const failures = state.lastResult && state.lastResult.mode === active ? state.lastResult.steps.filter((s) => s.status === 'failed') : [];
 
   return (
-    <div className="phone with-tabs">
-      <div className="phone-content" style={{ gap: 20, padding: '28px 20px 16px' }}>
-        <PhoneHeader host={state.host} offline={offline} />
+    <div className="phone">
+      <div className="phone-content" style={{ gap: 20, padding: '28px 20px calc(16px + env(safe-area-inset-bottom))' }}>
+        <PhoneHeader host={state.host} offline={offline} navigate={navigate} />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span className="section-label">Módy</span>
@@ -83,7 +83,6 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
           </div>
         )}
       </div>
-      <TabBar current="modes" navigate={navigate} />
     </div>
   );
 }

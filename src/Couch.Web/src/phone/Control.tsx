@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
 import type { PhoneState } from '../shared/types';
 import { Icon } from '../shared/ui';
-import { PhoneHeader, TabBar } from './chrome';
+import { BackHeader } from './chrome';
 import { hrefOf, type Route } from './router';
 
 export function Control(props: { state: PhoneState; navigate: (r: Route) => void; offline: boolean }) {
@@ -73,9 +73,9 @@ export function Control(props: { state: PhoneState; navigate: (r: Route) => void
   );
 
   return (
-    <div className="phone with-tabs">
-      <div className="phone-content" style={{ gap: 14, padding: '28px 16px 16px' }}>
-        <PhoneHeader host={state.host} offline={offline} />
+    <div className="phone sub-screen" style={{ gap: 14 }}>
+      <BackHeader title="Ovládání" back="modes" backLabel="Zpět na módy" onBack={() => navigate('modes')} offline={offline} />
+      <div className="phone-content" style={{ gap: 14 }}>
 
         <div className="volume-card">
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -100,7 +100,6 @@ export function Control(props: { state: PhoneState; navigate: (r: Route) => void
         {link('mouse', 'Myš', 'Touchpad přes celý displej', <Icon.Mouse />)}
         {link('keyboard', 'Klávesnice', 'Psaní a zkratky', <Icon.Keyboard />)}
       </div>
-      <TabBar current="control" navigate={navigate} />
     </div>
   );
 }
