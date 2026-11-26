@@ -1,0 +1,165 @@
+using Couch.Core.Automation;
+using Couch.Core.Controller;
+using Couch.Core.Modes;
+using Couch.Core.Services;
+using Couch.Core.Settings;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Couch.Core.Tests;
+
+public class AutomationTests
+{
+    private static readonly ControllerState Off = ControllerState.Disconnected;
+    private static readonly ControllerState Bt = new(ControllerConnection.Bluetooth, "DualSense");
+    private static readonly ControllerState Usb = new(ControllerConnection.Usb, "DualSense");
+
+    private static ControllerSettings Cfg(ModeChoice on = ModeChoice.Couch, ModeChoice off = ModeChoice.Desk, ConnectionFilter f = ConnectionFilter.BluetoothOnly) =>
+        new() { OnConnect = on, OnDisconnect = off, Connection = f };
+
+    [Fact]
+    public void Bluetooth_connect_and_disconnect_map_to_modes()
+    {
+        Assert.Equal(ModeId.Couch, AutomationService.Decide(Off, Bt, Cfg()));
+        Assert.Equal(ModeId.Desk, AutomationService.Decide(Bt, Off, Cfg()));
+    }
+
+    [Fact]
+    public void Cable_is_ignored_with_bluetooth_only_filter()
+    {
+        Assert.Null(AutomationService.Decide(Off, Usb, Cfg()));
+        Assert.Null(AutomationService.Decide(Usb, Off, Cfg()));
+    }
+
+    [Fact]
+    public void Cable_counts_with_any_filter()
+    {
+        Assert.Equal(ModeId.Couch, AutomationService.Decide(Off, Usb, Cfg(f: ConnectionFilter.Any)));
+        Assert.Equal(ModeId.Desk, AutomationService.Decide(Usb, Off, Cfg(f: ConnectionFilter.Any)));
+    }
+
+    [Fact]
+    public void None_choice_does_nothing()
+    {
+        Assert.Null(AutomationService.Decide(Off, Bt, Cfg(on: ModeChoice.None)));
+        Assert.Null(AutomationService.Decide(Bt, Off, Cfg(off: ModeChoice.None)));
+    }
+
+    [Fact]
+    public void Switching_between_cable_and_bluetooth_does_nothing()
+    {
+        Assert.Null(AutomationService.Decide(Bt, Usb, Cfg(f: ConnectionFilter.Any)));
+        Assert.Null(AutomationService.Decide(Usb, Bt, Cfg(f: ConnectionFilter.Any)));
+    }
+
+    [Fact]
+    public async Task Controller_events_activate_modes_but_not_already_active_one()
+    {
+        var log = new CallLog();
+        var settings = new InMemorySettingsStore();
+        var modes = new ModeService(settings, new FakeDisplay(log), new FakeAudio(log), new FakeSteam(log));
+        var controller = new FakeController();
+        using var auto = new AutomationService(controller, modes, settings);
+
+        controller.Set(ControllerConnection.Bluetooth);
+        await auto.LastActivation!;
+        Assert.Equal(ModeId.Couch, modes.ActiveMode);
+
+        // Opakované připojení při už aktivním Gauči nespustí mód znovu.
+        var calls = log.Calls.Count;
+        controller.Set(ControllerConnection.None);
+        await auto.LastActivation!;
+        Assert.Equal(ModeId.Desk, modes.ActiveMode);
+        var afterDesk = log.Calls.Count;
+        Assert.True(afterDesk > calls);
+
+        settings.Update(s => s.Controller.OnConnect = ModeChoice.Desk);
+        var last = auto.LastActivation;
+        controller.Set(ControllerConnection.Bluetooth);
+        Assert.Same(last, auto.LastActivation);
+        Assert.Equal(afterDesk, log.Calls.Count);
+    }
+}
+
+public class AutomationRetryTests
+{
+    [Fact]
+    public async Task Incomplete_activation_is_retried_on_next_controller_event()
+    {
+        var log = new CallLog();
+        var settings = new InMemorySettingsStore();
+        var display = new FakeDisplay(log) { Result = StepOutcome.Fail("TV není připojená") };
+        var modes = new ModeService(settings, display, new FakeAudio(log), new FakeSteam(log));
+        var controller = new FakeController();
+        using var auto = new AutomationService(controller, modes, settings);
+        settings.Update(s => s.Controller.OnDisconnect = ModeChoice.None);
+
+        controller.Set(ControllerConnection.Bluetooth);
+        await auto.LastActivation!;
+        Assert.False(modes.LastResult!.Ok);
+        var first = auto.LastActivation;
+
+        controller.Set(ControllerConnection.None);
+        display.Result = null;
+        controller.Set(ControllerConnection.Bluetooth);
+        Assert.NotSame(first, auto.LastActivation);
+        await auto.LastActivation!;
+        Assert.True(modes.LastResult!.Ok);
+    }
+}
+
+public class ControllerStateTrackerTests
+{
+    private static readonly ControllerState Off = ControllerState.Disconnected;
+    private static readonly ControllerState Bt = new(ControllerConnection.Bluetooth, "DualSense");
+
+    [Fact]
+    public void Change_is_reported_only_after_state_is_stable_for_two_seconds()
+    {
+        var time = new FakeTimeProvider();
+        using var t = new ControllerStateTracker(Off, time);
+        var events = new List<(ControllerState, ControllerState)>();
+        t.StableChanged += (a, b) => events.Add((a, b));
+
+        t.Observe(Bt);
+        time.Advance(TimeSpan.FromMilliseconds(1999));
+        Assert.Empty(events);
+        time.Advance(TimeSpan.FromMilliseconds(1));
+
+        Assert.Equal([(Off, Bt)], events);
+        Assert.Equal(Bt, t.Stable);
+    }
+
+    [Fact]
+    public void Bluetooth_flapping_during_power_on_reports_a_single_connect()
+    {
+        var time = new FakeTimeProvider();
+        using var t = new ControllerStateTracker(Off, time);
+        var events = new List<(ControllerState, ControllerState)>();
+        t.StableChanged += (a, b) => events.Add((a, b));
+
+        foreach (var s in new[] { Bt, Off, Bt, Off, Bt })
+        {
+            t.Observe(s);
+            time.Advance(TimeSpan.FromMilliseconds(400));
+        }
+        time.Advance(TimeSpan.FromSeconds(3));
+
+        Assert.Equal([(Off, Bt)], events);
+    }
+
+    [Fact]
+    public void Flapping_that_ends_in_original_state_reports_nothing()
+    {
+        var time = new FakeTimeProvider();
+        using var t = new ControllerStateTracker(Off, time);
+        var count = 0;
+        t.StableChanged += (_, _) => count++;
+
+        t.Observe(Bt);
+        time.Advance(TimeSpan.FromMilliseconds(500));
+        t.Observe(Off);
+        time.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(0, count);
+    }
+}

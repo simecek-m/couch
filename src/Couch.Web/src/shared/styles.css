@@ -1,0 +1,445 @@
+/* Couch – vizuální styl podle návrhu (Branding: barvy, typografie, spacing, UI komponenty). */
+
+:root {
+  --accent: #3ee07f;
+  --on-accent: #06140b;
+  --ok: #3fbf6f;
+  --error: #f05252;
+
+  --bg: #08090b;
+  --panel: #0c0d0f;
+  --card: #121417;
+  --raised: #1b1e22;
+  --row: #15181b;
+
+  --line-faint: #1a1d21;
+  --line-soft: #1e2226;
+  --line: #23272c;
+  --line-strong: #2b3036;
+
+  --text: #f2f3f4;
+  --text-2: #d4d8dc;
+  --text-3: #a3a9af;
+  --muted: #8b9299;
+  --faint: #5a6067;
+  --ghost: #3a4048;
+
+  --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-logo: Unbounded, 'Space Grotesk', sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- Typografie --- */
+
+.logo {
+  font-family: var(--font-logo);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* --- Drobné prvky --- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Ikona zařízení podle stavu: šedá odpojeno, zelená připojeno, červená problém. */
+.device-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.device-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.device-icon.on {
+  color: var(--ok);
+}
+
+.device-icon.problem {
+  color: var(--error);
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  text-decoration: none;
+}
+
+.icon-btn.raised {
+  background: var(--raised);
+  border-color: var(--line-strong);
+}
+
+.icon-tile {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  min-width: 0;
+}
+
+.chip-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* Dlouhý název nebo stav se zkrátí s výpustkou, baterie vpravo zůstane celá. */
+.chip-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-text > span:first-child {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.chip-text > span:last-child {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* --- Tlačítka --- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.btn-active {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--accent);
+}
+
+.btn-square {
+  border-radius: 14px;
+}
+
+/* --- Segmentový přepínač (pilulky) --- */
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.seg button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--text-3);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* Varianta v řádcích nastavení: mřížka, menší zaoblení. */
+.seg-grid {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border-radius: 12px;
+}
+
+.seg-grid button {
+  min-height: 40px;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: none;
+  font-size: 13px;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.seg-grid button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* --- Přepínač --- */
+
+.switch-track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background 0.15s;
+}
+
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: left 0.15s, background 0.15s;
+}
+
+[aria-checked='true'] > .switch-track {
+  background: var(--accent);
+}
+
+[aria-checked='true'] > .switch-track > .switch-knob {
+  left: 21px;
+  background: var(--on-accent);
+}
+
+/* --- Karty --- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 240px;
+}
+
+.card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-title h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.card-title span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Zprávy --- */
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.notice.error {
+  border-color: rgba(240, 82, 82, 0.45);
+  background: rgba(240, 82, 82, 0.08);
+}
+
+.notice.error strong {
+  color: var(--error);
+}
+
+.notice.ok strong {
+  color: var(--accent);
+}
+
+@keyframes couch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: couch-spin 0.8s linear infinite;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+  .switch-track,
+  .switch-knob {
+    transition: none;
+  }
+}

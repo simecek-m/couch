@@ -1,0 +1,395 @@
+/* Telefon podle návrhu „Mobil – Módy / Ovládání / Myš / Klávesnice" a „Párování – telefon". */
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+.mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.phone {
+  min-height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.center-screen {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.phone.with-tabs {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.phone-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-screen {
+  height: 100dvh;
+  padding: calc(24px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+}
+
+/* --- Navigace --- */
+
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line-faint);
+  background: var(--panel);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  border-radius: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.tab[aria-current='page'] {
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.back-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.back-header .icon-btn {
+  border-color: var(--line-soft);
+}
+
+/* --- Módy --- */
+
+.mode-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 104px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line-soft);
+  transition: background 0.15s, color 0.15s;
+}
+
+.mode-card.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.mode-card:disabled {
+  cursor: default;
+}
+
+.mode-card-name {
+  font-size: 40px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.mode-card-desc {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mode-card.on .mode-card-desc {
+  color: rgba(6, 20, 11, 0.75);
+}
+
+.mode-card-tag {
+  flex: none;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text-2);
+}
+
+.mode-card.on .mode-card-tag {
+  background: rgba(6, 20, 11, 0.12);
+  color: var(--on-accent);
+}
+
+.now-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+/* --- Ovládání --- */
+
+.volume-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.mute-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--raised);
+  border: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.range {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  accent-color: var(--accent);
+}
+
+.nav-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.icon-tile.raised {
+  background: var(--raised);
+  border: none;
+}
+
+/* --- Myš --- */
+
+.touchpad {
+  flex: 1;
+  border-radius: 28px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touchpad-help {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  font-size: 12px;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.touchpad-help strong {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* --- Klávesnice --- */
+
+.kb-tabs .seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--card);
+}
+
+.kb-tabs .seg button {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.kb-text {
+  flex: 1;
+  min-height: 120px;
+  resize: none;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.kb-text::placeholder {
+  color: var(--faint);
+}
+
+.kb-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 76px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  color: var(--text);
+  text-align: left;
+}
+
+.shortcut:active,
+.big-btn:active,
+.mode-card:active {
+  transform: scale(0.98);
+}
+
+/* --- Velká tlačítka --- */
+
+.big-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border-radius: 16px;
+  border: none;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.big-btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.big-btn.primary:disabled {
+  opacity: 0.6;
+}
+
+.big-btn.secondary {
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  font-weight: 500;
+}
+
+/* --- Párování --- */
+
+.pair-screen {
+  padding: calc(36px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+  gap: 24px;
+}
+
+.pair-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pair-step.centered {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.pair-title {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.text-input {
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 17px;
+}
+
+.pair-step .big-btn {
+  min-height: 56px;
+  border-radius: 18px;
+}
+
+.wait-code {
+  font-size: 64px;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+}
+
+.done-badge.big {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

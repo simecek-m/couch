@@ -1,0 +1,609 @@
+/* Desktopové okno podle návrhu „Hlavní okno – módy", „Nastavení (panel zprava)" a „Párování – PC". */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+}
+
+.boot {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.boot .logo {
+  font-size: 40px;
+  color: var(--accent);
+}
+
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+/* --- Rozložení --- */
+
+.layout {
+  position: relative;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+.sidebar {
+  flex: 0 0 340px;
+  max-width: 40%;
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  border-right: 1px solid var(--line-faint);
+  overflow-y: auto;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+/* --- Módy v postranním panelu --- */
+
+.mode-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mode-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.mode-item[aria-current='true'] {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.mode-name {
+  font-size: 56px;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--ghost);
+  transition: color 0.15s;
+}
+
+.mode-item:hover .mode-name {
+  color: #555c64;
+}
+
+.mode-item[aria-current='true'] .mode-name {
+  color: var(--text);
+}
+
+.mode-tag {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+.mode-tag.on {
+  color: var(--accent);
+}
+
+.connections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-label.small {
+  font-size: 11px;
+  color: #6b7178;
+  margin-bottom: 2px;
+}
+
+/* --- Hlavní část --- */
+
+.mode-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  max-width: 760px;
+}
+
+.mode-header-text {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mode-title {
+  margin: 0;
+  font-size: 56px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+}
+
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 40px;
+}
+
+.app-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.app-row-text {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.offline {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  color: var(--text-2);
+  font-size: 13px;
+  z-index: 30;
+}
+
+/* --- Překryvy --- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(4, 5, 6, 0.72);
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.scrim.center {
+  z-index: 20;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+/* --- Nastavení --- */
+
+.settings {
+  width: 440px;
+  max-width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-head h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 34px;
+  letter-spacing: -0.04em;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-label {
+  padding-left: 4px;
+}
+
+.settings-note {
+  padding: 4px 4px 0;
+}
+
+.settings-box {
+  background: var(--row);
+  border-radius: 18px;
+  padding: 4px 16px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-row.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.switch-row {
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  text-align: left;
+  color: var(--text);
+}
+
+.row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row-label {
+  font-weight: 500;
+}
+
+.row-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.device-row .row-label {
+  flex: none;
+  width: 96px;
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.phones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.phone-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.small-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  border: 1px solid var(--line-strong);
+  font-size: 13px;
+}
+
+.dashed-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background: none;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.dashed-btn:disabled {
+  color: var(--faint);
+}
+
+.version {
+  font-size: 12px;
+  color: var(--faint);
+  padding-left: 4px;
+}
+
+/* --- Párování --- */
+
+.pair {
+  width: 560px;
+  max-width: 100%;
+  min-height: 560px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pair-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pair-head h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+
+.pair-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pair-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.pair-steps li.on {
+  color: var(--text);
+}
+
+.pair-steps .bar {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.pair-steps li.on .bar {
+  background: var(--accent);
+}
+
+.pair-body {
+  flex: 1;
+  display: flex;
+}
+
+.pair-body.qr {
+  gap: 24px;
+  align-items: center;
+}
+
+.qr-box {
+  width: 220px;
+  height: 220px;
+  flex: none;
+  border-radius: 20px;
+  background: #f2f3f4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.qr-box > span:not(.spinner) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qr-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.url {
+  font-size: 12px;
+  word-break: break-all;
+  color: var(--text-2);
+}
+
+.pair-body.confirm {
+  flex-direction: column;
+  gap: 18px;
+  justify-content: center;
+}
+
+.code-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+}
+
+.code {
+  font-size: 48px;
+  letter-spacing: 0.2em;
+}
+
+.pair-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.pair-actions .btn {
+  flex: 1;
+  min-height: 48px;
+}
+
+.pair-body.done {
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.done-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Úzké okno --- */
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar {
+    flex: none;
+    max-width: none;
+    border-right: none;
+    border-bottom: 1px solid var(--line-faint);
+    padding: 28px 24px;
+  }
+  .mode-nav {
+    flex-direction: row;
+  }
+  .mode-item {
+    flex: 1;
+  }
+  .mode-name {
+    font-size: 40px;
+  }
+  .main {
+    overflow: visible;
+    padding: 28px 24px;
+  }
+  .pair-body.qr {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* --- Baterie v čipech připojení --- */
+
+.battery {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.battery svg {
+  color: var(--muted);
+}
+
+.battery-fill {
+  fill: var(--text-2);
+}
+
+.battery.charging .battery-fill {
+  fill: var(--accent);
+}
+
+.battery-bolt {
+  fill: var(--card);
+  stroke: var(--card);
+  stroke-width: 0.6;
+}
+
+.battery.low,
+.battery.low svg {
+  color: var(--error);
+}
+
+.battery.low .battery-fill {
+  fill: var(--error);
+}

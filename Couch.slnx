@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Couch.Core/Couch.Core.csproj" />
+    <Project Path="src/Couch.Host/Couch.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Couch.Core.Tests/Couch.Core.Tests.csproj" />
+  </Folder>
+</Solution>

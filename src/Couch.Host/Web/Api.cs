@@ -1,0 +1,164 @@
+using System.Security.Cryptography;
+using System.Text;
+using Couch.Core.Pairing;
+using Couch.Core.Settings;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+
+namespace Couch.Host.Web;
+
+public sealed record VolumeRequest(int? Level, bool? Muted);
+
+public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices);
+
+public sealed record ClaimRequest(string Key, string Name);
+
+public sealed record PollRequest(string ClaimId, string Secret);
+
+public static class Api
+{
+    public static bool TokenEquals(string? a, string b) =>
+        a is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
+
+    private static bool TryMode(string id, out ModeId mode) => Enum.TryParse(id, ignoreCase: true, out mode) && Enum.IsDefined(mode);
+
+    /// <summary>API pro desktopové okno (jen lokální rozhraní).</summary>
+    public static void MapDesktop(WebApplication app, CouchRuntime rt)
+    {
+        MapShared(app, rt, ClientKind.Desktop);
+
+        app.MapGet("/api/modes/{id}", (string id) =>
+            TryMode(id, out var m) ? Results.Ok(rt.Modes.GetConfig(m)) : Results.NotFound());
+
+        app.MapPut("/api/modes/{id}", (string id, ModeConfig cfg) =>
+        {
+            if (!TryMode(id, out var m)) return Results.NotFound();
+            if (!Enum.IsDefined(cfg.Display) || !Enum.IsDefined(cfg.Audio) || !Enum.IsDefined(cfg.Steam)) return Results.BadRequest();
+            rt.Modes.UpdateConfig(m, cfg);
+            return Results.Ok(rt.Modes.GetConfig(m));
+        });
+
+        app.MapGet("/api/settings", () =>
+        {
+            var s = rt.Settings.Current;
+            return Results.Ok(new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices });
+        });
+
+        app.MapPut("/api/settings", (SettingsPatch patch) =>
+        {
+            rt.Settings.Update(s =>
+            {
+                if (patch.Controller is { } c) s.Controller = c;
+                if (patch.System is { } sys) s.System = sys;
+                if (patch.Server is { } srv) s.Server = srv;
+                if (patch.Devices is { } d)
+                {
+                    static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v;
+                    s.Devices = new DeviceAssignments
+                    {
+                        MonitorPath = Clean(d.MonitorPath),
+                        TvPath = Clean(d.TvPath),
+                        HeadphonesAudioId = Clean(d.HeadphonesAudioId),
+                        TvAudioId = Clean(d.TvAudioId),
+                    };
+                }
+            });
+            return Results.NoContent();
+        });
+
+        app.MapGet("/api/hardware", () => Results.Ok(StateBuilder.Hardware(rt)));
+
+        app.MapPost("/api/pair/start", () =>
+        {
+            var address = rt.Remote.Address;
+            if (!rt.Remote.IsRunning || rt.Remote.Port is null)
+                return Results.Conflict(new { error = "Nejdřív zapni Ovládání z telefonu." });
+            if (address is null)
+                return Results.Conflict(new { error = "PC není připojené k domácí síti." });
+            var start = rt.Pairing.Start();
+            var url = $"http://{address}:{rt.Remote.Port}/m/pair?t={start.Key}";
+            return Results.Ok(new { url, address = $"{address}:{rt.Remote.Port}", expiresAt = start.ExpiresAt });
+        });
+
+        app.MapPost("/api/pair/cancel", () =>
+        {
+            rt.Pairing.Cancel();
+            return Results.NoContent();
+        });
+
+        app.MapPost("/api/pair/{id}/approve", (string id) =>
+            rt.Pairing.Approve(id) ? Results.NoContent() : Results.NotFound());
+
+        app.MapPost("/api/pair/{id}/reject", (string id) =>
+            rt.Pairing.Reject(id) ? Results.NoContent() : Results.NotFound());
+
+        app.MapGet("/api/devices", () =>
+        {
+            var connected = rt.Hub.ConnectedDevices();
+            return Results.Ok(rt.Pairing.Devices.Select(p => new { id = p.Id, name = p.Name, pairedAt = p.PairedAt, lastSeen = p.LastSeen, connected = connected.Contains(p.Id) }));
+        });
+
+        app.MapDelete("/api/devices/{id}", (string id) =>
+            rt.Pairing.RemoveDevice(id) ? Results.NoContent() : Results.NotFound());
+
+        app.Map("/ws", async ctx =>
+        {
+            if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
+            using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+            await rt.Hub.RunAsync(ws, token => TokenEquals(token, rt.LocalToken) ? (ClientKind.Desktop, null) : null, ctx.RequestAborted);
+        });
+    }
+
+    /// <summary>API pro telefon (LAN server). Ověření tokenu zařízení dělá middleware.</summary>
+    public static void MapPhone(WebApplication app, CouchRuntime rt)
+    {
+        MapShared(app, rt, ClientKind.Phone);
+
+        app.MapPost("/api/pair/claim", (ClaimRequest req, HttpContext ctx) =>
+        {
+            var client = ctx.Connection.RemoteIpAddress?.ToString() ?? "?";
+            var r = rt.Pairing.Claim(req.Key ?? "", req.Name ?? "", client);
+            return r.Error switch
+            {
+                ClaimError.None => Results.Ok(new { claimId = r.ClaimId, secret = r.Secret, code = r.Code, host = rt.HostName }),
+                ClaimError.RateLimited => Results.Json(new { error = "Moc pokusů, zkus to za minutu." }, statusCode: 429),
+                ClaimError.Busy => Results.Conflict(new { error = "Na PC už čeká jiné párování." }),
+                _ => Results.Json(new { error = "Kód vypršel nebo už byl použitý. Otevři párování na PC znovu." }, statusCode: 410),
+            };
+        });
+
+        app.MapPost("/api/pair/poll", (PollRequest req) =>
+        {
+            var r = rt.Pairing.Poll(req.ClaimId ?? "", req.Secret ?? "");
+            return Results.Ok(new { status = r.Status, code = r.Code, token = r.Token, deviceId = r.DeviceId });
+        });
+
+        app.MapGet("/api/pair/info", () => Results.Ok(new { host = rt.HostName }));
+
+        app.Map("/ws", async ctx =>
+        {
+            if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
+            using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+            await rt.Hub.RunAsync(ws, token => rt.Pairing.Authenticate(token) is { } p ? (ClientKind.Phone, p.Id) : null, ctx.RequestAborted);
+        });
+    }
+
+    private static void MapShared(WebApplication app, CouchRuntime rt, ClientKind kind)
+    {
+        app.MapGet("/api/state", () => Results.Ok(kind == ClientKind.Desktop ? StateBuilder.Desktop(rt) : StateBuilder.Phone(rt)));
+
+        app.MapPost("/api/modes/{id}/activate", async (string id, HttpContext ctx) =>
+        {
+            if (!TryMode(id, out var m)) return Results.NotFound();
+            var source = kind == ClientKind.Desktop ? "desktop" : "phone";
+            var result = await rt.Modes.ActivateAsync(m, source, CancellationToken.None);
+            return Results.Ok(StateBuilder.Result(result));
+        });
+
+        app.MapPut("/api/volume", (VolumeRequest req) =>
+        {
+            rt.Audio.SetVolume(req.Level, req.Muted);
+            return Results.Ok(rt.Audio.GetVolume());
+        });
+    }
+}
