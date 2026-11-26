@@ -165,4 +165,83 @@ public class PairingTests
         Assert.Equal(40, _pairing.Snapshot().Claim!.Name.Length);
         Assert.NotNull(claim.ClaimId);
     }
+
+    [Fact]
+    public void Short_code_uses_only_unambiguous_characters()
+    {
+        for (var i = 0; i < 50; i++)
+        {
+            var code = _pairing.Start().ShortCode;
+            Assert.Equal(PairingService.ShortCodeLength, code.Length);
+            Assert.All(code, ch => Assert.Contains(ch, PairingService.ShortCodeAlphabet));
+            Assert.DoesNotContain(code, ch => "01OIL".Contains(ch));
+        }
+    }
+
+    [Theory]
+    [InlineData("{0}")]
+    [InlineData("{1}")]
+    [InlineData(" {2} ")]
+    public void Short_code_pairs_and_tolerates_case_and_separators(string pattern)
+    {
+        var start = _pairing.Start();
+        var c = start.ShortCode;
+        var typed = string.Format(pattern, c, $"{c[..3]}-{c[3..]}".ToLowerInvariant(), $"{c[..3]} {c[3..]}");
+
+        var claim = _pairing.Claim(typed, "iPhone", "c");
+        Assert.Equal(ClaimError.None, claim.Error);
+        Assert.True(_pairing.Approve(claim.ClaimId!));
+        var poll = _pairing.Poll(claim.ClaimId!, claim.Secret!);
+        Assert.NotNull(_pairing.Authenticate(poll.Token));
+    }
+
+    [Fact]
+    public void Wrong_short_code_is_rejected()
+    {
+        var start = _pairing.Start();
+        var wrong = start.ShortCode[0] == '2' ? "3" + start.ShortCode[1..] : "2" + start.ShortCode[1..];
+
+        Assert.Equal(ClaimError.InvalidKey, _pairing.Claim(wrong, "iPhone", "c").Error);
+        Assert.Equal(ClaimError.InvalidKey, _pairing.Claim("", "iPhone", "c").Error);
+    }
+
+    [Fact]
+    public void Using_short_code_consumes_qr_key_and_vice_versa()
+    {
+        var a = _pairing.Start();
+        var first = _pairing.Claim(a.ShortCode, "iPhone", "a");
+        _pairing.Reject(first.ClaimId!);
+        Assert.Equal(ClaimError.InvalidKey, _pairing.Claim(a.Key, "Android", "b").Error);
+
+        var b = _pairing.Start();
+        var second = _pairing.Claim(b.Key, "iPhone", "a");
+        _pairing.Reject(second.ClaimId!);
+        Assert.Equal(ClaimError.InvalidKey, _pairing.Claim(b.ShortCode, "Android", "b").Error);
+    }
+
+    [Fact]
+    public void Short_code_expires_and_is_invalidated_by_cancel_and_restart()
+    {
+        var a = _pairing.Start();
+        _time.Advance(TimeSpan.FromMinutes(2));
+        Assert.Equal(ClaimError.InvalidKey, _pairing.Claim(a.ShortCode, "iPhone", "c").Error);
+
+        var b = _pairing.Start();
+        _pairing.Cancel();
+        Assert.Equal(ClaimError.InvalidKey, _pairing.Claim(b.ShortCode, "iPhone", "c").Error);
+
+        var c = _pairing.Start();
+        _pairing.Start();
+        Assert.Equal(ClaimError.InvalidKey, _pairing.Claim(c.ShortCode, "iPhone", "d").Error);
+    }
+
+    [Fact]
+    public void Short_code_guesses_are_rate_limited()
+    {
+        _pairing.Start();
+        for (var i = 0; i < PairingService.ClaimsPerMinutePerClient; i++)
+            _pairing.Claim("ZZZZZ" + i, "x", "attacker");
+
+        Assert.Equal(ClaimError.RateLimited, _pairing.Claim("ZZZZZZ", "x", "attacker").Error);
+    }
 }

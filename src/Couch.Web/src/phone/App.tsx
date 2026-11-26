@@ -5,14 +5,21 @@ import { Control } from './Control';
 import { Keyboard } from './Keyboard';
 import { Modes } from './Modes';
 import { Mouse } from './Mouse';
-import { Pair } from './Pair';
+import { isStandalone, Pair, urlPairKey } from './Pair';
 import { useRoute, type Route } from './router';
 
 export function App() {
   const [route, navigate] = useRoute();
-  if (route === 'pair') return <Pair />;
-  if (!getToken()) return <NotPaired />;
-  return <Paired route={route} navigate={navigate} />;
+  const paired = getToken() !== null;
+  // /m/pair bez klíče u spárovaného telefonu (aplikace přidaná na plochu z obrazovky Spárováno): rovnou na módy.
+  const strayPair = route === 'pair' && paired && !urlPairKey();
+  useEffect(() => {
+    if (strayPair) history.replaceState(null, '', '/m/');
+  }, [strayPair]);
+
+  if (route === 'pair' && !strayPair) return <Pair />;
+  if (!paired) return <NotPaired onPair={() => navigate('pair')} />;
+  return <Paired route={strayPair ? 'modes' : route} navigate={navigate} />;
 }
 
 function Paired(props: { route: Route; navigate: (r: Route) => void }) {
@@ -24,7 +31,7 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
     if (live.connection === 'unauthorized') clearPhoneToken();
   }, [live.connection]);
 
-  if (live.connection === 'unauthorized') return <NotPaired removed />;
+  if (live.connection === 'unauthorized') return <NotPaired removed onPair={() => navigate('pair')} />;
   if (!live.state) {
     return (
       <div className="phone center-screen">
@@ -49,7 +56,7 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
   }
 }
 
-function NotPaired(props: { removed?: boolean }) {
+function NotPaired(props: { removed?: boolean; onPair: () => void }) {
   return (
     <div className="phone center-screen" style={{ textAlign: 'center' }}>
       <span className="logo" style={{ fontSize: 32, color: 'var(--accent)' }}>
@@ -59,8 +66,13 @@ function NotPaired(props: { removed?: boolean }) {
         {props.removed ? 'Telefon už není spárovaný' : 'Telefon není spárovaný'}
       </h1>
       <span className="muted" style={{ lineHeight: 1.5, maxWidth: 300 }}>
-        Na PC otevři Couch → Nastavení → Ovládání z telefonu → Spárovat telefon a naskenuj QR kód fotoaparátem.
+        {isStandalone()
+          ? 'Na PC otevři Couch → Nastavení → Ovládání z telefonu → Spárovat telefon a zadej sem kód, který se ukáže.'
+          : 'Na PC otevři Couch → Nastavení → Ovládání z telefonu → Spárovat telefon a naskenuj QR kód fotoaparátem, nebo zadej kód.'}
       </span>
+      <button type="button" className="big-btn primary" style={{ marginTop: 8, padding: '0 32px' }} onClick={props.onPair}>
+        Zadat kód z PC
+      </button>
     </div>
   );
 }

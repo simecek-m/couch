@@ -77,7 +77,8 @@ public static class Api
                 return Results.Conflict(new { error = "PC není připojené k domácí síti." });
             var start = rt.Pairing.Start();
             var url = $"http://{address}:{rt.Remote.Port}/m/pair?t={start.Key}";
-            return Results.Ok(new { url, address = $"{address}:{rt.Remote.Port}", expiresAt = start.ExpiresAt });
+            var shortCode = $"{start.ShortCode[..3]}-{start.ShortCode[3..]}";
+            return Results.Ok(new { url, shortCode, address = $"{address}:{rt.Remote.Port}", expiresAt = start.ExpiresAt });
         });
 
         app.MapPost("/api/pair/cancel", () =>
@@ -123,7 +124,7 @@ public static class Api
                 ClaimError.None => Results.Ok(new { claimId = r.ClaimId, secret = r.Secret, code = r.Code, host = rt.HostName }),
                 ClaimError.RateLimited => Results.Json(new { error = "Moc pokusů, zkus to za minutu." }, statusCode: 429),
                 ClaimError.Busy => Results.Conflict(new { error = "Na PC už čeká jiné párování." }),
-                _ => Results.Json(new { error = "Kód vypršel nebo už byl použitý. Otevři párování na PC znovu." }, statusCode: 410),
+                _ => Results.Json(new { error = "Kód nesedí, vypršel nebo už byl použitý. Otevři párování na PC znovu." }, statusCode: 410),
             };
         });
 

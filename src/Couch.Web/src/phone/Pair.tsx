@@ -18,9 +18,30 @@ function isIos() {
   return /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 }
 
-/** Párování na telefonu: jméno → kód k porovnání s PC → hotovo. */
+/** Běží jako aplikace z plochy (PWA), ne v prohlížeči. Na iOS má taková aplikace vlastní úložiště. */
+export function isStandalone() {
+  return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+}
+
+/** Párovací klíč z QR v adrese. */
+export function urlPairKey() {
+  return new URLSearchParams(location.search).get('t') ?? '';
+}
+
+const SHORT_CODE_LENGTH = 6;
+
+function normalizeCode(v: string) {
+  return v.replace(/[^0-9a-z]/gi, '').toUpperCase();
+}
+
+/**
+ * Párování na telefonu: (kód z PC) + jméno → kód k porovnání s PC → hotovo.
+ * Klíč přijde z QR v adrese; bez něj (aplikace na ploše) se opisuje krátký kód z PC.
+ */
 export function Pair() {
-  const [key] = useState(() => new URLSearchParams(location.search).get('t') ?? '');
+  const [qrKey] = useState(urlPairKey);
+  const manual = !qrKey;
+  const [shortCode, setShortCode] = useState('');
   const [step, setStep] = useState<Step>('name');
   const [name, setName] = useState(guessName);
   const [host, setHost] = useState<string>('PC');
@@ -58,7 +79,7 @@ export function Pair() {
           return;
         }
         if (r.status === 'expired' || r.status === 'unknown') {
-          setError('Párování vypršelo. Otevři ho na PC znovu a naskenuj nový kód.');
+          setError('Párování vypršelo. Otevři ho na PC znovu a použij nový kód.');
           setStep('name');
           return;
         }
@@ -74,8 +95,9 @@ export function Pair() {
   }, [step]);
 
   const claim = async () => {
-    if (!key) {
-      setError('Chybí párovací kód. Naskenuj QR kód z Couche na PC.');
+    const key = manual ? normalizeCode(shortCode) : qrKey;
+    if (manual && key.length !== SHORT_CODE_LENGTH) {
+      setError('Zadej šestimístný kód, který ukazuje Couch na PC.');
       return;
     }
     setBusy(true);
@@ -116,6 +138,28 @@ export function Pair() {
               Tímto telefonem pak půjde přepínat módy a ovládat PC.
             </span>
           </div>
+          {manual && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <label htmlFor="pair-code" className="muted" style={{ fontSize: 13 }}>
+                Kód z PC
+              </label>
+              <input
+                id="pair-code"
+                className="text-input mono code-input"
+                type="text"
+                value={shortCode}
+                maxLength={12}
+                placeholder="K7M-4QX"
+                onChange={(e) => setShortCode(e.target.value.toUpperCase())}
+                autoComplete="one-time-code"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                autoFocus
+              />
+              <span style={{ fontSize: 12, color: 'var(--faint)' }}>Na PC: Couch → Nastavení → Ovládání z telefonu → Spárovat telefon.</span>
+            </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <label htmlFor="device-name" className="muted" style={{ fontSize: 13 }}>
               Jak se jmenuje tento telefon?
@@ -129,7 +173,7 @@ export function Pair() {
             </div>
           )}
           <div style={{ flex: 1 }} />
-          <button type="submit" className="big-btn primary" disabled={busy || !name.trim()}>
+          <button type="submit" className="big-btn primary" disabled={busy || !name.trim() || (manual && !shortCode.trim())}>
             {busy && <span className="spinner" />}
             Spárovat
           </button>
@@ -156,9 +200,11 @@ export function Pair() {
             Spárováno
           </span>
           <span className="muted" style={{ lineHeight: 1.5, maxWidth: 290 }}>
-            {isIos()
-              ? 'Přidej si Couch na plochu: Sdílet → Přidat na plochu. Příště se otevře rovnou.'
-              : 'Přidej si Couch na plochu: menu prohlížeče → Přidat na plochu. Příště se otevře rovnou.'}
+            {isStandalone()
+              ? 'Couch si tento telefon pamatuje.'
+              : isIos()
+                ? 'Chceš Couch jako aplikaci na ploše? Sdílet → Přidat na plochu. Aplikace na ploše má na iPhonu vlastní úložiště, proto ji po otevření spáruj ještě jednou zadáním kódu z PC.'
+                : 'Přidej si Couch na plochu: menu prohlížeče → Přidat na plochu. Příště se otevře rovnou.'}
           </span>
           <a href="/m/" className="big-btn secondary" style={{ marginTop: 12, padding: '0 32px' }}>
             Pokračovat

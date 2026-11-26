@@ -484,6 +484,13 @@ body {
   color: var(--text-2);
 }
 
+.short-code {
+  font-size: 30px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
 .pair-body.confirm {
   flex-direction: column;
   gap: 18px;

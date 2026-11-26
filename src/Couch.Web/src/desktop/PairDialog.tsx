@@ -6,6 +6,7 @@ import { Icon } from '../shared/ui';
 
 interface Started {
   url: string;
+  shortCode: string;
   address: string;
   expiresAt: string;
 }
@@ -124,8 +125,16 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
               <span className="hint" style={{ fontSize: 13 }}>
                 Telefon musí být na stejné Wi-Fi jako PC. Kód platí 2 minuty a jde použít jen jednou.
               </span>
-              {started && (
+              {started && !expired && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 6 }}>
+                  <span className="hint">Nebo v aplikaci Couch na ploše telefonu zadej kód</span>
+                  <span className="display short-code" aria-label={`Kód ${started.shortCode.split('').join(' ')}`}>
+                    {started.shortCode}
+                  </span>
+                </div>
+              )}
+              {started && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <span className="hint">Nebo otevři v telefonu</span>
                   <span className="mono url">{started.url.replace(/^http:\/\//, '')}</span>
                 </div>

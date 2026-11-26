@@ -8,7 +8,9 @@ namespace Couch.Core.Pairing;
 
 public enum ClaimError { None, InvalidKey, RateLimited, Busy }
 
-public sealed record PairingStart(string Key, DateTimeOffset ExpiresAt);
+/// <param name="Key">Dlouhý klíč do QR kódu.</param>
+/// <param name="ShortCode">Krátký kód k ručnímu opsání. Aplikace na ploše iPhonu má vlastní úložiště a QR v ní naskenovat nejde.</param>
+public sealed record PairingStart(string Key, string ShortCode, DateTimeOffset ExpiresAt);
 
 public sealed record ClaimResult(ClaimError Error, string? ClaimId = null, string? Secret = null, string? Code = null);
 
@@ -22,7 +24,7 @@ public sealed record PendingClaim(string Id, string Name, string Code, DateTimeO
 public sealed record PairingSnapshot(bool Active, DateTimeOffset? ExpiresAt, PendingClaim? Claim, string? CompletedName);
 
 /// <summary>
-/// Párování telefonu: jednorázový klíč z QR (2 minuty, jedno použití) → telefon se přihlásí jménem →
+/// Párování telefonu: jednorázový klíč z QR nebo krátký kód k opsání (2 minuty, jedno použití) → telefon se přihlásí jménem →
 /// PC i telefon ukážou čtyřmístný kód → po Povolit dostane telefon trvalý token. Na PC se ukládá jen hash.
 /// </summary>
 public sealed class PairingService
@@ -31,6 +33,10 @@ public sealed class PairingService
     public static readonly TimeSpan ClaimLifetime = TimeSpan.FromMinutes(2);
     public const int ClaimsPerMinutePerClient = 5;
     public const int ClaimsPerMinuteTotal = 20;
+
+    /// <summary>Znaky krátkého kódu: bez 0/O a 1/I/L, aby šel bezpečně opsat. 31⁶ ≈ 9·10⁸ možností při 20 pokusech za minutu.</summary>
+    public const string ShortCodeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    public const int ShortCodeLength = 6;
 
     private readonly ISettingsStore _settings;
     private readonly TimeProvider _time;
@@ -41,6 +47,7 @@ public sealed class PairingService
     private readonly Dictionary<string, DateTimeOffset> _lastSeenWritten = new();
 
     private string? _key;
+    private string? _shortCode;
     private DateTimeOffset _keyExpires;
     private ClaimEntry? _claim;
     private string? _completedName;
@@ -80,10 +87,11 @@ public sealed class PairingService
         {
             // Vždy jen jedno běžící párování: nový start zruší předchozí.
             _key = RandomToken();
+            _shortCode = RandomShortCode();
             _keyExpires = _time.GetUtcNow() + KeyLifetime;
             _claim = null;
             _completedName = null;
-            result = new PairingStart(_key, _keyExpires);
+            result = new PairingStart(_key, _shortCode, _keyExpires);
         }
         _log.LogInformation("Párování zahájeno, platí do {Expires}", result.ExpiresAt);
         Changed?.Invoke();
@@ -95,6 +103,7 @@ public sealed class PairingService
         lock (_gate)
         {
             _key = null;
+            _shortCode = null;
             _claim = null;
             _completedName = null;
         }
@@ -114,6 +123,7 @@ public sealed class PairingService
         }
     }
 
+    /// <param name="key">Klíč z QR, nebo krátký kód opsaný z PC (velikost písmen, mezery a pomlčky nevadí).</param>
     public ClaimResult Claim(string key, string name, string client)
     {
         ClaimResult result;
@@ -123,14 +133,20 @@ public sealed class PairingService
             if (!AllowAttempt(client, now))
                 return new ClaimResult(ClaimError.RateLimited);
 
-            if (_key is null || now >= _keyExpires || !FixedEquals(key, _key))
+            if (_key is null || _shortCode is null || now >= _keyExpires)
+                return new ClaimResult(ClaimError.InvalidKey);
+            // Obě porovnání vždy, ať doba odpovědi neprozradí, který tvar sedí.
+            var keyOk = FixedEquals(key, _key);
+            var codeOk = FixedEquals(NormalizeShortCode(key), _shortCode);
+            if (!keyOk && !codeOk)
                 return new ClaimResult(ClaimError.InvalidKey);
 
             if (_claim is { Status: PollStatus.Pending } && now < _claim.ExpiresAt)
                 return new ClaimResult(ClaimError.Busy);
 
-            // Klíč jde použít jen jednou.
+            // Klíč i kód jdou použít jen jednou.
             _key = null;
+            _shortCode = null;
 
             name = CleanName(name);
             var secret = RandomToken();
@@ -283,6 +299,13 @@ public sealed class PairingService
         if (n.Length == 0) n = "Telefon";
         return n.Length > 40 ? n[..40] : n;
     }
+
+    /// <summary>Velká písmena, bez mezer a pomlček: "k7m-4qx" → "K7M4QX".</summary>
+    public static string NormalizeShortCode(string? input) =>
+        new string((input ?? "").Where(char.IsAsciiLetterOrDigit).Select(char.ToUpperInvariant).Take(64).ToArray());
+
+    private static string RandomShortCode() =>
+        new string(Enumerable.Range(0, ShortCodeLength).Select(_ => ShortCodeAlphabet[RandomNumberGenerator.GetInt32(ShortCodeAlphabet.Length)]).ToArray());
 
     internal static string RandomToken() => Base64Url(RandomNumberGenerator.GetBytes(32));
 
