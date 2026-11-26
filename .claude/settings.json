@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git pull *)",
+      "Bash(git fetch *)",
+      "Bash(git clone *)",
+      "Bash(git remote *)",
+      "Bash(git ls-remote *)",
+      "Bash(git submodule *)",
+      "Bash(git * push *)",
+      "Bash(git * pull *)",
+      "Bash(git * fetch *)",
+      "Bash(git * remote *)",
+      "Bash(git * ls-remote *)",
+      "Bash(gh *)",
+      "PowerShell(git push *)",
+      "PowerShell(git pull *)",
+      "PowerShell(git fetch *)",
+      "PowerShell(git clone *)",
+      "PowerShell(git remote *)",
+      "PowerShell(git ls-remote *)",
+      "PowerShell(git submodule *)",
+      "PowerShell(git * push *)",
+      "PowerShell(git * pull *)",
+      "PowerShell(git * fetch *)",
+      "PowerShell(git * remote *)",
+      "PowerShell(git * ls-remote *)",
+      "PowerShell(gh *)"
+    ]
+  }
+}
