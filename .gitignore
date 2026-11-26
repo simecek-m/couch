@@ -482,6 +482,8 @@ $RECYCLE.BIN/
 *.swp
 
 # Couch
+.claude/worktrees/
+.claude/settings.local.json
 src/Couch.Host/wwwroot/
 artifacts/
 node_modules/
