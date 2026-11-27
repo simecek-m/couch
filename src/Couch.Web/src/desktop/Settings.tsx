@@ -1,32 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
+import { LANGUAGE_NAMES, LANGUAGES, useT } from '../shared/i18n';
 import {
-  THEME_COLOR_LABELS,
-  THEME_MODE_LABELS,
+  THEME_COLORS,
   type Appearance,
   type ConnectionFilter,
   type DesktopState,
   type DeviceAssignments,
   type Hardware,
+  type Language,
   type ModeChoice,
   type Settings,
-  type ThemeColor,
   type ThemeMode,
 } from '../shared/types';
-import { DeviceIcon, Icon, Segmented, CheckRow, type Option } from '../shared/ui';
+import { DeviceIcon, Icon, Segmented, CheckRow, options } from '../shared/ui';
 
-const modeChoices: Option<ModeChoice>[] = [
-  { id: 'couch', label: 'Televize' },
-  { id: 'desk', label: 'Počítač' },
-  { id: 'none', label: 'Nic' },
-];
-const themeModes: Option<ThemeMode>[] = (['dark', 'light', 'system'] as const).map((id) => ({ id, label: THEME_MODE_LABELS[id] }));
-const themeColors = Object.keys(THEME_COLOR_LABELS) as ThemeColor[];
-
-const connectionChoices: Option<ConnectionFilter>[] = [
-  { id: 'bluetoothOnly', label: 'Jen Bluetooth' },
-  { id: 'any', label: 'Bluetooth i kabel' },
-];
+const MODE_CHOICES: ModeChoice[] = ['couch', 'desk', 'none'];
+const THEME_MODES: ThemeMode[] = ['dark', 'light', 'system'];
+const CONNECTION_CHOICES: ConnectionFilter[] = ['bluetoothOnly', 'any'];
 
 export function SettingsPanel(props: {
   state: DesktopState;
@@ -34,8 +25,10 @@ export function SettingsPanel(props: {
   onPair: () => void;
   onLocalChange: (s: Settings) => void;
   onAppearance: (a: Appearance) => void;
+  onLanguage: (l: Language) => void;
 }) {
-  const { state, onClose, onPair, onLocalChange, onAppearance } = props;
+  const { state, onClose, onPair, onLocalChange, onAppearance, onLanguage } = props;
+  const t = useT();
   const s = state.settings;
   const [hardware, setHardware] = useState<Hardware | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +60,7 @@ export function SettingsPanel(props: {
       setError(null);
       await api('PUT', '/api/settings', patch);
     } catch (e) {
-      setError(`Nastavení se neuložilo: ${(e as Error).message}`);
+      setError(t.settingsSaveFailed((e as Error).message));
     }
   };
 
@@ -82,7 +75,17 @@ export function SettingsPanel(props: {
       setError(null);
       await api('PUT', '/api/settings', { appearance });
     } catch (e) {
-      setError(`Vzhled se neuložil: ${(e as Error).message}`);
+      setError(t.appearanceSaveFailed((e as Error).message));
+    }
+  };
+
+  const setLanguage = async (language: Language) => {
+    onLanguage(language);
+    try {
+      setError(null);
+      await api('PUT', '/api/settings', { language });
+    } catch (e) {
+      setError(t.settingsSaveFailed((e as Error).message));
     }
   };
 
@@ -90,21 +93,24 @@ export function SettingsPanel(props: {
     try {
       await api('DELETE', `/api/devices/${id}`);
     } catch (e) {
-      setError(`Telefon se nepodařilo odebrat: ${(e as Error).message}`);
+      setError(t.phoneRemoveFailed((e as Error).message));
     }
   };
 
   const autoName = <T extends { name: string }>(list: T[] | undefined, pick: (x: T) => boolean) => {
     const found = list?.find(pick);
-    return found ? `Automaticky (${found.name})` : 'Automaticky';
+    return found ? t.automaticWith(found.name) : t.automatic;
   };
+
+  const modeChoices = options(MODE_CHOICES, t.modeChoices);
+  const connectionChoices = options(CONNECTION_CHOICES, t.connectionChoices);
 
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside role="dialog" aria-modal="true" aria-label="Nastavení" className="settings">
+      <aside role="dialog" aria-modal="true" aria-label={t.settings} className="settings">
         <div className="settings-head">
-          <h2>Nastavení</h2>
-          <button ref={closeRef} type="button" className="icon-btn" aria-label="Zavřít nastavení" onClick={onClose}>
+          <h2>{t.settings}</h2>
+          <button ref={closeRef} type="button" className="icon-btn" aria-label={t.closeSettings} onClick={onClose}>
             <Icon.Close />
           </button>
         </div>
@@ -116,59 +122,63 @@ export function SettingsPanel(props: {
         )}
 
         <section className="settings-section">
-          <span className="section-label settings-label">Ovladač</span>
+          <span className="section-label settings-label">{t.controller}</span>
           <div className="settings-box">
             <div className="settings-row stacked">
               <span className="row-text">
-                <span className="row-label">Po zapnutí</span>
-                <span className="row-desc">Který preset aktivovat, když DualSense zapneš.</span>
+                <span className="row-label">{t.onConnect}</span>
+                <span className="row-desc">{t.onConnectDesc}</span>
               </span>
-              <Segmented label="Po zapnutí" variant="grid" options={modeChoices} value={s.controller.onConnect} onChange={(onConnect) => setController({ onConnect })} />
+              <Segmented label={t.onConnect} variant="grid" options={modeChoices} value={s.controller.onConnect} onChange={(onConnect) => setController({ onConnect })} />
             </div>
             <div className="settings-row stacked">
               <span className="row-text">
-                <span className="row-label">Po vypnutí</span>
-                <span className="row-desc">Který preset aktivovat, když ho vypneš nebo odpojíš.</span>
+                <span className="row-label">{t.onDisconnect}</span>
+                <span className="row-desc">{t.onDisconnectDesc}</span>
               </span>
-              <Segmented label="Po vypnutí" variant="grid" options={modeChoices} value={s.controller.onDisconnect} onChange={(onDisconnect) => setController({ onDisconnect })} />
+              <Segmented label={t.onDisconnect} variant="grid" options={modeChoices} value={s.controller.onDisconnect} onChange={(onDisconnect) => setController({ onDisconnect })} />
             </div>
             <div className="settings-row stacked" style={{ borderBottom: 'none' }}>
               <span className="row-text">
-                <span className="row-label">Reagovat na</span>
-                <span className="row-desc">Připojení kabelem se dá ignorovat, třeba kvůli nabíjení.</span>
+                <span className="row-label">{t.reactTo}</span>
+                <span className="row-desc">{t.reactToDesc}</span>
               </span>
-              <Segmented label="Reagovat na" variant="grid" options={connectionChoices} value={s.controller.connection} onChange={(connection) => setController({ connection })} />
+              <Segmented label={t.reactTo} variant="grid" options={connectionChoices} value={s.controller.connection} onChange={(connection) => setController({ connection })} />
             </div>
           </div>
-          <span className="hint settings-note">Co přesně preset udělá s obrazem, zvukem a aplikacemi, nastavíš v hlavním okně u každého presetu.</span>
+          <span className="hint settings-note">{t.controllerNote}</span>
         </section>
 
         <section className="settings-section">
-          <span className="section-label settings-label">Zařízení</span>
+          <span className="section-label settings-label">{t.devices}</span>
           <div className="settings-box">
             <DeviceSelect
-              label="Monitor"
+              id="dev-monitor"
+              label={t.monitor}
               value={s.devices.monitorPath}
               auto={autoName(hardware?.displays, (d) => d.isMonitor)}
               options={hardware?.displays.map((d) => ({ id: d.path, label: d.name })) ?? []}
               onChange={(monitorPath) => setDevices({ monitorPath })}
             />
             <DeviceSelect
-              label="TV"
+              id="dev-tv"
+              label={t.tv}
               value={s.devices.tvPath}
               auto={autoName(hardware?.displays, (d) => d.isTv)}
               options={hardware?.displays.map((d) => ({ id: d.path, label: d.name })) ?? []}
               onChange={(tvPath) => setDevices({ tvPath })}
             />
             <DeviceSelect
-              label="Sluchátka"
+              id="dev-headphones"
+              label={t.headphones}
               value={s.devices.headphonesAudioId}
               auto={autoName(hardware?.audio, (a) => a.isHeadphones)}
               options={hardware?.audio.map((a) => ({ id: a.id, label: a.name })) ?? []}
               onChange={(headphonesAudioId) => setDevices({ headphonesAudioId })}
             />
             <DeviceSelect
-              label="Zvuk TV"
+              id="dev-tv-audio"
+              label={t.tvAudio}
               value={s.devices.tvAudioId}
               auto={autoName(hardware?.audio, (a) => a.isTv)}
               options={hardware?.audio.map((a) => ({ id: a.id, label: a.name })) ?? []}
@@ -176,21 +186,16 @@ export function SettingsPanel(props: {
               last
             />
           </div>
-          <span className="hint settings-note">Couch je pozná podle názvu. Když se spletou, vyber je tady. Zvuk TV je vidět, jen když je TV zapnutá.</span>
+          <span className="hint settings-note">{t.devicesNote}</span>
         </section>
 
         <section className="settings-section">
-          <span className="section-label settings-label">Systém</span>
+          <span className="section-label settings-label">{t.system}</span>
           <div className="settings-box">
+            <CheckRow label={t.autostart} description={t.autostartDesc} checked={s.system.autostart} onChange={(autostart) => setSystem({ autostart })} />
             <CheckRow
-              label="Spustit po přihlášení"
-              description="Couch se spustí s Windows a počká v oznamovací oblasti."
-              checked={s.system.autostart}
-              onChange={(autostart) => setSystem({ autostart })}
-            />
-            <CheckRow
-              label="Ovládání z telefonu"
-              description="Zapne malý webový server na domácí síti. Vypnutý neposlouchá na žádném portu."
+              label={t.remoteControl}
+              description={t.remoteControlDesc}
               checked={s.system.remoteControl}
               onChange={(remoteControl) => setSystem({ remoteControl })}
               last={!s.system.remoteControl}
@@ -204,26 +209,35 @@ export function SettingsPanel(props: {
                 )}
                 {state.remote.running && state.remote.address && (
                   <span className="hint">
-                    Běží na <span className="mono">{state.remote.address}:{state.remote.port}</span>
+                    {t.runningOn}{' '}
+                    <span className="mono">
+                      {state.remote.address}:{state.remote.port}
+                    </span>
                   </span>
                 )}
-                <span className="row-desc">Spárované telefony</span>
-                {state.phones.length === 0 && <span className="hint">Zatím žádný.</span>}
+                <span className="row-desc">{t.pairedPhones}</span>
+                {state.phones.length === 0 && <span className="hint">{t.noneYet}</span>}
                 {state.phones.map((p) => (
                   <div className="phone-row" key={p.id}>
                     <DeviceIcon icon={<Icon.Phone />} status={p.connected ? 'on' : 'off'} />
                     <span className="chip-text" style={{ flex: 1 }}>
                       <span>{p.name}</span>
-                      <span>{p.connected ? 'Připojeno' : p.lastSeen ? `Naposledy ${new Date(p.lastSeen).toLocaleString('cs-CZ', { dateStyle: 'short', timeStyle: 'short' })}` : 'Odpojeno'}</span>
+                      <span>
+                        {p.connected
+                          ? t.connected
+                          : p.lastSeen
+                            ? t.lastSeen(new Date(p.lastSeen).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' }))
+                            : t.disconnected}
+                      </span>
                     </span>
                     <button type="button" className="small-btn" onClick={() => removePhone(p.id)}>
-                      Odebrat
+                      {t.remove}
                     </button>
                   </div>
                 ))}
                 <button type="button" className="add-btn" onClick={onPair} disabled={!state.remote.running}>
                   <Icon.Plus />
-                  {state.phones.length === 0 ? 'Spárovat telefon' : 'Spárovat další telefon'}
+                  {state.phones.length === 0 ? t.pairPhone : t.pairAnotherPhone}
                 </button>
               </div>
             )}
@@ -231,38 +245,34 @@ export function SettingsPanel(props: {
         </section>
 
         <section className="settings-section">
-          <span className="section-label settings-label">Vzhled</span>
+          <span className="section-label settings-label">{t.appearance}</span>
           <div className="settings-box">
             <div className="settings-row stacked">
               <span className="row-text">
-                <span className="row-label">Režim</span>
-                <span className="row-desc">
-                  {state.appearance.mode === 'system'
-                    ? 'Podle nastavení Windows, telefon podle svého systému.'
-                    : 'Tmavý se hodí k televizi v šeru, světlý k monitoru přes den.'}
-                </span>
+                <span className="row-label">{t.themeMode}</span>
+                <span className="row-desc">{state.appearance.mode === 'system' ? t.themeModeSystemDesc : t.themeModeDesc}</span>
               </span>
-              <Segmented label="Režim" variant="grid" options={themeModes} value={state.appearance.mode} onChange={(mode) => setAppearance({ mode })} />
+              <Segmented label={t.themeMode} variant="grid" options={options(THEME_MODES, t.themeModes)} value={state.appearance.mode} onChange={(mode) => setAppearance({ mode })} />
             </div>
             <div className="settings-row stacked" style={{ borderBottom: 'none' }}>
               <span className="row-text">
                 <span className="row-label" id="theme-color-label">
-                  Barva
+                  {t.themeColor}
                 </span>
-                <span className="row-desc">Tlačítka, přepínače a zvýraznění v okně i v telefonu.</span>
+                <span className="row-desc">{t.themeColorDesc}</span>
               </span>
               <div role="radiogroup" aria-labelledby="theme-color-label" className="theme-grid">
-                {themeColors.map((c) => {
+                {THEME_COLORS.map((c) => {
                   const on = state.appearance.color === c;
                   return (
                     <button key={c} type="button" role="radio" aria-checked={on} data-color={c} className="theme-tile" onClick={() => setAppearance({ color: c })}>
                       <span className="theme-preview" aria-hidden="true">
                         <span className="theme-prompt">&gt;</span>
                         <span className="theme-bar" />
-                        <span className="theme-btn">Spustit</span>
+                        <span className="theme-btn">{t.themePreviewButton}</span>
                       </span>
                       <span className="theme-name">
-                        <span>{THEME_COLOR_LABELS[c]}</span>
+                        <span>{t.themeColors[c]}</span>
                         {on && <Icon.Check size={16} />}
                       </span>
                     </button>
@@ -271,7 +281,16 @@ export function SettingsPanel(props: {
               </div>
             </div>
           </div>
-          <span className="hint settings-note">Změna se projeví hned, bez restartu.</span>
+          <span className="hint settings-note">{t.appearanceNote}</span>
+        </section>
+
+        <section className="settings-section">
+          <span className="section-label settings-label">{t.language}</span>
+          <div className="settings-box">
+            <div className="settings-row stacked" style={{ borderBottom: 'none' }}>
+              <Segmented label={t.language} variant="grid" options={options(LANGUAGES, LANGUAGE_NAMES)} value={state.language} onChange={setLanguage} />
+            </div>
+          </div>
         </section>
 
         <span style={{ flex: 1 }} />
@@ -282,6 +301,7 @@ export function SettingsPanel(props: {
 }
 
 function DeviceSelect(props: {
+  id: string;
   label: string;
   value: string | null;
   auto: string;
@@ -289,8 +309,8 @@ function DeviceSelect(props: {
   onChange: (v: string | null) => void;
   last?: boolean;
 }) {
-  const { label, value, auto, options, onChange, last } = props;
-  const id = `dev-${label}`;
+  const { id, label, value, auto, options, onChange, last } = props;
+  const t = useT();
   const missing = value !== null && !options.some((o) => o.id === value);
   return (
     <div className="settings-row device-row" style={last ? { borderBottom: 'none' } : undefined}>
@@ -302,7 +322,7 @@ function DeviceSelect(props: {
           <option value="">{auto}</option>
           {missing && (
             <option value={value!} className="option-missing">
-              Nepřipojené zařízení
+              {t.missingDevice}
             </option>
           )}
           {options.map((o) => (

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useT } from '../shared/i18n';
 import { Icon } from '../shared/ui';
 import { BackHeader } from './chrome';
 
@@ -15,6 +16,7 @@ const DOUBLE_TAP_DIST = 40;
  * Pohyb se slévá po snímcích (requestAnimationFrame).
  */
 export function Mouse(props: { send: Send; onBack: () => void; offline: boolean }) {
+  const t = useT();
   const padRef = useRef<HTMLDivElement>(null);
   const sendRef = useRef(props.send);
   sendRef.current = props.send;
@@ -212,13 +214,13 @@ export function Mouse(props: { send: Send; onBack: () => void; offline: boolean 
 
   return (
     <div className="phone sub-screen" style={{ gap: 12 }}>
-      <BackHeader title="Myš" back="control" backLabel="Zpět na ovládání" onBack={props.onBack} offline={props.offline} />
+      <BackHeader title={t.mouse} back="control" backLabel={t.backToControl} onBack={props.onBack} offline={props.offline} />
       <div ref={padRef} role="application" aria-label="Touchpad" className="touchpad">
         <Icon.Hand />
         <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-2)' }}>Plocha touchpadu</span>
+          <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-2)' }}>{t.touchpadArea}</span>
           <span className="muted" style={{ fontSize: 13 }}>
-            Ovládej kurzor tažením prstu kdekoli tady
+            {t.touchpadHint}
           </span>
         </span>
       </div>

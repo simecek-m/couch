@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using Couch.Core.Automation;
+using Couch.Core.Localization;
 using Couch.Core.Modes;
 using Couch.Core.Pairing;
 using Couch.Core.Services;
@@ -48,6 +49,9 @@ public sealed class CouchRuntime : IDisposable
 
         var dir = SettingsStore.DefaultDirectory;
         Settings = new SettingsStore(Path.Combine(dir, "settings.json"), loggerFactory.CreateLogger<SettingsStore>());
+        // Hlášky z PC v jazyce z nastavení; změna se projeví hned (další hlášky, lišta).
+        Texts.Current = Settings.Current.Language;
+        Settings.Changed += () => Texts.Current = Settings.Current.Language;
 
         Display = Track(new DisplayService(Settings, loggerFactory.CreateLogger<DisplayService>()));
         Audio = Track(new AudioService(Settings, loggerFactory.CreateLogger<AudioService>()));

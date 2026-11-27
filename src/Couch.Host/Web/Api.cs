@@ -1,3 +1,4 @@
+using Couch.Core.Localization;
 using System.Security.Cryptography;
 using System.Text;
 using Couch.Core.Pairing;
@@ -9,7 +10,7 @@ namespace Couch.Host.Web;
 
 public sealed record VolumeRequest(int? Level, bool? Muted);
 
-public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices, AppearanceSettings? Appearance);
+public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices, AppearanceSettings? Appearance, AppLanguage? Language);
 
 public sealed record ClaimRequest(string Key, string Name);
 
@@ -41,18 +42,20 @@ public static class Api
         app.MapGet("/api/settings", () =>
         {
             var s = rt.Settings.Current;
-            return Results.Ok(new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices, appearance = s.Appearance });
+            return Results.Ok(new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices, appearance = s.Appearance, language = s.Language });
         });
 
         app.MapPut("/api/settings", (SettingsPatch patch) =>
         {
             if (patch.Appearance is { } look && (!Enum.IsDefined(look.Mode) || !Enum.IsDefined(look.Color))) return Results.BadRequest();
+            if (patch.Language is { } lang && !Enum.IsDefined(lang)) return Results.BadRequest();
             rt.Settings.Update(s =>
             {
                 if (patch.Controller is { } c) s.Controller = c;
                 if (patch.System is { } sys) s.System = sys;
                 if (patch.Server is { } srv) s.Server = srv;
                 if (patch.Appearance is { } appearance) s.Appearance = appearance;
+                if (patch.Language is { } language) s.Language = language;
                 if (patch.Devices is { } d)
                 {
                     static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v;
@@ -74,9 +77,9 @@ public static class Api
         {
             var address = rt.Remote.Address;
             if (!rt.Remote.IsRunning || rt.Remote.Port is null)
-                return Results.Conflict(new { error = "Nejdřív zapni Ovládání z telefonu." });
+                return Results.Conflict(new { error = Texts.RemoteOff });
             if (address is null)
-                return Results.Conflict(new { error = "PC není připojené k domácí síti." });
+                return Results.Conflict(new { error = Texts.NoHomeNetwork });
             var start = rt.Pairing.Start();
             var url = $"http://{address}:{rt.Remote.Port}/m/pair?t={start.Key}";
             var shortCode = $"{start.ShortCode[..3]}-{start.ShortCode[3..]}";
@@ -124,9 +127,9 @@ public static class Api
             return r.Error switch
             {
                 ClaimError.None => Results.Ok(new { claimId = r.ClaimId, secret = r.Secret, code = r.Code, host = rt.HostName }),
-                ClaimError.RateLimited => Results.Json(new { error = "Moc pokusů, zkus to za minutu." }, statusCode: 429),
-                ClaimError.Busy => Results.Conflict(new { error = "Na PC už čeká jiné párování." }),
-                _ => Results.Json(new { error = "Kód nesedí, vypršel nebo už byl použitý. Otevři párování na PC znovu." }, statusCode: 410),
+                ClaimError.RateLimited => Results.Json(new { error = Texts.PairRateLimited }, statusCode: 429),
+                ClaimError.Busy => Results.Conflict(new { error = Texts.PairBusy }),
+                _ => Results.Json(new { error = Texts.PairInvalid }, statusCode: 410),
             };
         });
 
@@ -136,7 +139,7 @@ public static class Api
             return Results.Ok(new { status = r.Status, code = r.Code, token = r.Token, deviceId = r.DeviceId });
         });
 
-        app.MapGet("/api/pair/info", () => Results.Ok(new { host = rt.HostName }));
+        app.MapGet("/api/pair/info", () => Results.Ok(new { host = rt.HostName, language = rt.Settings.Current.Language }));
 
         app.Map("/ws", async ctx =>
         {

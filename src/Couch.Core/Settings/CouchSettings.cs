@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -21,6 +22,9 @@ public enum ThemeMode { Dark, Light, System }
 
 /// <summary>Barva zvýraznění; každá má odstín pro tmavý i světlý režim (styles.css).</summary>
 public enum ThemeColor { Pink, Orange, Yellow, Green, Teal, Blue, Violet, Coral }
+
+/// <summary>Jazyk rozhraní i hlášek z PC, stejný na PC i v telefonu.</summary>
+public enum AppLanguage { Cs, En }
 
 public sealed class ModeConfig
 {
@@ -92,6 +96,9 @@ public sealed class CouchSettings
 
     public AppearanceSettings Appearance { get; set; } = new();
 
+    /// <summary>Výchozí podle jazyka Windows (nové nastavení nebo starší soubor bez jazyka), pak už jen volba uživatele.</summary>
+    public AppLanguage Language { get; set; } = DefaultLanguage();
+
     public DeviceAssignments Devices { get; set; } = new();
 
     public List<PairedPhone> Phones { get; set; } = [];
@@ -101,6 +108,9 @@ public sealed class CouchSettings
         [ModeId.Couch] = new ModeConfig { Display = DisplayTarget.Tv, Audio = AudioTarget.Headphones, Steam = SteamAction.BigPicture },
         [ModeId.Desk] = new ModeConfig { Display = DisplayTarget.Monitor, Audio = AudioTarget.Headphones, Steam = SteamAction.Window },
     };
+
+    public static AppLanguage DefaultLanguage() =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "cs" ? AppLanguage.Cs : AppLanguage.En;
 
     public ModeConfig GetMode(ModeId id) => Modes.TryGetValue(id, out var m) ? m : DefaultModes()[id];
 
@@ -117,6 +127,7 @@ public sealed class CouchSettings
         Appearance ??= new();
         if (!Enum.IsDefined(Appearance.Mode)) Appearance.Mode = ThemeMode.Dark;
         if (!Enum.IsDefined(Appearance.Color)) Appearance.Color = ThemeColor.Pink;
+        if (!Enum.IsDefined(Language)) Language = DefaultLanguage();
         Devices ??= new();
         Phones ??= [];
         SchemaVersion = CurrentSchemaVersion;

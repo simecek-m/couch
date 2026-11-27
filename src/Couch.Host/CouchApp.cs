@@ -1,3 +1,4 @@
+using Couch.Core.Localization;
 using Couch.Core.Modes;
 using Couch.Core.Services;
 using Couch.Core.Settings;
@@ -13,6 +14,8 @@ internal sealed class CouchApp : ApplicationContext
     private readonly NotifyIcon _tray;
     private readonly ToolStripMenuItem _couchItem;
     private readonly ToolStripMenuItem _deskItem;
+    private readonly ToolStripMenuItem _openItem;
+    private readonly ToolStripMenuItem _exitItem;
     private readonly Control _ui;
     private readonly EventWaitHandle _showEvent;
     private readonly RegisteredWaitHandle _showWait;
@@ -31,14 +34,16 @@ internal sealed class CouchApp : ApplicationContext
         // Start mimo UI vlákno: čekání uvnitř (Kestrel, firewall přes UAC) by se jinak vracelo na blokované UI vlákno (deadlock).
         Task.Run(_rt.StartAsync).GetAwaiter().GetResult();
 
-        _couchItem = new ToolStripMenuItem("Televize", null, (_, _) => Activate(ModeId.Couch));
-        _deskItem = new ToolStripMenuItem("Počítač", null, (_, _) => Activate(ModeId.Desk));
+        _couchItem = new ToolStripMenuItem("", null, (_, _) => Activate(ModeId.Couch));
+        _deskItem = new ToolStripMenuItem("", null, (_, _) => Activate(ModeId.Desk));
         var menu = new ContextMenuStrip();
+        _openItem = new ToolStripMenuItem("", null, (_, _) => ShowWindow()) { Font = new Font(menu.Font, FontStyle.Bold) };
+        _exitItem = new ToolStripMenuItem("", null, (_, _) => Exit());
         menu.Items.Add(_couchItem);
         menu.Items.Add(_deskItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Otevřít", null, (_, _) => ShowWindow()) { Font = new Font(menu.Font, FontStyle.Bold) });
-        menu.Items.Add(new ToolStripMenuItem("Ukončit", null, (_, _) => Exit()));
+        menu.Items.Add(_openItem);
+        menu.Items.Add(_exitItem);
 
         _tray = new NotifyIcon
         {
@@ -50,6 +55,8 @@ internal sealed class CouchApp : ApplicationContext
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
 
         _rt.Modes.Changed += () => _ui.BeginInvoke(UpdateTray);
+        // Změna jazyka v nastavení přepíše i menu.
+        _rt.Settings.Changed += () => _ui.BeginInvoke(UpdateTray);
         UpdateTray();
 
         // Druhá instance dá vědět přes pojmenovanou událost.
@@ -72,8 +79,12 @@ internal sealed class CouchApp : ApplicationContext
         _deskItem.Checked = active == ModeId.Desk;
         var busy = _rt.Modes.IsActivating;
         _couchItem.Enabled = _deskItem.Enabled = !busy;
-        var name = active switch { ModeId.Couch => "Televize", ModeId.Desk => "Počítač", _ => "žádný preset" };
-        _tray.Text = busy ? "Couch – přepínám…" : $"Couch – {name}";
+        _couchItem.Text = Texts.ModeName(ModeId.Couch);
+        _deskItem.Text = Texts.ModeName(ModeId.Desk);
+        _openItem.Text = Texts.TrayOpen;
+        _exitItem.Text = Texts.TrayExit;
+        var name = active is { } id ? Texts.ModeName(id) : Texts.TrayNoPreset;
+        _tray.Text = busy ? Texts.TraySwitching : $"Couch – {name}";
     }
 
     private void Activate(ModeId id)
@@ -89,15 +100,15 @@ internal sealed class CouchApp : ApplicationContext
     {
         var lines = result.Steps.Where(s => s.Status == StepStatus.Failed)
             .Select(s => $"{StepName(s.Step)}: {s.Message}");
-        _tray.ShowBalloonTip(8000, $"Preset {(result.Mode == ModeId.Couch ? "Televize" : "Počítač")} se nepřepnul celý",
+        _tray.ShowBalloonTip(8000, Texts.PresetPartial(result.Mode),
             string.Join("\n", lines), ToolTipIcon.Warning);
     }
 
     private static string StepName(string step) => step switch
     {
-        ModeService.StepDisplay => "Obraz",
-        ModeService.StepAudio => "Zvuk",
-        _ => "Steam",
+        ModeService.StepDisplay => Texts.StepDisplay,
+        ModeService.StepAudio => Texts.StepAudio,
+        _ => Texts.StepSteam,
     };
 
     private void ShowWindow()

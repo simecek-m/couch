@@ -1,3 +1,4 @@
+using Couch.Core.Localization;
 using Couch.Core.Settings;
 using Couch.Host.Platform;
 using Microsoft.Extensions.Logging;
@@ -60,7 +61,7 @@ internal static class Program
         catch (Exception ex)
         {
             log.LogCritical(ex, "Couch se nepodařilo spustit");
-            MessageBox.Show($"Couch se nepodařilo spustit:\n\n{ex.Message}\n\nPodrobnosti jsou v {logDir}.", "Couch",
+            MessageBox.Show(Texts.StartFailed(ex.Message, logDir), "Couch",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }

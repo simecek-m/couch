@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { clearPhoneToken, getToken, useLiveState } from '../shared/api';
 import type { PhoneState } from '../shared/types';
+import { useLanguage, useT } from '../shared/i18n';
 import { useAppearance } from '../shared/theme';
 import { Logo } from '../shared/ui';
 import { Control } from './Control';
@@ -28,6 +29,8 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
   const { route, navigate } = props;
   const live = useLiveState<PhoneState>();
   useAppearance(live.state?.appearance);
+  useLanguage(live.state?.language);
+  const t = useT();
 
   // Token odmítnutý serverem (telefon odebraný na PC): zapomenout ho.
   useEffect(() => {
@@ -41,7 +44,7 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
         <span className="brand">
           <Logo size={24} />
         </span>
-        <span className="muted">{live.connection === 'closed' ? 'PC je nedostupné. Běží Couch a je telefon na stejné Wi-Fi?' : 'Připojuji…'}</span>
+        <span className="muted">{live.connection === 'closed' ? t.pcUnreachable : t.connecting}</span>
       </div>
     );
   }
@@ -60,21 +63,20 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
 }
 
 function NotPaired(props: { removed?: boolean; onPair: () => void }) {
+  const t = useT();
   return (
     <div className="phone center-screen" style={{ textAlign: 'center' }}>
       <span className="brand">
         <Logo size={24} />
       </span>
       <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>
-        {props.removed ? 'Telefon už není spárovaný' : 'Telefon není spárovaný'}
+        {props.removed ? t.noLongerPaired : t.notPaired}
       </h1>
       <span className="muted" style={{ lineHeight: 1.5, maxWidth: 300 }}>
-        {isStandalone()
-          ? 'Na PC otevři Couch → Nastavení → Ovládání z telefonu → Spárovat telefon a zadej sem kód, který se ukáže.'
-          : 'Na PC otevři Couch → Nastavení → Ovládání z telefonu → Spárovat telefon a naskenuj QR kód fotoaparátem, nebo zadej kód.'}
+        {isStandalone() ? t.notPairedStandalone : t.notPairedBrowser}
       </span>
       <button type="button" className="big-btn primary" style={{ marginTop: 8, padding: '0 32px' }} onClick={props.onPair}>
-        Zadat kód z PC
+        {t.enterCodeFromPc}
       </button>
     </div>
   );

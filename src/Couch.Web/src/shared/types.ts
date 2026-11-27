@@ -8,6 +8,8 @@ export type ControllerConnection = 'none' | 'bluetooth' | 'usb';
 export type StepStatus = 'ok' | 'alreadySet' | 'skipped' | 'failed';
 export type ThemeMode = 'dark' | 'light' | 'system';
 export type ThemeColor = 'pink' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'coral';
+/** Jazyk rozhraní, stejný na PC i v telefonu. */
+export type Language = 'cs' | 'en';
 
 export interface Appearance {
   mode: ThemeMode;
@@ -51,6 +53,7 @@ export interface CommonState {
   controller: { connection: ControllerConnection; name: string | null };
   batteries: DeviceBattery[];
   appearance: Appearance;
+  language: Language;
 }
 
 export interface PhoneState extends CommonState {}
@@ -114,24 +117,6 @@ export interface Hardware {
   audio: { id: string; name: string; isDefault: boolean; isHeadphones: boolean; isTv: boolean }[];
 }
 
-/** Názvy presetů v rozhraní; malými písmeny jako v návrhu (pixelové písmo). */
-export const MODE_NAMES: Record<ModeId, string> = { couch: 'televize', desk: 'počítač' };
-
-export const DISPLAY_LABELS: Record<DisplayTarget, string> = { monitor: 'Monitor', tv: 'TV', both: 'Oba' };
-export const AUDIO_LABELS: Record<AudioTarget, string> = { headphones: 'Sluchátka', tv: 'TV' };
-export const STEAM_LABELS: Record<SteamAction, string> = { keep: 'Nechat být', window: 'Okno', bigPicture: 'Big Picture' };
-export const STEP_LABELS: Record<StepResult['step'], string> = { display: 'Obraz', audio: 'Zvuk', steam: 'Steam' };
-
 export const MODE_IDS: ModeId[] = ['couch', 'desk'];
 
-export const THEME_MODE_LABELS: Record<ThemeMode, string> = { dark: 'Tmavý', light: 'Světlý', system: 'Systém' };
-export const THEME_COLOR_LABELS: Record<ThemeColor, string> = {
-  pink: 'Růžová',
-  orange: 'Oranžová',
-  yellow: 'Žlutá',
-  green: 'Zelená',
-  teal: 'Tyrkys',
-  blue: 'Modrá',
-  violet: 'Fialová',
-  coral: 'Korálová',
-};
+export const THEME_COLORS: ThemeColor[] = ['pink', 'orange', 'yellow', 'green', 'teal', 'blue', 'violet', 'coral'];

@@ -7,11 +7,15 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '@fontsource/press-start-2p/400.css';
 import './styles.css';
+import { useT } from './i18n';
 
 export interface Option<T extends string> {
   id: T;
   label: string;
 }
+
+/** Možnosti přepínače z identifikátorů a jejich popisků. */
+export const options = <T extends string>(ids: readonly T[], labels: Record<T, string>): Option<T>[] => ids.map((id) => ({ id, label: labels[id] }));
 
 /** Segmentový přepínač z návrhu (Obraz, Zvuk, Steam). */
 export function Segmented<T extends string>(props: {
@@ -102,12 +106,11 @@ export function Logo(props: { size?: number; markSize?: number; shadow?: number 
 
 export type DeviceStatus = 'on' | 'off' | 'problem';
 
-const STATUS_LABEL: Record<DeviceStatus, string> = { on: 'připojeno', off: 'odpojeno', problem: 'problém' };
-
 /** Ikona zařízení obarvená podle stavu: šedá odpojeno, zelená připojeno, červená problém. */
 export function DeviceIcon({ icon, status }: { icon: ReactNode; status: DeviceStatus }) {
+  const label = useT().deviceStatus[status];
   return (
-    <span className={`device-icon ${status}`} role="img" aria-label={STATUS_LABEL[status]} title={STATUS_LABEL[status]}>
+    <span className={`device-icon ${status}`} role="img" aria-label={label} title={label}>
       {icon}
     </span>
   );

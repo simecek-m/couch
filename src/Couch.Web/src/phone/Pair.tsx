@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, savePhoneToken } from '../shared/api';
+import { setLanguage, useT, type Dict } from '../shared/i18n';
+import type { Language } from '../shared/types';
 import { Icon, Logo, Spinner } from '../shared/ui';
 
 type Step = 'name' | 'wait' | 'done';
 
-function guessName() {
+function guessName(t: Dict) {
   const ua = navigator.userAgent;
   if (/iPhone/.test(ua)) return 'iPhone';
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
   const android = ua.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build|\))/);
   if (android && android[1] && !/^(K|wv)$/.test(android[1].trim())) return android[1].trim();
   if (/Android/.test(ua)) return 'Android';
-  return 'Telefon';
+  return t.defaultPhoneName;
 }
 
 function isIos() {
@@ -39,11 +41,12 @@ function normalizeCode(v: string) {
  * Klíč přijde z QR v adrese; bez něj (aplikace na ploše) se opisuje krátký kód z PC.
  */
 export function Pair() {
+  const t = useT();
   const [qrKey] = useState(urlPairKey);
   const manual = !qrKey;
   const [shortCode, setShortCode] = useState('');
   const [step, setStep] = useState<Step>('name');
-  const [name, setName] = useState(guessName);
+  const [name, setName] = useState(() => guessName(t));
   const [host, setHost] = useState<string>('PC');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -51,8 +54,11 @@ export function Pair() {
   const claimRef = useRef<{ claimId: string; secret: string } | null>(null);
 
   useEffect(() => {
-    api<{ host: string }>('GET', '/api/pair/info', undefined, false)
-      .then((r) => setHost(r.host))
+    api<{ host: string; language?: Language }>('GET', '/api/pair/info', undefined, false)
+      .then((r) => {
+        setHost(r.host);
+        if (r.language) setLanguage(r.language);
+      })
       .catch(() => {});
     // Klíč z QR nenechávat v historii prohlížeče.
     history.replaceState(null, '', '/m/pair');
@@ -74,12 +80,12 @@ export function Pair() {
           return;
         }
         if (r.status === 'rejected') {
-          setError('Párování bylo na PC odmítnuto.');
+          setError(t.pairRejected);
           setStep('name');
           return;
         }
         if (r.status === 'expired' || r.status === 'unknown') {
-          setError('Párování vypršelo. Otevři ho na PC znovu a použij nový kód.');
+          setError(t.pairExpired);
           setStep('name');
           return;
         }
@@ -97,7 +103,7 @@ export function Pair() {
   const claim = async () => {
     const key = manual ? normalizeCode(shortCode) : qrKey;
     if (manual && key.length !== SHORT_CODE_LENGTH) {
-      setError('Zadej šestimístný kód, který ukazuje Couch na PC.');
+      setError(t.enterShortCode);
       return;
     }
     setBusy(true);
@@ -109,7 +115,7 @@ export function Pair() {
       setHost(r.host);
       setStep('wait');
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'PC je nedostupné. Je telefon na stejné Wi-Fi?');
+      setError(e instanceof ApiError ? e.message : t.pcUnreachableWifi);
     } finally {
       setBusy(false);
     }
@@ -130,15 +136,15 @@ export function Pair() {
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h1 className="pair-title">Spárovat s {host}</h1>
+            <h1 className="pair-title">{t.pairWith(host)}</h1>
             <span className="muted" style={{ lineHeight: 1.5 }}>
-              Tímto telefonem pak půjde přepínat presety a ovládat PC.
+              {t.pairIntro}
             </span>
           </div>
           {manual && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <label htmlFor="pair-code" className="muted" style={{ fontSize: 13 }}>
-                Kód z PC
+                {t.codeFromPc}
               </label>
               <input
                 id="pair-code"
@@ -154,15 +160,15 @@ export function Pair() {
                 spellCheck={false}
                 autoFocus
               />
-              <span className="hint">Na PC: Couch → Nastavení → Ovládání z telefonu → Spárovat telefon.</span>
+              <span className="hint">{t.whereOnPc}</span>
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <label htmlFor="device-name" className="muted" style={{ fontSize: 13 }}>
-              Jak se jmenuje tento telefon?
+              {t.phoneNameQuestion}
             </label>
             <input id="device-name" className="text-input" type="text" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-            <span className="hint">Uvidíš ho pod tímto jménem v Couchi na PC.</span>
+            <span className="hint">{t.phoneNameHint}</span>
           </div>
           {error && (
             <div className="notice error" role="alert">
@@ -172,19 +178,19 @@ export function Pair() {
           <div style={{ flex: 1 }} />
           <button type="submit" className="big-btn primary" disabled={busy || !name.trim() || (manual && !shortCode.trim())}>
             {busy && <Spinner />}
-            Spárovat
+            {t.pair}
           </button>
         </form>
       )}
 
       {step === 'wait' && (
         <div className="pair-step centered">
-          <span className="muted">Potvrď párování na PC</span>
+          <span className="muted">{t.confirmOnPc}</span>
           <span className="pixel wait-code">{code}</span>
           <span className="muted" style={{ lineHeight: 1.5, maxWidth: 280 }}>
-            Na obrazovce PC musí být stejný kód. Pak klikni na Povolit.
+            {t.sameCodeOnPc}
           </span>
-          <Spinner label="Čekám na PC" style={{ color: 'var(--muted)', marginTop: 12 }} />
+          <Spinner label={t.waitingForPc} style={{ color: 'var(--muted)', marginTop: 12 }} />
         </div>
       )}
 
@@ -194,17 +200,13 @@ export function Pair() {
             <Icon.Check />
           </span>
           <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>
-            Spárováno
+            {t.paired}
           </span>
           <span className="muted" style={{ lineHeight: 1.5, maxWidth: 290 }}>
-            {isStandalone()
-              ? 'Couch si tento telefon pamatuje.'
-              : isIos()
-                ? 'Chceš Couch jako aplikaci na ploše? Sdílet → Přidat na plochu. Aplikace na ploše má na iPhonu vlastní úložiště, proto ji po otevření spáruj ještě jednou zadáním kódu z PC.'
-                : 'Přidej si Couch na plochu: menu prohlížeče → Přidat na plochu. Příště se otevře rovnou.'}
+            {isStandalone() ? t.rememberedStandalone : isIos() ? t.addToHomeIos : t.addToHomeAndroid}
           </span>
           <a href="/m/" className="big-btn quiet" style={{ marginTop: 12, padding: '0 32px' }}>
-            Pokračovat
+            {t.continue}
           </a>
         </div>
       )}

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Couch.Core.Localization;
 using Couch.Host.Platform;
 using Microsoft.Extensions.Logging;
 using Microsoft.Web.WebView2.Core;
@@ -67,14 +68,14 @@ internal sealed class MainWindow : Form
         {
             _log.LogError("WebView2 runtime chybí");
             var r = MessageBox.Show(this,
-                "Couch potřebuje Microsoft Edge WebView2 Runtime, který na tomto PC chybí.\n\nOtevřít stránku pro stažení?",
+                Texts.WebViewMissing,
                 "Couch", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (r == DialogResult.Yes) OpenExternal("https://developer.microsoft.com/microsoft-edge/webview2/");
         }
         catch (Exception ex)
         {
             _log.LogError(ex, "Inicializace WebView2 selhala");
-            MessageBox.Show(this, $"Okno Couche nejde zobrazit: {ex.Message}", "Couch", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, Texts.WindowFailed(ex.Message), "Couch", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

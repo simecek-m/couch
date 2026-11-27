@@ -2,10 +2,12 @@
  * Falešný backend pro vývojový nástroj tools/theme-builder: podvrhne WebSocket a fetch, aby se skutečné obrazovky
  * PC i telefonu vykreslily bez běžícího Couch.exe. Leží mimo Couch.Web, do buildu aplikace se nedostane.
  */
-import type { DesktopState, Hardware } from '@couch/shared/types';
+import type { DesktopState, Hardware, Language } from '@couch/shared/types';
 
 /** Značka nástroje; build/publish.ps1 publikaci zastaví, kdyby se objevila ve wwwroot. */
 export const TOOL_MARKER = 'couch-theme-builder';
+
+const params = new URLSearchParams(location.search);
 
 const state: DesktopState = {
   host: 'HERNI-PC',
@@ -37,7 +39,9 @@ const state: DesktopState = {
     { id: 'p2', name: 'Pixel 9', pairedAt: '2026-10-05T10:00:00Z', lastSeen: null, connected: false },
   ],
   pairing: { active: false, expiresAt: null, claim: null, completedName: null },
-  appearance: { mode: new URLSearchParams(location.search).get('mode') === 'light' ? 'light' : 'dark', color: 'pink' },
+  appearance: { mode: params.get('mode') === 'light' ? 'light' : 'dark', color: 'pink' },
+  // ?lang=en pro náhled v angličtině.
+  language: params.get('lang') === 'en' ? 'en' : 'cs',
 };
 
 const hardware: Hardware = {
@@ -110,8 +114,9 @@ async function handle(method: string, path: string, body: any): Promise<Response
     return json(undefined);
   }
   if (method === 'PUT' && path === '/api/settings') {
-    const { appearance, ...rest } = body;
+    const { appearance, language, ...rest } = body as { appearance?: DesktopState['appearance']; language?: Language };
     if (appearance) state.appearance = appearance;
+    if (language) state.language = language;
     state.settings = { ...state.settings, ...rest };
     broadcast();
     return json(undefined);

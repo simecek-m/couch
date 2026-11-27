@@ -10,11 +10,12 @@ installMock();
 const v = view();
 if (v === 'settings' || v === 'pair' || v === 'appearance') {
   clickWhenReady(
-    (b) => b.getAttribute('aria-label') === 'Nastavení',
+    // Ozubené kolo v hlavičce postranního panelu (popisek se mění s jazykem).
+    (b) => b.matches('.brand .icon-btn'),
     () => {
       if (v === 'pair') clickWhenReady((b) => b.classList.contains('add-btn'));
-      // Sekce Vzhled je na konci panelu: posunout na ni.
-      if (v === 'appearance') clickWhenReady((b) => b.classList.contains('theme-tile'), () => document.querySelector('.settings')?.scrollTo(0, 1e6));
+      // Sekce Vzhled je dole v panelu: posunout na ni.
+      if (v === 'appearance') clickWhenReady((b) => b.classList.contains('theme-tile'), () => document.querySelector('.theme-grid')?.scrollIntoView({ block: 'center' }));
     },
   );
 }

@@ -1,3 +1,4 @@
+using Couch.Core.Localization;
 using Couch.Core.Services;
 using Couch.Core.Settings;
 using Microsoft.Extensions.Logging;
@@ -59,9 +60,9 @@ public sealed class DisplayService : IDisplayService, IDisposable
         var (monitor, tv) = ResolveRoles(targets);
 
         if (target is DisplayTarget.Monitor or DisplayTarget.Both && monitor is null)
-            return StepOutcome.Fail("Monitor není připojený. Zkontroluj kabel nebo přiřazení v Nastavení.");
+            return StepOutcome.Fail(Texts.MonitorMissing);
         if (target is DisplayTarget.Tv or DisplayTarget.Both && tv is null)
-            return StepOutcome.Fail("TV není připojená nebo zapnutá. Zapni ji a zkus to znovu.");
+            return StepOutcome.Fail(Texts.TvMissing);
 
         var desired = target switch
         {
@@ -76,7 +77,7 @@ public sealed class DisplayService : IDisplayService, IDisposable
 
         var newPaths = BuildPaths(allPaths, desired);
         if (newPaths is null)
-            return StepOutcome.Fail("Pro požadované displeje nejde sestavit konfiguraci (málo výstupů grafiky?).");
+            return StepOutcome.Fail(Texts.DisplayNoConfig);
 
         // 1) Topologie z databáze Windows: zachová rozlišení a obnovovací frekvenci, kterou pro ni uživatel nastavil.
         var rc = SetDisplayConfig((uint)newPaths.Length, newPaths, 0, null,
@@ -94,7 +95,7 @@ public sealed class DisplayService : IDisplayService, IDisposable
             rc = SetDisplayConfig(0, null, 0, null, SDC_APPLY | SDC_TOPOLOGY_EXTEND);
         }
         if (rc != ERROR_SUCCESS)
-            return StepOutcome.Fail($"Windows odmítl přepnout displeje (kód {rc}).");
+            return StepOutcome.Fail(Texts.DisplayRefused((int)rc));
 
         var now = ActiveTargetKeys();
         if (!now.SetEquals(desiredKeys))
@@ -105,7 +106,7 @@ public sealed class DisplayService : IDisplayService, IDisposable
         }
         return now.SetEquals(desiredKeys)
             ? StepOutcome.Done()
-            : StepOutcome.Fail("Přepnutí proběhlo, ale aktivní displeje neodpovídají. Je TV na správném vstupu?");
+            : StepOutcome.Fail(Texts.DisplayMismatch);
     }
 
     /// <summary>Pro každý požadovaný cíl vybere jednu cestu s volným zdrojem a označí ji jako aktivní.</summary>
