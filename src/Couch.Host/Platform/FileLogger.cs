@@ -4,15 +4,22 @@ using Microsoft.Extensions.Logging;
 
 namespace Couch.Host.Platform;
 
-/// <summary>Jednoduchý logger do denních souborů v %APPDATA%\Couch\logs, ponechá posledních 7 dní.</summary>
+/// <summary>
+/// Jednoduchý logger do denních souborů v %APPDATA%\Couch\logs, ponechá posledních 7 dní.
+/// Staré soubory maže při startu a při přechodu na nový den; jeden denní soubor má strop <see cref="MaxFileBytes"/>.
+/// </summary>
 public sealed class FileLoggerProvider : ILoggerProvider
 {
+    private const long MaxFileBytes = 10 * 1024 * 1024;
+    private const int KeepDays = 7;
+
     private readonly string _dir;
     private readonly LogLevel _min;
     private readonly object _gate = new();
     private readonly ConcurrentDictionary<string, FileLogger> _loggers = new();
     private StreamWriter? _writer;
     private DateOnly _day;
+    private bool _full;
 
     public FileLoggerProvider(string dir, LogLevel min = LogLevel.Information)
     {
@@ -41,12 +48,22 @@ public sealed class FileLoggerProvider : ILoggerProvider
                 var today = DateOnly.FromDateTime(now);
                 if (_writer is null || today != _day)
                 {
+                    var newDay = _writer is not null;
                     _writer?.Dispose();
                     _day = today;
                     var path = Path.Combine(_dir, $"couch-{today:yyyyMMdd}.log");
                     _writer = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite), Encoding.UTF8) { AutoFlush = true };
+                    _full = _writer.BaseStream.Position >= MaxFileBytes;
+                    // Aplikace běží v oznamovací oblasti klidně týdny, úklid jen při startu by nestačil.
+                    if (newDay) Cleanup();
                 }
+                if (_full) return;
                 _writer.WriteLine(sb.ToString());
+                if (_writer.BaseStream.Position >= MaxFileBytes)
+                {
+                    _full = true;
+                    _writer.WriteLine($"{now:HH:mm:ss.fff} WRN FileLogger: Log dosáhl {MaxFileBytes / (1024 * 1024)} MB, do konce dne se dál nezapisuje.");
+                }
             }
             catch
             {
@@ -60,7 +77,7 @@ public sealed class FileLoggerProvider : ILoggerProvider
         try
         {
             foreach (var f in Directory.GetFiles(_dir, "couch-*.log"))
-                if (File.GetLastWriteTime(f) < DateTime.Now.AddDays(-7)) File.Delete(f);
+                if (File.GetLastWriteTime(f) < DateTime.Now.AddDays(-KeepDays)) File.Delete(f);
         }
         catch { /* best effort */ }
     }
