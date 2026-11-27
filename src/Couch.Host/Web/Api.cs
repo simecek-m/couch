@@ -9,7 +9,7 @@ namespace Couch.Host.Web;
 
 public sealed record VolumeRequest(int? Level, bool? Muted);
 
-public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices);
+public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices, AppearanceSettings? Appearance);
 
 public sealed record ClaimRequest(string Key, string Name);
 
@@ -41,16 +41,18 @@ public static class Api
         app.MapGet("/api/settings", () =>
         {
             var s = rt.Settings.Current;
-            return Results.Ok(new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices });
+            return Results.Ok(new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices, appearance = s.Appearance });
         });
 
         app.MapPut("/api/settings", (SettingsPatch patch) =>
         {
+            if (patch.Appearance is { } look && (!Enum.IsDefined(look.Mode) || !Enum.IsDefined(look.Color))) return Results.BadRequest();
             rt.Settings.Update(s =>
             {
                 if (patch.Controller is { } c) s.Controller = c;
                 if (patch.System is { } sys) s.System = sys;
                 if (patch.Server is { } srv) s.Server = srv;
+                if (patch.Appearance is { } appearance) s.Appearance = appearance;
                 if (patch.Devices is { } d)
                 {
                     static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v;

@@ -71,7 +71,7 @@ export function Spinner(props: { label?: string; style?: CSSProperties }) {
   );
 }
 
-/** Značka z loga: bílý pixelový ovladač s růžovým kabelem (výřez 10 × 11 z mřížky ikony 16 × 16). */
+/** Značka z loga: pixelový ovladač v barvě textu s kabelem v barvě loga (výřez 10 × 11 z mřížky ikony 16 × 16). */
 const MARK_BODY = 'M3 8h10v5h-10z M5 9h1v1h-1z M4 10h3v1h-3z M5 11h1v1h-1z';
 const MARK_ACCENT = 'M7 5h1v3h-1z M8 4h3v1h-3z M11 2h1v2h-1z M10 10h1v1h-1z M11 9h1v1h-1z';
 
@@ -81,7 +81,7 @@ export function BrandMark(props: { size?: number }) {
   return (
     <svg className="brand-mark" width={10 * scale} height={11 * scale} viewBox="3 2 10 11" shapeRendering="crispEdges" aria-hidden="true">
       <path d={MARK_BODY} fill="var(--text)" fillRule="evenodd" />
-      <path d={MARK_ACCENT} fill="var(--accent)" />
+      <path d={MARK_ACCENT} fill="var(--logo-accent)" />
     </svg>
   );
 }

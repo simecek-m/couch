@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { clearPhoneToken, getToken, useLiveState } from '../shared/api';
 import type { PhoneState } from '../shared/types';
+import { useAppearance } from '../shared/theme';
 import { Logo } from '../shared/ui';
 import { Control } from './Control';
 import { Keyboard } from './Keyboard';
@@ -26,6 +27,7 @@ export function App() {
 function Paired(props: { route: Route; navigate: (r: Route) => void }) {
   const { route, navigate } = props;
   const live = useLiveState<PhoneState>();
+  useAppearance(live.state?.appearance);
 
   // Token odmítnutý serverem (telefon odebraný na PC): zapomenout ho.
   useEffect(() => {

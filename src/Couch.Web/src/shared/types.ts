@@ -6,6 +6,13 @@ export type ModeChoice = 'couch' | 'desk' | 'none';
 export type ConnectionFilter = 'bluetoothOnly' | 'any';
 export type ControllerConnection = 'none' | 'bluetooth' | 'usb';
 export type StepStatus = 'ok' | 'alreadySet' | 'skipped' | 'failed';
+export type ThemeMode = 'dark' | 'light' | 'system';
+export type ThemeColor = 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'pink' | 'coral';
+
+export interface Appearance {
+  mode: ThemeMode;
+  color: ThemeColor;
+}
 
 export interface ModeConfig {
   display: DisplayTarget;
@@ -43,6 +50,7 @@ export interface CommonState {
   volume: VolumeState;
   controller: { connection: ControllerConnection; name: string | null };
   batteries: DeviceBattery[];
+  appearance: Appearance;
 }
 
 export interface PhoneState extends CommonState {}
@@ -115,3 +123,15 @@ export const STEAM_LABELS: Record<SteamAction, string> = { keep: 'Nechat být', 
 export const STEP_LABELS: Record<StepResult['step'], string> = { display: 'Obraz', audio: 'Zvuk', steam: 'Steam' };
 
 export const MODE_IDS: ModeId[] = ['couch', 'desk'];
+
+export const THEME_MODE_LABELS: Record<ThemeMode, string> = { dark: 'Tmavý', light: 'Světlý', system: 'Systém' };
+export const THEME_COLOR_LABELS: Record<ThemeColor, string> = {
+  orange: 'Oranžová',
+  yellow: 'Žlutá',
+  green: 'Zelená',
+  teal: 'Tyrkys',
+  blue: 'Modrá',
+  violet: 'Fialová',
+  pink: 'Růžová',
+  coral: 'Korálová',
+};

@@ -25,6 +25,7 @@ public static class StateBuilder
             batteries = Batteries(rt),
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
+            appearance = s.Appearance,
             settings = new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices },
             remote = new
             {
@@ -59,6 +60,7 @@ public static class StateBuilder
             volume = rt.Audio.GetVolume(),
             controller = Controller(rt.Controller.Current),
             batteries = Batteries(rt),
+            appearance = s.Appearance,
         };
     }
 

@@ -12,6 +12,8 @@ and can be controlled from your phone over the home network.
   and right after the controller connects.
 - **Phone** (web app at `http://<PC>:47900/m/`): modes, volume, touchpad with gestures, keyboard and shortcuts.
   Pairing via QR code, confirmed with a four-digit code on the PC.
+- **Appearance**: dark, light or system mode and eight accent colors, shared by the PC window and the phone.
+  Each color has its own shade for dark and light mode with checked contrast.
 
 ## Structure
 
@@ -61,7 +63,7 @@ firewall rule.
 
 ## Data on the PC
 
-- `%APPDATA%\Couch\settings.json`: settings (modes, controller, device assignments, paired phones stored only as a SHA-256 hash of the token)
+- `%APPDATA%\Couch\settings.json`: settings (modes, controller, device assignments, appearance, paired phones stored only as a SHA-256 hash of the token)
 - `%APPDATA%\Couch\logs`: logs, last 7 days
 - `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Couch`: run at login
 - Windows Firewall rule "Couch Remote Control" (private profile only), when phone control is enabled

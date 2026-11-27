@@ -16,6 +16,12 @@ public enum ModeChoice { Couch, Desk, None }
 
 public enum ConnectionFilter { BluetoothOnly, Any }
 
+/// <summary>Tmavý, světlý, nebo podle systému (Windows u PC, telefon u telefonu).</summary>
+public enum ThemeMode { Dark, Light, System }
+
+/// <summary>Barva zvýraznění; každá má odstín pro tmavý i světlý režim (styles.css).</summary>
+public enum ThemeColor { Orange, Yellow, Green, Teal, Blue, Violet, Pink, Coral }
+
 public sealed class ModeConfig
 {
     public DisplayTarget Display { get; set; }
@@ -34,6 +40,12 @@ public sealed class SystemSettings
 {
     public bool Autostart { get; set; } = true;
     public bool RemoteControl { get; set; }
+}
+
+public sealed class AppearanceSettings
+{
+    public ThemeMode Mode { get; set; } = ThemeMode.Dark;
+    public ThemeColor Color { get; set; } = ThemeColor.Orange;
 }
 
 public sealed class ServerSettings
@@ -78,6 +90,8 @@ public sealed class CouchSettings
 
     public ServerSettings Server { get; set; } = new();
 
+    public AppearanceSettings Appearance { get; set; } = new();
+
     public DeviceAssignments Devices { get; set; } = new();
 
     public List<PairedPhone> Phones { get; set; } = [];
@@ -100,6 +114,9 @@ public sealed class CouchSettings
         System ??= new();
         Server ??= new();
         if (Server.Port is < 1024 or > 65535) Server.Port = 47900;
+        Appearance ??= new();
+        if (!Enum.IsDefined(Appearance.Mode)) Appearance.Mode = ThemeMode.Dark;
+        if (!Enum.IsDefined(Appearance.Color)) Appearance.Color = ThemeColor.Orange;
         Devices ??= new();
         Phones ??= [];
         SchemaVersion = CurrentSchemaVersion;

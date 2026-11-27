@@ -16,6 +16,7 @@ import {
 } from '../shared/types';
 import { DeviceChip, deviceRows } from '../shared/devices';
 import { DeviceIcon, Icon, Logo, Segmented, Spinner, type Option } from '../shared/ui';
+import { useAppearance } from '../shared/theme';
 import { PairDialog } from './PairDialog';
 import { SettingsPanel } from './Settings';
 
@@ -30,6 +31,7 @@ export function App() {
   const [pairOpen, setPairOpen] = useState(false);
   const [edited, setEdited] = useState<Set<ModeId>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  useAppearance(state?.appearance);
 
   // Po startu ukázat aktivní preset.
   useEffect(() => {
@@ -228,6 +230,7 @@ export function App() {
           onClose={() => setSettingsOpen(false)}
           onPair={() => setPairOpen(true)}
           onLocalChange={(settings) => setState({ ...state, settings })}
+          onAppearance={(appearance) => setState({ ...state, appearance })}
         />
       )}
       {pairOpen && <PairDialog state={state} onClose={() => setPairOpen(false)} />}

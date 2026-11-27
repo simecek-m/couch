@@ -1,4 +1,4 @@
-﻿# Vygeneruje ikonu Couche: tmavý čtverec s pixelovým ovladačem a růžovým kabelem z loga.
+﻿# Vygeneruje ikonu Couche: tmavý čtverec s pixelovým ovladačem a oranžovým kabelem z loga (výchozí barva; ikona se s tématem nemění).
 # Výstup: src/Couch.Host/Assets/couch.ico a PNG ikony pro telefon v src/Couch.Web/public/icons.
 Add-Type -AssemblyName System.Drawing
 
@@ -26,13 +26,13 @@ function New-IconBitmap([int]$size) {
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
     $bg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 0x14, 0x14, 0x17))
     $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 0xF2, 0xF2, 0xF5))
-    $pink = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 0xE8, 0x5C, 0xC6))
+    $accent = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 0xFF, 0x9E, 0x42))
     $g.FillRectangle($bg, 0, 0, $size, $size)
-    # Mřížka 16 × 16: bílé tělo ovladače, tmavý kříž, růžový kabel a tlačítka.
+    # Mřížka 16 × 16: bílé tělo ovladače, tmavý kříž, oranžový kabel a tlačítka.
     $unit = $size / 16.0
     Fill-Cells $g $white $unit @(, @(3, 8, 10, 5))
     Fill-Cells $g $bg $unit @(@(5, 9, 1, 1), @(4, 10, 3, 1), @(5, 11, 1, 1))
-    Fill-Cells $g $pink $unit @(@(7, 5, 1, 3), @(8, 4, 3, 1), @(11, 2, 1, 2), @(10, 10, 1, 1), @(11, 9, 1, 1))
+    Fill-Cells $g $accent $unit @(@(7, 5, 1, 3), @(8, 4, 3, 1), @(11, 2, 1, 2), @(10, 10, 1, 1), @(11, 9, 1, 1))
     $g.Dispose()
     return $bmp
 }

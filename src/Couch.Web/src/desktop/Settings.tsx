@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
-import type { ConnectionFilter, DesktopState, DeviceAssignments, Hardware, ModeChoice, Settings } from '../shared/types';
+import {
+  THEME_COLOR_LABELS,
+  THEME_MODE_LABELS,
+  type Appearance,
+  type ConnectionFilter,
+  type DesktopState,
+  type DeviceAssignments,
+  type Hardware,
+  type ModeChoice,
+  type Settings,
+  type ThemeColor,
+  type ThemeMode,
+} from '../shared/types';
 import { DeviceIcon, Icon, Segmented, CheckRow, type Option } from '../shared/ui';
 
 const modeChoices: Option<ModeChoice>[] = [
@@ -8,6 +20,9 @@ const modeChoices: Option<ModeChoice>[] = [
   { id: 'desk', label: 'Počítač' },
   { id: 'none', label: 'Nic' },
 ];
+const themeModes: Option<ThemeMode>[] = (['dark', 'light', 'system'] as const).map((id) => ({ id, label: THEME_MODE_LABELS[id] }));
+const themeColors = Object.keys(THEME_COLOR_LABELS) as ThemeColor[];
+
 const connectionChoices: Option<ConnectionFilter>[] = [
   { id: 'bluetoothOnly', label: 'Jen Bluetooth' },
   { id: 'any', label: 'Bluetooth i kabel' },
@@ -18,15 +33,20 @@ export function SettingsPanel(props: {
   onClose: () => void;
   onPair: () => void;
   onLocalChange: (s: Settings) => void;
+  onAppearance: (a: Appearance) => void;
 }) {
-  const { state, onClose, onPair, onLocalChange } = props;
+  const { state, onClose, onPair, onLocalChange, onAppearance } = props;
   const s = state.settings;
   const [hardware, setHardware] = useState<Hardware | null>(null);
   const [error, setError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  // Fokus jen při otevření; onClose je při každém vykreslení nová funkce a fokus by skákal nahoru.
   useEffect(() => {
     closeRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -54,6 +74,17 @@ export function SettingsPanel(props: {
   const setController = (patch: Partial<Settings['controller']>) => save({ controller: { ...s.controller, ...patch } });
   const setSystem = (patch: Partial<Settings['system']>) => save({ system: { ...s.system, ...patch } });
   const setDevices = (patch: Partial<DeviceAssignments>) => save({ devices: { ...s.devices, ...patch } });
+
+  const setAppearance = async (patch: Partial<Appearance>) => {
+    const appearance = { ...state.appearance, ...patch };
+    onAppearance(appearance);
+    try {
+      setError(null);
+      await api('PUT', '/api/settings', { appearance });
+    } catch (e) {
+      setError(`Vzhled se neuložil: ${(e as Error).message}`);
+    }
+  };
 
   const removePhone = async (id: string) => {
     try {
@@ -197,6 +228,50 @@ export function SettingsPanel(props: {
               </div>
             )}
           </div>
+        </section>
+
+        <section className="settings-section">
+          <span className="section-label settings-label">Vzhled</span>
+          <div className="settings-box">
+            <div className="settings-row stacked">
+              <span className="row-text">
+                <span className="row-label">Režim</span>
+                <span className="row-desc">
+                  {state.appearance.mode === 'system'
+                    ? 'Podle nastavení Windows, telefon podle svého systému.'
+                    : 'Tmavý se hodí k televizi v šeru, světlý k monitoru přes den.'}
+                </span>
+              </span>
+              <Segmented label="Režim" variant="grid" options={themeModes} value={state.appearance.mode} onChange={(mode) => setAppearance({ mode })} />
+            </div>
+            <div className="settings-row stacked" style={{ borderBottom: 'none' }}>
+              <span className="row-text">
+                <span className="row-label" id="theme-color-label">
+                  Barva
+                </span>
+                <span className="row-desc">Tlačítka, přepínače a zvýraznění v okně i v telefonu.</span>
+              </span>
+              <div role="radiogroup" aria-labelledby="theme-color-label" className="theme-grid">
+                {themeColors.map((c) => {
+                  const on = state.appearance.color === c;
+                  return (
+                    <button key={c} type="button" role="radio" aria-checked={on} data-color={c} className="theme-tile" onClick={() => setAppearance({ color: c })}>
+                      <span className="theme-preview" aria-hidden="true">
+                        <span className="theme-prompt">&gt;</span>
+                        <span className="theme-bar" />
+                        <span className="theme-btn">Spustit</span>
+                      </span>
+                      <span className="theme-name">
+                        <span>{THEME_COLOR_LABELS[c]}</span>
+                        {on && <Icon.Check size={16} />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+          <span className="hint settings-note">Změna se projeví hned, bez restartu.</span>
         </section>
 
         <span style={{ flex: 1 }} />
