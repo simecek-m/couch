@@ -135,7 +135,7 @@ export function Pair() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <h1 className="display pair-title">Spárovat s {host}</h1>
             <span className="muted" style={{ lineHeight: 1.5 }}>
-              Tímto telefonem pak půjde přepínat módy a ovládat PC.
+              Tímto telefonem pak půjde přepínat presety a ovládat PC.
             </span>
           </div>
           {manual && (

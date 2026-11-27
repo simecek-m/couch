@@ -158,7 +158,7 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
               <span className="display code">{claim.code}</span>
             </div>
             <span className="hint" style={{ fontSize: 13 }}>
-              Spárovaný telefon může přepínat módy, měnit hlasitost a ovládat myš a klávesnici.
+              Spárovaný telefon může přepínat presety, měnit hlasitost a ovládat myš a klávesnici.
             </span>
             <div className="pair-actions">
               <button type="button" className="btn btn-primary btn-square" onClick={approve}>

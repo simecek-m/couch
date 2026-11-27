@@ -4,7 +4,7 @@ using Couch.Core.Settings;
 
 namespace Couch.Host.Web;
 
-/// <summary>Stav aplikace pro klienty. Telefon dostane jen podmnožinu bez nastavení a párování.</summary>
+/// <summary>Stav aplikace pro klienty. Telefon dostane jen podmnožinu bez nastavení a párování (baterie zařízení ano).</summary>
 public static class StateBuilder
 {
     public static object Desktop(CouchRuntime rt)
@@ -22,7 +22,7 @@ public static class StateBuilder
             lastResult = Result(rt.Modes.LastResult),
             modes = s.Modes,
             controller = Controller(rt.Controller.Current),
-            batteries = rt.Batteries.Current.Select(b => new { kind = b.Kind, name = b.Name, percent = b.Percent, charging = b.Charging }),
+            batteries = Batteries(rt),
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
             settings = new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices },
@@ -58,6 +58,7 @@ public static class StateBuilder
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
             controller = Controller(rt.Controller.Current),
+            batteries = Batteries(rt),
         };
     }
 
@@ -75,6 +76,9 @@ public static class StateBuilder
         ok = r.Ok,
         steps = r.Steps.Select(x => new { step = x.Step, status = x.Status, message = x.Message }),
     };
+
+    private static object Batteries(CouchRuntime rt) =>
+        rt.Batteries.Current.Select(b => new { kind = b.Kind, name = b.Name, percent = b.Percent, charging = b.Charging }).ToArray();
 
     private static object Controller(ControllerState c) => new { connection = c.Connection, name = c.Name };
 }
