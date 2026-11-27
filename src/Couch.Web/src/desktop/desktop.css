@@ -385,6 +385,106 @@ body {
   font-size: 13px;
 }
 
+/* Customizable select (Chromium 135+): vlastní vzhled rozbaleného seznamu, chování zůstává nativní.
+   Starší runtime zobrazí systémový seznam. */
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  .select {
+    align-items: center;
+    font-family: inherit;
+  }
+
+  .select::picker-icon {
+    display: none;
+  }
+
+  .select:hover,
+  .select:open {
+    border-color: var(--muted);
+  }
+
+  .select-wrap .px-icon {
+    transition: transform 120ms ease;
+  }
+
+  .select:open + .px-icon {
+    transform: rotate(180deg);
+    color: var(--text);
+  }
+
+  .select::picker(select) {
+    margin: 4px 0;
+    padding: 4px;
+    max-height: min(320px, 60vh);
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    box-shadow: 4px 4px 0 var(--deep);
+    opacity: 0;
+    translate: 0 -4px;
+    transition:
+      opacity 120ms ease,
+      translate 120ms ease,
+      overlay 120ms allow-discrete,
+      display 120ms allow-discrete;
+  }
+
+  .select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  .select option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 36px;
+    padding: 0 10px 0 12px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+
+  .select option:hover,
+  .select option:focus-visible {
+    background: var(--raised);
+    color: var(--text);
+    outline: none;
+  }
+
+  .select option:checked {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .select option.option-missing {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Pixelová fajfka (PX.check) vpravo, v barvě akcentu. */
+  .select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    content: '';
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 7h2v2h-2z M3 9h2v2h-2z M5 11h2v2h-2z M7 9h2v2h-2z M9 7h2v2h-2z M11 5h2v2h-2z M13 3h2v2h-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
 .phones {
   display: flex;
   flex-direction: column;

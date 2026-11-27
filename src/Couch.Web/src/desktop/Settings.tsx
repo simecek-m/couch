@@ -300,7 +300,11 @@ function DeviceSelect(props: {
       <span className="select-wrap">
         <select id={id} className="select" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
           <option value="">{auto}</option>
-          {missing && <option value={value!}>Nepřipojené zařízení</option>}
+          {missing && (
+            <option value={value!} className="option-missing">
+              Nepřipojené zařízení
+            </option>
+          )}
           {options.map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
