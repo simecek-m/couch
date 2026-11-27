@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "typeRoots": [
+      "../../src/Couch.Web/node_modules/@types"
+    ],
+    "types": [],
+    "paths": {
+      "@couch/*": [
+        "../../src/Couch.Web/src/*"
+      ],
+      "*": [
+        "../../src/Couch.Web/node_modules/@types/*",
+        "../../src/Couch.Web/node_modules/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

@@ -25,6 +25,11 @@ dotnet publish (Join-Path $root 'src\Couch.Host\Couch.Host.csproj') -c Release -
 if ($LASTEXITCODE -ne 0) { throw 'Publikace selhala.' }
 Get-ChildItem $publishDir | Select-Object Name, Length | Format-Table | Out-String | Write-Output
 
+# Pojistka: vývojový nástroj tools/theme-builder (falešný backend, náhledy) nesmí skončit v aplikaci.
+$wwwroot = Join-Path $root 'src\Couch.Host\wwwroot'
+$leak = Get-ChildItem $wwwroot -Recurse -File | Select-String -SimpleMatch 'couch-theme-builder' -List
+if ($leak) { throw "Ve wwwroot je kód z tools/theme-builder: $($leak.Path -join ', ')" }
+
 $iscc = Get-Command iscc -ErrorAction SilentlyContinue
 $candidates = @(@(
     $(if ($iscc) { $iscc.Source }),

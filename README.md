@@ -23,6 +23,7 @@ and can be controlled from your phone over the home network.
 | `src/Couch.Host` | `Couch.exe`: tray, WebView2 window, local API (127.0.0.1, always on) and the phone server (LAN, only when enabled) |
 | `src/Couch.Web` | React + Vite + TypeScript: desktop at `/app`, phone at `/m`; the build is embedded into `Couch.exe` |
 | `tests/Couch.Core.Tests` | Unit tests of the logic with fake services |
+| `tools/theme-builder` | Dev-only tool for tuning colors on the real screens with a fake backend; never part of the build |
 | `installer/couch.iss` | Installer (Inno Setup 6) |
 
 ## Requirements
@@ -41,6 +42,11 @@ src/Couch.Host/bin/Debug/net10.0-windows/Couch.exe
 
 After changing the web app: run `npm run build` in `src/Couch.Web` (a Debug build of the Host does not rebuild the
 web app, only when `wwwroot` is missing).
+
+Tuning colors: run `npm run theme-builder` in `src/Couch.Web` and open `http://localhost:5180/`. It renders the desktop
+and phone screens in dark and light mode with a fake backend (Couch.exe does not need to run) and exports the changed
+CSS variables. It lives outside `src/Couch.Web`, so it is never built or shipped; `build/publish.ps1` also fails if its
+code shows up in `wwwroot`. Details in [tools/theme-builder/README.md](tools/theme-builder/README.md).
 
 Environment variables for development and tests (not set in normal use):
 
