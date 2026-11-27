@@ -330,6 +330,13 @@ textarea:focus-visible {
   display: block;
 }
 
+/* Ovladač a nápis zarovnané na účaří: spodní hrana SVG sedí na spodní hraně písmen.
+   Ostatní prvky v .brand (např. tlačítko nastavení) zůstávají centrované. */
+.brand > .brand-mark,
+.brand > .brand-name {
+  align-self: baseline;
+}
+
 /* --- Ikony --- */
 
 .px-icon {
