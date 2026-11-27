@@ -20,7 +20,7 @@ public enum ConnectionFilter { BluetoothOnly, Any }
 public enum ThemeMode { Dark, Light, System }
 
 /// <summary>Barva zvýraznění; každá má odstín pro tmavý i světlý režim (styles.css).</summary>
-public enum ThemeColor { Orange, Yellow, Green, Teal, Blue, Violet, Pink, Coral }
+public enum ThemeColor { Pink, Orange, Yellow, Green, Teal, Blue, Violet, Coral }
 
 public sealed class ModeConfig
 {
@@ -45,7 +45,7 @@ public sealed class SystemSettings
 public sealed class AppearanceSettings
 {
     public ThemeMode Mode { get; set; } = ThemeMode.Dark;
-    public ThemeColor Color { get; set; } = ThemeColor.Orange;
+    public ThemeColor Color { get; set; } = ThemeColor.Pink;
 }
 
 public sealed class ServerSettings
@@ -116,7 +116,7 @@ public sealed class CouchSettings
         if (Server.Port is < 1024 or > 65535) Server.Port = 47900;
         Appearance ??= new();
         if (!Enum.IsDefined(Appearance.Mode)) Appearance.Mode = ThemeMode.Dark;
-        if (!Enum.IsDefined(Appearance.Color)) Appearance.Color = ThemeColor.Orange;
+        if (!Enum.IsDefined(Appearance.Color)) Appearance.Color = ThemeColor.Pink;
         Devices ??= new();
         Phones ??= [];
         SchemaVersion = CurrentSchemaVersion;

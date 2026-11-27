@@ -1,5 +1,5 @@
 /* Couch – vzhled: tmavý / světlý režim a barva zvýraznění.
-   Na <html> je data-mode (dark | light | system) a data-color (orange, yellow, …), nastavuje je shared/theme.ts.
+   Na <html> je data-mode (dark | light | system) a data-color (pink, orange, …), nastavuje je shared/theme.ts.
    Každá barva má odstíny pro oba režimy (-d tmavý, -l světlý); kontrasty jsou spočítané:
    text na tlačítku i akcent jako text ≥ 4,5 : 1, logo ≥ 3 : 1. */
 
@@ -93,9 +93,21 @@
   }
 }
 
-/* Barvy zvýraznění. Výchozí je oranžová. */
+/* Barvy zvýraznění. Výchozí je růžová. */
 
 :root,
+[data-color='pink'] {
+  /* Růžová */
+  --accent-d: #e85cc6;
+  --on-accent-d: #1a0416;
+  --accent-shadow-d: #82346f;
+  --logo-accent-d: #e85cc6;
+  --accent-l: #ad2c90;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #e85cc6;
+  --logo-accent-l: #df58be;
+}
+
 [data-color='orange'] {
   /* Oranžová */
   --accent-d: #ff9e42;
@@ -166,18 +178,6 @@
   --on-accent-l: #ffffff;
   --accent-shadow-l: #9b7bff;
   --logo-accent-l: #9677f7;
-}
-
-[data-color='pink'] {
-  /* Růžová */
-  --accent-d: #e85cc6;
-  --on-accent-d: #1a0416;
-  --accent-shadow-d: #82346f;
-  --logo-accent-d: #e85cc6;
-  --accent-l: #ad2c90;
-  --on-accent-l: #ffffff;
-  --accent-shadow-l: #e85cc6;
-  --logo-accent-l: #df58be;
 }
 
 [data-color='coral'] {

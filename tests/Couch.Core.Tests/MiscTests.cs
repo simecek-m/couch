@@ -45,7 +45,7 @@ public class SettingsStoreTests
         {
             var fresh = new SettingsStore(path).Current;
             Assert.Equal(ThemeMode.Dark, fresh.Appearance.Mode);
-            Assert.Equal(ThemeColor.Orange, fresh.Appearance.Color);
+            Assert.Equal(ThemeColor.Pink, fresh.Appearance.Color);
 
             new SettingsStore(path).Update(s => s.Appearance = new AppearanceSettings { Mode = ThemeMode.System, Color = ThemeColor.Teal });
             Assert.Contains("\"color\": \"teal\"", File.ReadAllText(path));
@@ -56,7 +56,7 @@ public class SettingsStoreTests
             var odd = new CouchSettings { Appearance = new AppearanceSettings { Mode = (ThemeMode)42, Color = (ThemeColor)42 } };
             odd.Normalize();
             Assert.Equal(ThemeMode.Dark, odd.Appearance.Mode);
-            Assert.Equal(ThemeColor.Orange, odd.Appearance.Color);
+            Assert.Equal(ThemeColor.Pink, odd.Appearance.Color);
         }
         finally
         {

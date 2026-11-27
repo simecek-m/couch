@@ -7,7 +7,7 @@ export type ConnectionFilter = 'bluetoothOnly' | 'any';
 export type ControllerConnection = 'none' | 'bluetooth' | 'usb';
 export type StepStatus = 'ok' | 'alreadySet' | 'skipped' | 'failed';
 export type ThemeMode = 'dark' | 'light' | 'system';
-export type ThemeColor = 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'pink' | 'coral';
+export type ThemeColor = 'pink' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'coral';
 
 export interface Appearance {
   mode: ThemeMode;
@@ -126,12 +126,12 @@ export const MODE_IDS: ModeId[] = ['couch', 'desk'];
 
 export const THEME_MODE_LABELS: Record<ThemeMode, string> = { dark: 'Tmavý', light: 'Světlý', system: 'Systém' };
 export const THEME_COLOR_LABELS: Record<ThemeColor, string> = {
+  pink: 'Růžová',
   orange: 'Oranžová',
   yellow: 'Žlutá',
   green: 'Zelená',
   teal: 'Tyrkys',
   blue: 'Modrá',
   violet: 'Fialová',
-  pink: 'Růžová',
   coral: 'Korálová',
 };

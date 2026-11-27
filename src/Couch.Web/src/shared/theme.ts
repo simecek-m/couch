@@ -3,7 +3,7 @@ import type { Appearance, ThemeColor, ThemeMode } from './types';
 
 const STORE_KEY = 'couch.appearance';
 const MODES: ThemeMode[] = ['dark', 'light', 'system'];
-const COLORS: ThemeColor[] = ['orange', 'yellow', 'green', 'teal', 'blue', 'violet', 'pink', 'coral'];
+const COLORS: ThemeColor[] = ['pink', 'orange', 'yellow', 'green', 'teal', 'blue', 'violet', 'coral'];
 
 /** Nastaví režim a barvu na <html> (styles.css podle nich přepne proměnné) a zapamatuje si je. */
 export function applyAppearance(a: Appearance) {
@@ -28,7 +28,7 @@ export function restoreAppearance() {
   }
   const root = document.documentElement;
   root.dataset.mode = saved?.mode && MODES.includes(saved.mode) ? saved.mode : 'dark';
-  root.dataset.color = saved?.color && COLORS.includes(saved.color) ? saved.color : 'orange';
+  root.dataset.color = saved?.color && COLORS.includes(saved.color) ? saved.color : 'pink';
   syncThemeColor();
   // Režim „Systém": při přepnutí systému změnit i barvu lišty prohlížeče v telefonu.
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', syncThemeColor);

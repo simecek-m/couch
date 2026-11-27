@@ -37,7 +37,7 @@ const state: DesktopState = {
     { id: 'p2', name: 'Pixel 9', pairedAt: '2026-10-05T10:00:00Z', lastSeen: null, connected: false },
   ],
   pairing: { active: false, expiresAt: null, claim: null, completedName: null },
-  appearance: { mode: new URLSearchParams(location.search).get('mode') === 'light' ? 'light' : 'dark', color: 'orange' },
+  appearance: { mode: new URLSearchParams(location.search).get('mode') === 'light' ? 'light' : 'dark', color: 'pink' },
 };
 
 const hardware: Hardware = {
