@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, savePhoneToken } from '../shared/api';
-import { Icon } from '../shared/ui';
+import { Icon, Logo, Spinner } from '../shared/ui';
 
 type Step = 'name' | 'wait' | 'done';
 
@@ -117,11 +117,8 @@ export function Pair() {
 
   return (
     <div className="phone pair-screen">
-      <div className="brand">
-        <span className="brand-dot" style={{ width: 12, height: 12 }} />
-        <span className="logo" style={{ fontSize: 24 }}>
-          couch
-        </span>
+      <div className="brand" style={{ gap: 10 }}>
+        <Logo size={15} markSize={22} shadow={2} />
       </div>
 
       {step === 'name' && (
@@ -133,7 +130,7 @@ export function Pair() {
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h1 className="display pair-title">Spárovat s {host}</h1>
+            <h1 className="pair-title">Spárovat s {host}</h1>
             <span className="muted" style={{ lineHeight: 1.5 }}>
               Tímto telefonem pak půjde přepínat presety a ovládat PC.
             </span>
@@ -157,7 +154,7 @@ export function Pair() {
                 spellCheck={false}
                 autoFocus
               />
-              <span style={{ fontSize: 12, color: 'var(--faint)' }}>Na PC: Couch → Nastavení → Ovládání z telefonu → Spárovat telefon.</span>
+              <span className="hint">Na PC: Couch → Nastavení → Ovládání z telefonu → Spárovat telefon.</span>
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -165,7 +162,7 @@ export function Pair() {
               Jak se jmenuje tento telefon?
             </label>
             <input id="device-name" className="text-input" type="text" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-            <span style={{ fontSize: 12, color: 'var(--faint)' }}>Uvidíš ho pod tímto jménem v Couchi na PC.</span>
+            <span className="hint">Uvidíš ho pod tímto jménem v Couchi na PC.</span>
           </div>
           {error && (
             <div className="notice error" role="alert">
@@ -174,7 +171,7 @@ export function Pair() {
           )}
           <div style={{ flex: 1 }} />
           <button type="submit" className="big-btn primary" disabled={busy || !name.trim() || (manual && !shortCode.trim())}>
-            {busy && <span className="spinner" />}
+            {busy && <Spinner />}
             Spárovat
           </button>
         </form>
@@ -183,20 +180,20 @@ export function Pair() {
       {step === 'wait' && (
         <div className="pair-step centered">
           <span className="muted">Potvrď párování na PC</span>
-          <span className="display wait-code">{code}</span>
+          <span className="pixel wait-code">{code}</span>
           <span className="muted" style={{ lineHeight: 1.5, maxWidth: 280 }}>
             Na obrazovce PC musí být stejný kód. Pak klikni na Povolit.
           </span>
-          <span className="spinner" style={{ color: 'var(--muted)', marginTop: 12 }} aria-label="Čekám na PC" />
+          <Spinner label="Čekám na PC" style={{ color: 'var(--muted)', marginTop: 12 }} />
         </div>
       )}
 
       {step === 'done' && (
         <div className="pair-step centered">
-          <span className="done-badge big">
-            <Icon.Check size={34} />
+          <span className="done-badge">
+            <Icon.Check />
           </span>
-          <span className="display" style={{ fontSize: 30, letterSpacing: '-0.03em' }}>
+          <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>
             Spárováno
           </span>
           <span className="muted" style={{ lineHeight: 1.5, maxWidth: 290 }}>
@@ -206,7 +203,7 @@ export function Pair() {
                 ? 'Chceš Couch jako aplikaci na ploše? Sdílet → Přidat na plochu. Aplikace na ploše má na iPhonu vlastní úložiště, proto ji po otevření spáruj ještě jednou zadáním kódu z PC.'
                 : 'Přidej si Couch na plochu: menu prohlížeče → Přidat na plochu. Příště se otevře rovnou.'}
           </span>
-          <a href="/m/" className="big-btn secondary" style={{ marginTop: 12, padding: '0 32px' }}>
+          <a href="/m/" className="big-btn quiet" style={{ marginTop: 12, padding: '0 32px' }}>
             Pokračovat
           </a>
         </div>

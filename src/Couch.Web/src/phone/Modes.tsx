@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../shared/api';
 import { DeviceChip, deviceRows } from '../shared/devices';
 import { AUDIO_LABELS, DISPLAY_LABELS, MODE_IDS, MODE_NAMES, STEAM_LABELS, STEP_LABELS, type ModeId, type PhoneState } from '../shared/types';
-import { Icon } from '../shared/ui';
+import { Icon, Spinner } from '../shared/ui';
 import type { Route } from './router';
 import { PhoneHeader } from './chrome';
 
@@ -36,18 +36,22 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
 
   return (
     <div className="phone">
-      <div className="phone-content" style={{ gap: 22, padding: '28px 20px calc(16px + env(safe-area-inset-bottom))' }}>
+      <div className="phone-content" style={{ gap: 20, padding: '32px 16px calc(20px + env(safe-area-inset-bottom))' }}>
         <PhoneHeader host={state.host} offline={offline} navigate={navigate} />
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="section-label">Presety</span>
-          <div role="group" aria-label="Presety" className="preset-switch">
+        <div className="now-hero">
+          <span className="section-label">{active ? 'Teď běží' : 'Vyber preset'}</span>
+          <div role="group" aria-label="Presety" className="preset-list">
             {MODE_IDS.map((id) => {
               const on = id === active;
               const busy = state.activating && state.activatingMode === id;
               return (
-                <button key={id} type="button" className="display" aria-pressed={on} onClick={() => activate(id)} disabled={state.activating}>
-                  {busy ? <span className="spinner" style={{ width: 16, height: 16 }} /> : MODE_NAMES[id]}
+                <button key={id} type="button" className="pixel" aria-pressed={on} onClick={() => activate(id)} disabled={state.activating}>
+                  <span className="prompt" aria-hidden="true">
+                    &gt;
+                  </span>
+                  {MODE_NAMES[id]}
+                  {busy && <Spinner label="Přepínám" style={{ marginLeft: 12 }} />}
                 </button>
               );
             })}
@@ -71,10 +75,6 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
         )}
 
         <section aria-label="Aktuální nastavení" className="now-card">
-          <span className="section-label now-card-label">
-            <span className="dot" aria-hidden="true" />
-            Aktuální nastavení
-          </span>
           {cur ? (
             (
               [
@@ -85,24 +85,22 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
             ).map(([label, value, icon]) => (
               <div key={label} className="now-item">
                 <span className="now-item-icon">{icon}</span>
-                <span className="now-item-text">
-                  <span className="muted">{label}</span>
-                  <span className="display now-item-value">{value}</span>
-                </span>
+                <span className="now-item-label">{label}</span>
+                <span className="now-item-value">{value}</span>
               </div>
             ))
           ) : (
-            <span className="muted">Žádný preset není aktivní. Vyber ho nahoře.</span>
+            <span className="muted now-empty">Vyber preset nahoře.</span>
           )}
         </section>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="section-label">Připojená zařízení</span>
-          <div className="device-list">
-            {deviceRows(state).map((row) => (
-              <DeviceChip key={row.key} row={row} className="device-row" />
-            ))}
-          </div>
+        <div style={{ flex: 1 }} />
+
+        <div className="device-list">
+          <span className="section-label">Připojení</span>
+          {deviceRows(state).map((row) => (
+            <DeviceChip key={row.key} row={row} />
+          ))}
         </div>
       </div>
     </div>

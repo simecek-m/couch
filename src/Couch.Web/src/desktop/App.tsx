@@ -15,7 +15,7 @@ import {
   type SteamAction,
 } from '../shared/types';
 import { DeviceChip, deviceRows } from '../shared/devices';
-import { DeviceIcon, Icon, Segmented, type Option } from '../shared/ui';
+import { DeviceIcon, Icon, Logo, Segmented, Spinner, type Option } from '../shared/ui';
 import { PairDialog } from './PairDialog';
 import { SettingsPanel } from './Settings';
 
@@ -39,7 +39,9 @@ export function App() {
   if (!state || !selected) {
     return (
       <div className="boot">
-        <span className="logo">couch</span>
+        <span className="brand">
+          <Logo size={32} />
+        </span>
         <span className="muted">{connection === 'unauthorized' ? 'Okno nemá přístup k Couchi. Otevři ho z ikony v liště.' : 'Připojuji…'}</span>
       </div>
     );
@@ -80,7 +82,7 @@ export function App() {
     }
   };
 
-  let buttonLabel = 'Aktivovat preset';
+  let buttonLabel = 'Spustit preset';
   if (isActivating) buttonLabel = 'Přepínám…';
   else if (isActive && edited.has(selected)) buttonLabel = 'Použít změny';
   else if (failedLast) buttonLabel = 'Zkusit znovu';
@@ -90,26 +92,28 @@ export function App() {
     <div className="layout">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-dot" />
-          <span className="logo" style={{ fontSize: 28, flex: 1 }}>
-            couch
-          </span>
+          <Logo />
+          <span style={{ flex: 1 }} />
           <button type="button" className="icon-btn" aria-label="Nastavení" onClick={() => setSettingsOpen(true)}>
             <Icon.Gear />
           </button>
         </div>
 
         <nav aria-label="Presety" className="mode-nav">
-          <span className="section-label" style={{ marginBottom: 4 }}>
-            Presety
-          </span>
+          <span className="section-label">Presety</span>
           {MODE_IDS.map((id) => {
             const active = state.activeMode === id;
             const busy = state.activating && state.activatingMode === id;
             return (
-              <button key={id} type="button" className="mode-item" aria-current={id === selected} onClick={() => setSelected(id)}>
-                <span className="mode-name display">{MODE_NAMES[id]}</span>
-                <span className={`mode-tag${active ? ' on' : ''}`}>{busy ? 'Přepínám' : active ? 'Aktivní' : 'Neaktivní'}</span>
+              <button
+                key={id}
+                type="button"
+                className={`mode-item${active ? ' active' : ''}`}
+                aria-current={id === selected}
+                onClick={() => setSelected(id)}
+              >
+                <span className="mode-name">{MODE_NAMES[id]}</span>
+                {busy ? <span className="mode-tag busy">přepínám</span> : active && <span className="mode-tag">aktivní</span>}
               </button>
             );
           })}
@@ -140,8 +144,13 @@ export function App() {
       <main className="main">
         <div className="mode-header">
           <div className="mode-header-text">
-            <span className="section-label">Co udělá preset</span>
-            <h1 className="display mode-title">{MODE_NAMES[selected]}</h1>
+            <span className="section-label">{isActive ? 'Teď běží' : 'Co udělá preset'}</span>
+            <h1 className="pixel mode-title">
+              <span className="prompt" aria-hidden="true">
+                &gt;
+              </span>
+              {MODE_NAMES[selected]}
+            </h1>
           </div>
           <button
             type="button"
@@ -150,7 +159,7 @@ export function App() {
             disabled={state.activating || (isActive && !needsReapply)}
             aria-disabled={isActive && !needsReapply}
           >
-            {isActivating && <span className="spinner" />}
+            {isActivating && <Spinner />}
             {buttonLabel}
           </button>
         </div>
@@ -173,54 +182,42 @@ export function App() {
           )}
 
           <section className="card">
-            <div className="card-row">
-              <div className="card-head">
-                <span className="icon-tile">
-                  <Icon.Screen />
-                </span>
-                <span className="card-title">
-                  <h3>Obraz</h3>
-                  <span>Kam posílat obraz</span>
-                </span>
-              </div>
-              <Segmented label="Obraz" options={displayOptions} value={mode.display} onChange={(display) => updateMode({ display })} />
+            <div className="card-head">
+              <span className="icon-tile">
+                <Icon.Screen />
+              </span>
+              <span className="card-title">
+                <h3>Obraz</h3>
+                <span>Kam posílat obraz</span>
+              </span>
             </div>
+            <Segmented label="Obraz" options={displayOptions} value={mode.display} onChange={(display) => updateMode({ display })} />
           </section>
 
           <section className="card">
-            <div className="card-row">
-              <div className="card-head">
-                <span className="icon-tile">
-                  <Icon.Headphones />
-                </span>
-                <span className="card-title">
-                  <h3>Zvuk</h3>
-                  <span>Kam posílat zvuk</span>
-                </span>
-              </div>
-              <Segmented label="Zvuk" options={audioOptions} value={mode.audio} onChange={(audio) => updateMode({ audio })} />
+            <div className="card-head">
+              <span className="icon-tile">
+                <Icon.Headphones />
+              </span>
+              <span className="card-title">
+                <h3>Zvuk</h3>
+                <span>Kam posílat zvuk</span>
+              </span>
             </div>
+            <Segmented label="Zvuk" options={audioOptions} value={mode.audio} onChange={(audio) => updateMode({ audio })} />
           </section>
 
           <section className="card">
-            <div className="card-head" style={{ flex: 'none' }}>
+            <div className="card-head">
               <span className="icon-tile">
                 <Icon.Apps />
               </span>
               <span className="card-title">
-                <h3>Aplikace</h3>
-                <span>Co se má stát s aplikacemi</span>
+                <h3>Steam</h3>
+                <span>Okno a Big Picture Steam zároveň spustí</span>
               </span>
             </div>
-            <div className="app-rows">
-              <div className="app-row">
-                <span className="app-row-text">
-                  <span className="app-name">Steam</span>
-                  <span className="hint">Okno a Big Picture Steam zároveň spustí</span>
-                </span>
-                <Segmented label="Steam" options={steamOptions} value={mode.steam} onChange={(steam) => updateMode({ steam })} />
-              </div>
-            </div>
+            <Segmented label="Steam" options={steamOptions} value={mode.steam} onChange={(steam) => updateMode({ steam })} />
           </section>
         </div>
       </main>

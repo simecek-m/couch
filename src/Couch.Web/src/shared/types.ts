@@ -106,7 +106,8 @@ export interface Hardware {
   audio: { id: string; name: string; isDefault: boolean; isHeadphones: boolean; isTv: boolean }[];
 }
 
-export const MODE_NAMES: Record<ModeId, string> = { couch: 'Gauč', desk: 'Stůl' };
+/** Názvy presetů v rozhraní; malými písmeny jako v návrhu (pixelové písmo). */
+export const MODE_NAMES: Record<ModeId, string> = { couch: 'televize', desk: 'počítač' };
 
 export const DISPLAY_LABELS: Record<DisplayTarget, string> = { monitor: 'Monitor', tv: 'TV', both: 'Oba' };
 export const AUDIO_LABELS: Record<AudioTarget, string> = { headphones: 'Sluchátka', tv: 'TV' };

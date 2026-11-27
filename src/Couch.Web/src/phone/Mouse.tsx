@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Icon } from '../shared/ui';
 import { BackHeader } from './chrome';
 
 type Send = (msg: unknown) => void;
@@ -213,20 +214,13 @@ export function Mouse(props: { send: Send; onBack: () => void; offline: boolean 
     <div className="phone sub-screen" style={{ gap: 12 }}>
       <BackHeader title="Myš" back="control" backLabel="Zpět na ovládání" onBack={props.onBack} offline={props.offline} />
       <div ref={padRef} role="application" aria-label="Touchpad" className="touchpad">
-        <div className="touchpad-help">
-          <span>
-            <strong>Ťuknutí</strong> · klik
+        <Icon.Hand />
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-2)' }}>Plocha touchpadu</span>
+          <span className="muted" style={{ fontSize: 13 }}>
+            Ovládej kurzor tažením prstu kdekoli tady
           </span>
-          <span>
-            <strong>2 prsty ťuk</strong> · pravé
-          </span>
-          <span>
-            <strong>2 prsty tah</strong> · scroll
-          </span>
-          <span>
-            <strong>Dvojťuk a tah</strong> · přetažení
-          </span>
-        </div>
+        </span>
       </div>
     </div>
   );

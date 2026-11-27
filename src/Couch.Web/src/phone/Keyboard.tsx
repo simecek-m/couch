@@ -1,21 +1,25 @@
 import { useRef, useState } from 'react';
-import { Icon, Segmented } from '../shared/ui';
+import { Icon, PX, Segmented } from '../shared/ui';
 import { BackHeader } from './chrome';
 
 type Send = (msg: unknown) => void;
 
-const SHORTCUTS: { combo: string; keys: string; label: string }[] = [
-  { combo: 'esc', keys: 'Esc', label: 'Zavřít, zpět' },
-  { combo: 'enter', keys: 'Enter', label: 'Potvrdit' },
-  { combo: 'tab', keys: 'Tab', label: 'Další pole' },
-  { combo: 'alt+tab', keys: 'Alt + Tab', label: 'Přepnout okno' },
-  { combo: 'win', keys: 'Win', label: 'Nabídka Start' },
-  { combo: 'alt+f4', keys: 'Alt + F4', label: 'Zavřít okno' },
-  { combo: 'win+d', keys: 'Win + D', label: 'Plocha' },
-  { combo: 'ctrl+v', keys: 'Ctrl + V', label: 'Vložit' },
-  { combo: 'f11', keys: 'F11', label: 'Celá obrazovka' },
-  { combo: 'space', keys: 'Mezerník', label: 'Pauza, přehrát' },
+const SHORTCUTS: { combo: string; keys: string; label: string; icon: string }[] = [
+  { combo: 'esc', keys: 'Esc', label: 'Zavřít, zpět', icon: PX.close },
+  { combo: 'enter', keys: 'Enter', label: 'Potvrdit', icon: PX.enter },
+  { combo: 'backspace', keys: 'Backspace', label: 'Smazat vlevo', icon: PX.backspace },
+  { combo: 'delete', keys: 'Delete', label: 'Smazat vpravo', icon: PX.del },
+  { combo: 'tab', keys: 'Tab', label: 'Další pole', icon: PX.tab },
+  { combo: 'alt+tab', keys: 'Alt + Tab', label: 'Přepnout okno', icon: PX.alttab },
+  { combo: 'win', keys: 'Win', label: 'Nabídka Start', icon: PX.apps },
+  { combo: 'win+d', keys: 'Win + D', label: 'Plocha', icon: PX.display },
+  { combo: 'alt+f4', keys: 'Alt + F4', label: 'Zavřít okno', icon: PX.closeWindow },
+  { combo: 'ctrl+z', keys: 'Ctrl + Z', label: 'Vrátit zpět', icon: PX.undo },
+  { combo: 'ctrl+c', keys: 'Ctrl + C', label: 'Kopírovat', icon: PX.copy },
+  { combo: 'ctrl+v', keys: 'Ctrl + V', label: 'Vložit', icon: PX.paste },
 ];
+const SPACE = { combo: 'space', keys: 'Mezerník', label: 'Pauza, přehrát', icon: PX.space };
+const FKEYS = Array.from({ length: 12 }, (_, i) => `F${i + 1}`);
 
 /**
  * Psaní: změny v textovém poli se posílají průběžně jako rozdíl proti předchozímu obsahu
@@ -27,6 +31,16 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
   const [text, setText] = useState('');
   const prev = useRef('');
   const composing = useRef(false);
+  const [pressed, setPressed] = useState<string | null>(null);
+  const pressTimer = useRef<number | undefined>(undefined);
+
+  // Zkratka: poslat a krátce bliknout dlaždicí, ať je vidět, že se stisk odeslal.
+  const press = (combo: string) => {
+    send({ t: 'key', combo });
+    setPressed(combo);
+    window.clearTimeout(pressTimer.current);
+    pressTimer.current = window.setTimeout(() => setPressed(null), 180);
+  };
 
   const sync = (next: string) => {
     const old = prev.current;
@@ -96,7 +110,7 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
           />
           <div className="kb-actions">
             <button type="button" className="big-btn secondary" onClick={backspace}>
-              <Icon.Backspace /> Smazat
+              Smazat
             </button>
             <button type="button" className="big-btn primary" onClick={enter}>
               Enter
@@ -104,17 +118,38 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
           </div>
         </div>
       ) : (
-        <div className="shortcuts">
-          {SHORTCUTS.map((k) => (
-            <button key={k.combo} type="button" className="shortcut" onClick={() => send({ t: 'key', combo: k.combo })}>
-              <span className="mono" style={{ fontSize: 15, fontWeight: 600 }}>
-                {k.keys}
-              </span>
-              <span className="muted" style={{ fontSize: 12 }}>
-                {k.label}
-              </span>
-            </button>
-          ))}
+        <div className="kb-keys">
+          <span className="kb-label">Funkční klávesy</span>
+          <div className="fkeys" role="group" aria-label="Funkční klávesy">
+            {FKEYS.map((k) => {
+              const combo = k.toLowerCase();
+              return (
+                <button key={k} type="button" className={`fkey${pressed === combo ? ' pressed' : ''}`} onClick={() => press(combo)}>
+                  {k}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="kb-label">Zkratky</span>
+          <div className="shortcuts">
+            {[...SHORTCUTS, SPACE].map((k) => (
+              <button
+                key={k.combo}
+                type="button"
+                className={`shortcut${k === SPACE ? ' wide' : ''}${pressed === k.combo ? ' pressed' : ''}`}
+                onClick={() => press(k.combo)}
+              >
+                <span className="shortcut-icon">
+                  <Icon.Key d={k.icon} />
+                </span>
+                <span className="shortcut-text">
+                  <span className="shortcut-keys">{k.keys}</span>
+                  <span className="shortcut-label">{k.label}</span>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
