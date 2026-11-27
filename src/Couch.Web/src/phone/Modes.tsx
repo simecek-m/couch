@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { api } from '../shared/api';
+import { DeviceChip, deviceRows } from '../shared/devices';
 import { AUDIO_LABELS, DISPLAY_LABELS, MODE_IDS, MODE_NAMES, STEAM_LABELS, STEP_LABELS, type ModeId, type PhoneState } from '../shared/types';
+import { Icon } from '../shared/ui';
 import type { Route } from './router';
 import { PhoneHeader } from './chrome';
 
+/** Domovská obrazovka telefonu: přepínač presetů, aktuální nastavení PC a připojená zařízení s baterií. */
 export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; offline: boolean }) {
   const { state, navigate, offline } = props;
   const [error, setError] = useState<string | null>(null);
 
   const activate = async (id: ModeId) => {
-    if (state.activating) return;
+    if (state.activating || id === state.activeMode) return;
     setError(null);
     try {
       await api('POST', `/api/modes/${id}/activate`);
@@ -21,32 +24,34 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
   const active = state.activeMode;
   const cur = active ? state.modes[active] : null;
   const failures = state.lastResult && state.lastResult.mode === active ? state.lastResult.steps.filter((s) => s.status === 'failed') : [];
+  const steam = cur
+    ? state.steam.bigPicture
+      ? 'Big Picture'
+      : state.steam.running
+        ? cur.steam === 'keep'
+          ? 'Běží'
+          : STEAM_LABELS[cur.steam]
+        : 'Neběží'
+    : '';
 
   return (
     <div className="phone">
-      <div className="phone-content" style={{ gap: 20, padding: '28px 20px calc(16px + env(safe-area-inset-bottom))' }}>
+      <div className="phone-content" style={{ gap: 22, padding: '28px 20px calc(16px + env(safe-area-inset-bottom))' }}>
         <PhoneHeader host={state.host} offline={offline} navigate={navigate} />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="section-label">Módy</span>
-          {MODE_IDS.map((id) => {
-            const on = id === active;
-            const busy = state.activating && state.activatingMode === id;
-            const m = state.modes[id];
-            return (
-              <button key={id} type="button" className={`mode-card${on ? ' on' : ''}`} aria-pressed={on} onClick={() => activate(id)} disabled={state.activating}>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'left' }}>
-                  <span className="display mode-card-name">{MODE_NAMES[id]}</span>
-                  <span className="mode-card-desc">
-                    {DISPLAY_LABELS[m.display]} · {AUDIO_LABELS[m.audio].toLowerCase()} · {m.steam === 'keep' ? 'Steam beze změny' : m.steam === 'window' ? 'Steam v okně' : 'Big Picture'}
-                  </span>
-                </span>
-                <span className="mode-card-tag">
-                  {busy ? <span className="spinner" style={{ width: 14, height: 14 }} /> : on ? 'Aktivní' : 'Zapnout'}
-                </span>
-              </button>
-            );
-          })}
+          <span className="section-label">Presety</span>
+          <div role="group" aria-label="Presety" className="preset-switch">
+            {MODE_IDS.map((id) => {
+              const on = id === active;
+              const busy = state.activating && state.activatingMode === id;
+              return (
+                <button key={id} type="button" className="display" aria-pressed={on} onClick={() => activate(id)} disabled={state.activating}>
+                  {busy ? <span className="spinner" style={{ width: 16, height: 16 }} /> : MODE_NAMES[id]}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {error && (
@@ -56,7 +61,7 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
         )}
         {failures.length > 0 && !state.activating && (
           <div className="notice error" role="status">
-            <strong>Mód se nepřepnul celý</strong>
+            <strong>Preset se nepřepnul celý</strong>
             {failures.map((f) => (
               <span key={f.step}>
                 {STEP_LABELS[f.step]}: {f.message}
@@ -65,23 +70,40 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
           </div>
         )}
 
-        {cur && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span className="section-label" style={{ marginBottom: 4 }}>
-              Teď na PC
-            </span>
-            {[
-              ['Obraz', DISPLAY_LABELS[cur.display]],
-              ['Zvuk', AUDIO_LABELS[cur.audio]],
-              ['Steam', state.steam.bigPicture ? 'Big Picture' : state.steam.running ? (cur.steam === 'keep' ? 'Běží' : STEAM_LABELS[cur.steam]) : 'Neběží'],
-            ].map(([label, value]) => (
-              <div key={label} className="now-row">
-                <span className="muted">{label}</span>
-                <span style={{ fontWeight: 600 }}>{value}</span>
+        <section aria-label="Aktuální nastavení" className="now-card">
+          <span className="section-label now-card-label">
+            <span className="dot" aria-hidden="true" />
+            Aktuální nastavení
+          </span>
+          {cur ? (
+            (
+              [
+                ['Obraz', DISPLAY_LABELS[cur.display], <Icon.Screen key="i" />],
+                ['Zvuk', AUDIO_LABELS[cur.audio], <Icon.Headphones key="i" />],
+                ['Steam', steam, <Icon.Apps key="i" />],
+              ] as const
+            ).map(([label, value, icon]) => (
+              <div key={label} className="now-item">
+                <span className="now-item-icon">{icon}</span>
+                <span className="now-item-text">
+                  <span className="muted">{label}</span>
+                  <span className="display now-item-value">{value}</span>
+                </span>
               </div>
+            ))
+          ) : (
+            <span className="muted">Žádný preset není aktivní. Vyber ho nahoře.</span>
+          )}
+        </section>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span className="section-label">Připojená zařízení</span>
+          <div className="device-list">
+            {deviceRows(state).map((row) => (
+              <DeviceChip key={row.key} row={row} className="device-row" />
             ))}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

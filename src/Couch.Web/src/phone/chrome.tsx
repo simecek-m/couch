@@ -23,7 +23,7 @@ export function PhoneHeader(props: { host: string; offline: boolean; navigate: (
           props.navigate('control');
         }}
       >
-        <Icon.Sliders />
+        <Icon.Remote />
       </a>
     </div>
   );

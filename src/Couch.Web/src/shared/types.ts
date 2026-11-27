@@ -42,6 +42,7 @@ export interface CommonState {
   steam: { running: boolean; bigPicture: boolean };
   volume: VolumeState;
   controller: { connection: ControllerConnection; name: string | null };
+  batteries: DeviceBattery[];
 }
 
 export interface PhoneState extends CommonState {}
@@ -89,7 +90,6 @@ export interface DeviceBattery {
 
 export interface DesktopState extends CommonState {
   version: string;
-  batteries: DeviceBattery[];
   settings: Settings;
   remote: { running: boolean; port: number | null; address: string | null; error: string | null };
   phones: Phone[];

@@ -74,7 +74,7 @@ export function Control(props: { state: PhoneState; navigate: (r: Route) => void
 
   return (
     <div className="phone sub-screen" style={{ gap: 14 }}>
-      <BackHeader title="Ovládání" back="modes" backLabel="Zpět na módy" onBack={() => navigate('modes')} offline={offline} />
+      <BackHeader title="Ovládání" back="modes" backLabel="Zpět na presety" onBack={() => navigate('modes')} offline={offline} />
       <div className="phone-content" style={{ gap: 14 }}>
 
         <div className="volume-card">

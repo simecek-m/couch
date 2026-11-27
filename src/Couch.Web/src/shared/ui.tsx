@@ -149,18 +149,12 @@ export const Icon = {
       <path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
     </svg>
   ),
+  /** Dálkový ovladač: tlačítko Ovládání v hlavičce telefonu (hlasitost, myš, klávesnice). */
   Remote: () => (
-    <svg {...svg}>
-      <rect x="4" y="3" width="16" height="18" rx="3" />
-      <path d="M4 13h16M12 13v8" />
-    </svg>
-  ),
-  Sliders: () => (
     <svg {...svg} width={20} height={20}>
-      <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" />
-      <circle cx="16" cy="6" r="2" />
-      <circle cx="10" cy="12" r="2" />
-      <circle cx="18" cy="18" r="2" />
+      <rect x="7" y="2" width="10" height="20" rx="3" />
+      <circle cx="12" cy="7.5" r="2" />
+      <path d="M10 13h.01M14 13h.01M10 16.5h.01M14 16.5h.01" strokeWidth={2.4} />
     </svg>
   ),
   Mouse: () => (

@@ -1,4 +1,4 @@
-/* Telefon podle návrhu „Mobil – Módy / Ovládání / Myš / Klávesnice" a „Párování – telefon". */
+/* Telefon podle návrhu „Mobil – Presety / Ovládání / Myš / Klávesnice" a „Párování – telefon". */
 
 html,
 body {
@@ -82,71 +82,141 @@ body {
   border-color: var(--line-soft);
 }
 
-/* --- Módy --- */
+/* --- Domů: presety, aktuální nastavení, připojená zařízení --- */
 
-.mode-card {
+.preset-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.preset-switch button {
+  flex: 1;
+  min-height: 52px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 104px;
-  padding: 18px 20px;
-  border-radius: 24px;
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--line-soft);
+  justify-content: center;
   transition: background 0.15s, color 0.15s;
 }
 
-.mode-card.on {
+.preset-switch button[aria-pressed='true'] {
   background: var(--accent);
-  border-color: var(--accent);
   color: var(--on-accent);
 }
 
-.mode-card:disabled {
+.preset-switch button:disabled {
   cursor: default;
 }
 
-.mode-card-name {
-  font-size: 40px;
-  letter-spacing: -0.04em;
-  line-height: 1;
+.now-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
 }
 
-.mode-card-desc {
-  font-size: 13px;
-  color: var(--muted);
+.now-card-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
 }
 
-.mode-card.on .mode-card-desc {
-  color: rgba(6, 20, 11, 0.75);
+.now-card-label .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
-.mode-card-tag {
+.now-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+}
+
+.now-item-icon {
+  width: 48px;
+  height: 48px;
   flex: none;
-  display: flex;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--raised);
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
   color: var(--text-2);
-}
-
-.mode-card.on .mode-card-tag {
-  background: rgba(6, 20, 11, 0.12);
-  color: var(--on-accent);
-}
-
-.now-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  border-bottom: 1px solid var(--line-faint);
+  justify-content: center;
+}
+
+.now-item-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.now-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.now-item-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.device-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.device-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  min-width: 0;
+}
+
+.device-row + .device-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.device-row .device-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.device-row .chip-text > span:first-child {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.device-row .battery {
+  font-size: 13px;
 }
 
 /* --- Ovládání --- */
@@ -288,7 +358,7 @@ body {
 
 .shortcut:active,
 .big-btn:active,
-.mode-card:active {
+.preset-switch button:active:not(:disabled) {
   transform: scale(0.98);
 }
 

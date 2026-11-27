@@ -72,7 +72,7 @@ internal sealed class CouchApp : ApplicationContext
         _deskItem.Checked = active == ModeId.Desk;
         var busy = _rt.Modes.IsActivating;
         _couchItem.Enabled = _deskItem.Enabled = !busy;
-        var name = active switch { ModeId.Couch => "Gauč", ModeId.Desk => "Stůl", _ => "žádný mód" };
+        var name = active switch { ModeId.Couch => "Gauč", ModeId.Desk => "Stůl", _ => "žádný preset" };
         _tray.Text = busy ? "Couch – přepínám…" : $"Couch – {name}";
     }
 
@@ -89,7 +89,7 @@ internal sealed class CouchApp : ApplicationContext
     {
         var lines = result.Steps.Where(s => s.Status == StepStatus.Failed)
             .Select(s => $"{StepName(s.Step)}: {s.Message}");
-        _tray.ShowBalloonTip(8000, $"Mód {(result.Mode == ModeId.Couch ? "Gauč" : "Stůl")} se nepřepnul celý",
+        _tray.ShowBalloonTip(8000, $"Preset {(result.Mode == ModeId.Couch ? "Gauč" : "Stůl")} se nepřepnul celý",
             string.Join("\n", lines), ToolTipIcon.Warning);
     }
 

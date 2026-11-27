@@ -90,14 +90,14 @@ export function SettingsPanel(props: {
             <div className="settings-row stacked">
               <span className="row-text">
                 <span className="row-label">Po zapnutí</span>
-                <span className="row-desc">Který mód aktivovat, když DualSense zapneš.</span>
+                <span className="row-desc">Který preset aktivovat, když DualSense zapneš.</span>
               </span>
               <Segmented label="Po zapnutí" variant="grid" options={modeChoices} value={s.controller.onConnect} onChange={(onConnect) => setController({ onConnect })} />
             </div>
             <div className="settings-row stacked">
               <span className="row-text">
                 <span className="row-label">Po vypnutí</span>
-                <span className="row-desc">Který mód aktivovat, když ho vypneš nebo odpojíš.</span>
+                <span className="row-desc">Který preset aktivovat, když ho vypneš nebo odpojíš.</span>
               </span>
               <Segmented label="Po vypnutí" variant="grid" options={modeChoices} value={s.controller.onDisconnect} onChange={(onDisconnect) => setController({ onDisconnect })} />
             </div>
@@ -109,7 +109,7 @@ export function SettingsPanel(props: {
               <Segmented label="Reagovat na" variant="grid" options={connectionChoices} value={s.controller.connection} onChange={(connection) => setController({ connection })} />
             </div>
           </div>
-          <span className="hint settings-note">Co přesně mód udělá s obrazem, zvukem a aplikacemi, nastavíš v hlavním okně u každého módu.</span>
+          <span className="hint settings-note">Co přesně preset udělá s obrazem, zvukem a aplikacemi, nastavíš v hlavním okně u každého presetu.</span>
         </section>
 
         <section className="settings-section">

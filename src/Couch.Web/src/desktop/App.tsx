@@ -9,43 +9,19 @@ import {
   STEP_LABELS,
   type AudioTarget,
   type DesktopState,
-  type DeviceBattery,
   type DisplayTarget,
   type ModeConfig,
   type ModeId,
   type SteamAction,
 } from '../shared/types';
-import { DeviceIcon, Icon, Segmented, type DeviceStatus, type Option } from '../shared/ui';
+import { DeviceChip, deviceRows } from '../shared/devices';
+import { DeviceIcon, Icon, Segmented, type Option } from '../shared/ui';
 import { PairDialog } from './PairDialog';
 import { SettingsPanel } from './Settings';
 
 const displayOptions: Option<DisplayTarget>[] = (['monitor', 'tv', 'both'] as const).map((id) => ({ id, label: DISPLAY_LABELS[id] }));
 const audioOptions: Option<AudioTarget>[] = (['headphones', 'tv'] as const).map((id) => ({ id, label: AUDIO_LABELS[id] }));
 const steamOptions: Option<SteamAction>[] = (['keep', 'window', 'bigPicture'] as const).map((id) => ({ id, label: STEAM_LABELS[id] }));
-
-const CONTROLLER_LABEL = { none: 'Nepřipojeno', bluetooth: 'Bluetooth', usb: 'Kabel' } as const;
-
-/** Slabá baterie: 20 % a méně a nenabíjí se. */
-const isLow = (b: DeviceBattery) => b.percent !== null && b.percent <= 20 && !b.charging;
-
-/** Procenta baterie s ikonou; při nabíjení blesk, pod 20 % červeně. */
-function Battery({ battery }: { battery: DeviceBattery }) {
-  if (battery.percent === null) return null;
-  const p = Math.max(0, Math.min(100, battery.percent));
-  const low = isLow(battery);
-  const label = `Baterie ${p} %${battery.charging ? ', nabíjí se' : ''}`;
-  return (
-    <span className={`battery${low ? ' low' : ''}${battery.charging ? ' charging' : ''}`} title={label} aria-label={label} role="img">
-      <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
-        <rect x="0.75" y="0.75" width="18" height="10.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="20" y="3.5" width="1.75" height="5" rx="0.8" fill="currentColor" />
-        <rect className="battery-fill" x="2.5" y="2.5" width={Math.max(1, (14.5 * p) / 100)} height="7" rx="1.2" />
-        {battery.charging && <path d="M10.5 1.8 7.2 6.4h2.6l-1.2 3.8 3.5-4.9H9.5z" className="battery-bolt" />}
-      </svg>
-      <span>{p} %</span>
-    </span>
-  );
-}
 
 export function App() {
   const { state, setState, connection } = useLiveState<DesktopState>();
@@ -55,7 +31,7 @@ export function App() {
   const [edited, setEdited] = useState<Set<ModeId>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
-  // Po startu ukázat aktivní mód.
+  // Po startu ukázat aktivní preset.
   useEffect(() => {
     if (state && selected === null) setSelected(state.activeMode ?? 'couch');
   }, [state, selected]);
@@ -70,8 +46,6 @@ export function App() {
   }
 
   const mode = state.modes[selected];
-  const controllerBattery = state.controller.connection !== 'none' ? state.batteries.find((b) => b.kind === 'controller') : undefined;
-  const headset = state.batteries.find((b) => b.kind === 'headset');
   const isActive = state.activeMode === selected;
   const isActivating = state.activating && state.activatingMode === selected;
   const result = state.lastResult?.mode === selected ? state.lastResult : null;
@@ -87,7 +61,7 @@ export function App() {
       setError(null);
       await api('PUT', `/api/modes/${selected}`, next);
     } catch (e) {
-      setError(`Nastavení módu se neuložilo: ${(e as Error).message}`);
+      setError(`Nastavení presetu se neuložilo: ${(e as Error).message}`);
     }
   };
 
@@ -106,7 +80,7 @@ export function App() {
     }
   };
 
-  let buttonLabel = 'Aktivovat mód';
+  let buttonLabel = 'Aktivovat preset';
   if (isActivating) buttonLabel = 'Přepínám…';
   else if (isActive && edited.has(selected)) buttonLabel = 'Použít změny';
   else if (failedLast) buttonLabel = 'Zkusit znovu';
@@ -125,9 +99,9 @@ export function App() {
           </button>
         </div>
 
-        <nav aria-label="Módy" className="mode-nav">
+        <nav aria-label="Presety" className="mode-nav">
           <span className="section-label" style={{ marginBottom: 4 }}>
-            Módy
+            Presety
           </span>
           {MODE_IDS.map((id) => {
             const active = state.activeMode === id;
@@ -145,33 +119,9 @@ export function App() {
 
         <div className="connections">
           <span className="section-label small">Připojení</span>
-          {(() => {
-            const connected = state.controller.connection !== 'none';
-            // Baterie přečtená, ale bez hodnoty = ovladač hlásí chybu nabíjení nebo nejde číst.
-            const problem = connected && controllerBattery !== undefined && (controllerBattery.percent === null || isLow(controllerBattery));
-            const status: DeviceStatus = !connected ? 'off' : problem ? 'problem' : 'on';
-            const detail = problem && controllerBattery?.percent === null ? 'Baterie nejde přečíst' : CONTROLLER_LABEL[state.controller.connection];
-            return (
-              <div className="chip">
-                <DeviceIcon icon={<Icon.Gamepad />} status={status} />
-                <span className="chip-text">
-                  <span>{state.controller.name ?? 'DualSense'}</span>
-                  <span>{detail}</span>
-                </span>
-                {controllerBattery && <Battery battery={controllerBattery} />}
-              </div>
-            );
-          })()}
-          {headset && (
-            <div className="chip">
-              <DeviceIcon icon={<Icon.Headphones />} status={headset.percent === null ? 'off' : isLow(headset) ? 'problem' : 'on'} />
-              <span className="chip-text">
-                <span>{headset.name}</span>
-                <span>{headset.percent === null ? 'Vypnutá' : headset.charging ? 'Nabíjí se' : isLow(headset) ? 'Slabá baterie' : 'Připojeno'}</span>
-              </span>
-              <Battery battery={headset} />
-            </div>
-          )}
+          {deviceRows(state).map((row) => (
+            <DeviceChip key={row.key} row={row} />
+          ))}
           {state.phones.map((p) => {
             const problem = state.settings.system.remoteControl && state.remote.error !== null;
             return (
@@ -190,7 +140,7 @@ export function App() {
       <main className="main">
         <div className="mode-header">
           <div className="mode-header-text">
-            <span className="section-label">Co udělá mód</span>
+            <span className="section-label">Co udělá preset</span>
             <h1 className="display mode-title">{MODE_NAMES[selected]}</h1>
           </div>
           <button
@@ -213,7 +163,7 @@ export function App() {
           )}
           {failures.length > 0 && !isActivating && (
             <div className="notice error" role="status">
-              <strong>Mód se nepřepnul celý</strong>
+              <strong>Preset se nepřepnul celý</strong>
               {failures.map((f) => (
                 <span key={f.step}>
                   {STEP_LABELS[f.step]}: {f.message}
