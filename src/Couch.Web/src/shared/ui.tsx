@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/space-grotesk/500.css';
-import '@fontsource/space-grotesk/600.css';
-import '@fontsource/space-grotesk/700.css';
-import '@fontsource/unbounded/800.css';
+import type { CSSProperties, ReactNode } from 'react';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '@fontsource/press-start-2p/400.css';
 import './styles.css';
 
 export interface Option<T extends string> {
@@ -13,7 +13,7 @@ export interface Option<T extends string> {
   label: string;
 }
 
-/** Pilulkový přepínač z návrhu (Obraz, Zvuk, Steam). */
+/** Segmentový přepínač z návrhu (Obraz, Zvuk, Steam). */
 export function Segmented<T extends string>(props: {
   label: string;
   options: Option<T>[];
@@ -39,26 +39,64 @@ export function Segmented<T extends string>(props: {
   );
 }
 
-/** Řádek s přepínačem (role switch), celý řádek je klikací. */
-export function SwitchRow(props: { label: string; description?: ReactNode; checked: boolean; onChange: (v: boolean) => void; last?: boolean }) {
+/** Řádek se zaškrtávacím políčkem (role checkbox), celý řádek je klikací. */
+export function CheckRow(props: { label: string; description?: ReactNode; checked: boolean; onChange: (v: boolean) => void; last?: boolean }) {
   const { label, description, checked, onChange, last } = props;
   return (
     <button
       type="button"
-      role="switch"
+      role="checkbox"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="settings-row switch-row"
+      className="settings-row check-row"
       style={last ? { borderBottom: 'none' } : undefined}
     >
       <span className="row-text">
         <span className="row-label">{label}</span>
         {description && <span className="row-desc">{description}</span>}
       </span>
-      <span className="switch-track">
-        <span className="switch-knob" />
+      <span className="check-box">
+        <Px d={PX.check} />
       </span>
     </button>
+  );
+}
+
+/** Načítání: tři pixely blikají postupně. */
+export function Spinner(props: { label?: string; style?: CSSProperties }) {
+  return (
+    <span className="spinner" style={props.style} role={props.label ? 'img' : undefined} aria-label={props.label} aria-hidden={props.label ? undefined : true}>
+      <i />
+    </span>
+  );
+}
+
+/** Značka z loga: bílý pixelový ovladač s růžovým kabelem (výřez 10 × 11 z mřížky ikony 16 × 16). */
+const MARK_BODY = 'M3 8h10v5h-10z M5 9h1v1h-1z M4 10h3v1h-3z M5 11h1v1h-1z';
+const MARK_ACCENT = 'M7 5h1v3h-1z M8 4h3v1h-3z M11 2h1v2h-1z M10 10h1v1h-1z M11 9h1v1h-1z';
+
+/** Značka se kreslí po celých pixelech, `size` je přibližná výška; zaokrouhlí se na násobek 11. */
+export function BrandMark(props: { size?: number }) {
+  const scale = Math.max(1, Math.round((props.size ?? 22) / 11));
+  return (
+    <svg className="brand-mark" width={10 * scale} height={11 * scale} viewBox="3 2 10 11" shapeRendering="crispEdges" aria-hidden="true">
+      <path d={MARK_BODY} fill="var(--text)" fillRule="evenodd" />
+      <path d={MARK_ACCENT} fill="var(--accent)" />
+    </svg>
+  );
+}
+
+/** Logo: pixelový ovladač a nápis „couch" pixelovým písmem. */
+export function Logo(props: { size?: number; markSize?: number; shadow?: number }) {
+  const size = props.size ?? 18;
+  const shadow = props.shadow ?? 3;
+  return (
+    <>
+      <BrandMark size={props.markSize ?? Math.round(size * 1.35)} />
+      <span className="pixel brand-name" style={{ fontSize: size, textShadow: `${shadow}px ${shadow}px 0 var(--accent-shadow)` }}>
+        couch
+      </span>
+    </>
   );
 }
 
@@ -75,120 +113,73 @@ export function DeviceIcon({ icon, status }: { icon: ReactNode; status: DeviceSt
   );
 }
 
-const svg = {
-  width: 22,
-  height: 22,
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.8,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  'aria-hidden': true,
+/** Pixelová ikona 16×16, kreslená obdélníky; velikost se škáluje po celých násobcích. */
+function Px(props: { d: string; size?: number; color?: string; children?: ReactNode }) {
+  const s = props.size ?? 16;
+  return (
+    <svg className="px-icon" width={s} height={s} viewBox="0 0 16 16" aria-hidden="true">
+      <path d={props.d} fill={props.color ?? 'currentColor'} fillRule="evenodd" />
+      {props.children}
+    </svg>
+  );
+}
+
+export const PX = {
+  gear: 'M6 1h4v2h-4z M6 13h4v2h-4z M1 6h2v4h-2z M13 6h2v4h-2z M3 3h10v10h-10z M6 6h4v4h-4z',
+  close: 'M3 3h2v2h-2z M5 5h2v2h-2z M7 7h2v2h-2z M9 9h2v2h-2z M11 11h2v2h-2z M11 3h2v2h-2z M9 5h2v2h-2z M5 9h2v2h-2z M3 11h2v2h-2z',
+  pad: 'M3 5h10v1h1v1h1v5h-1v1h-3v-1h-1v-1h-4v1h-1v1h-3v-1h-1v-5h1v-1h1z M5 7h1v1h1v1h-1v1h-1v-1h-1v-1h1z M10 7h1v1h-1z M11 9h1v1h-1z',
+  headset: 'M3 5h1v3h-1z M4 4h1v1h-1z M5 3h6v1h-6z M11 4h1v1h-1z M12 5h1v3h-1z M2 8h3v5h-3z M11 8h3v5h-3z',
+  phone: 'M5 1h6v14h-6z M6 2h4v10h-4z M7 13h2v1h-2z',
+  display: 'M1 2h14v10h-14z M2 3h12v8h-12z M7 12h2v2h-2z M4 14h8v1h-8z',
+  apps: 'M2 2h5v5h-5z M9 2h5v5h-5z M2 9h5v5h-5z M9 9h5v5h-5z',
+  check: 'M1 7h2v2h-2z M3 9h2v2h-2z M5 11h2v2h-2z M7 9h2v2h-2z M9 7h2v2h-2z M11 5h2v2h-2z M13 3h2v2h-2z',
+  plus: 'M7 3h2v10h-2z M3 7h4v2h-4z M9 7h4v2h-4z',
+  chevronLeft: 'M9 3h2v2h-2z M7 5h2v2h-2z M5 7h2v2h-2z M7 9h2v2h-2z M9 11h2v2h-2z',
+  chevronDown: 'M3 5h2v2h-2z M5 7h2v2h-2z M7 9h2v2h-2z M9 7h2v2h-2z M11 5h2v2h-2z',
+  chevronRight: 'M5 3h2v2h-2z M7 5h2v2h-2z M9 7h2v2h-2z M7 9h2v2h-2z M5 11h2v2h-2z',
+  mouse: 'M5 2h6v12h-6z M6 3h4v10h-4z M7 4h2v3h-2z',
+  keyboard: 'M1 4h14v8h-14z M2 5h12v6h-12z M3 6h2v1h-2z M6 6h2v1h-2z M9 6h2v1h-2z M12 6h1v1h-1z M4 9h8v1h-8z',
+  speaker: 'M2 6h3v4h-3z M5 5h1v6h-1z M6 4h1v8h-1z M7 3h1v10h-1z',
+  waves: 'M10 6h1v4h-1z M12 4h1v8h-1z',
+  mutedX: 'M10 5h1v1h-1z M14 5h1v1h-1z M11 6h1v1h-1z M13 6h1v1h-1z M12 7h1v2h-1z M11 9h1v1h-1z M13 9h1v1h-1z M10 10h1v1h-1z M14 10h1v1h-1z',
+  // Klávesové zkratky
+  enter: 'M12 3h2v8h-12v-2h10z M4 7h2v2h-2z M4 11h2v2h-2z',
+  tab: 'M2 7h9v2h-9z M9 5h2v2h-2z M9 9h2v2h-2z M13 3h2v10h-2z',
+  alttab: 'M1 1h9v2h-9z M1 3h2v7h-2z M5 5h10v10h-10z',
+  closeWindow: 'M1 2h14v12h-14z M2 3h12v10h-12z M5 6h2v2h-2z M9 6h2v2h-2z M7 8h2v2h-2z M5 10h2v2h-2z M9 10h2v2h-2z',
+  undo: 'M3 6h9v2h-9z M12 8h2v4h-2z M6 12h6v2h-6z M5 4h2v2h-2z M5 8h2v2h-2z',
+  copy: 'M2 1h8v2h-8z M2 3h2v8h-2z M6 5h8v10h-8z M8 7h4v6h-4z',
+  paste: 'M3 3h10v12h-10z M5 5h6v8h-6z M6 1h4v2h-4z',
+  space: 'M2 9h2v3h-2z M2 12h12v2h-12z M12 9h2v3h-2z',
+  backspace: 'M5 3h10v10h-10z M3 5h2v6h-2z M1 7h2v2h-2z M8 5h2v2h-2z M12 5h2v2h-2z M10 7h2v2h-2z M8 9h2v2h-2z M12 9h2v2h-2z',
+  del: 'M1 3h10v10h-10z M11 5h2v6h-2z M13 7h2v2h-2z M3 5h2v2h-2z M7 5h2v2h-2z M5 7h2v2h-2z M3 9h2v2h-2z M7 9h2v2h-2z',
 };
 
 export const Icon = {
-  Gear: (p: { size?: number }) => (
-    <svg {...svg} width={p.size ?? 20} height={p.size ?? 20}>
-      <path d="M10.3 4.3a1.7 1.7 0 0 1 3.4 0 1.7 1.7 0 0 0 2.6 1.1 1.7 1.7 0 0 1 2.4 2.4 1.7 1.7 0 0 0 1 2.5 1.7 1.7 0 0 1 0 3.4 1.7 1.7 0 0 0-1 2.6 1.7 1.7 0 0 1-2.4 2.4 1.7 1.7 0 0 0-2.6 1 1.7 1.7 0 0 1-3.4 0 1.7 1.7 0 0 0-2.5-1 1.7 1.7 0 0 1-2.4-2.4 1.7 1.7 0 0 0-1.1-2.6 1.7 1.7 0 0 1 0-3.4 1.7 1.7 0 0 0 1.1-2.5 1.7 1.7 0 0 1 2.4-2.4 1.7 1.7 0 0 0 2.5-1.1z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  ),
-  Close: () => (
-    <svg {...svg} width={18} height={18} strokeWidth={2}>
-      <path d="M6 6l12 12M18 6 6 18" />
-    </svg>
-  ),
-  Screen: () => (
-    <svg {...svg}>
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
-    </svg>
-  ),
-  Headphones: () => (
-    <svg {...svg}>
-      <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
-      <rect x="3" y="14" width="4" height="6" rx="1.5" />
-      <rect x="17" y="14" width="4" height="6" rx="1.5" />
-    </svg>
-  ),
-  Gamepad: () => (
-    <svg {...svg}>
-      <path d="M7.5 7h9a5 5 0 0 1 4.9 4l.9 4.6a2.6 2.6 0 0 1-4.6 2.1L16 16H8l-1.7 1.7a2.6 2.6 0 0 1-4.6-2.1l.9-4.6A5 5 0 0 1 7.5 7z" />
-      <path d="M7 10.5v3M5.5 12h3" />
-      <path d="M15.5 11h.01M17.5 13h.01" />
-    </svg>
-  ),
-  Phone: () => (
-    <svg {...svg}>
-      <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
-      <path d="M11 18.5h2" />
-    </svg>
-  ),
-  Apps: () => (
-    <svg {...svg}>
-      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="14" y="14" width="7" height="7" rx="1.5" />
-    </svg>
-  ),
-  Check: (p: { size?: number }) => (
-    <svg {...svg} width={p.size ?? 28} height={p.size ?? 28} strokeWidth={2.4}>
-      <path d="M5 12l5 5L20 7" />
-    </svg>
-  ),
-  Plus: () => (
-    <svg {...svg} width={16} height={16} strokeWidth={2}>
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  ),
-  Couch: () => (
-    <svg {...svg}>
-      <path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3" />
-      <path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
-    </svg>
-  ),
-  /** Dálkový ovladač: tlačítko Ovládání v hlavičce telefonu (hlasitost, myš, klávesnice). */
-  Remote: () => (
-    <svg {...svg} width={20} height={20}>
-      <rect x="7" y="2" width="10" height="20" rx="3" />
-      <circle cx="12" cy="7.5" r="2" />
-      <path d="M10 13h.01M14 13h.01M10 16.5h.01M14 16.5h.01" strokeWidth={2.4} />
-    </svg>
-  ),
-  Mouse: () => (
-    <svg {...svg}>
-      <rect x="6" y="3" width="12" height="18" rx="6" />
-      <path d="M12 7v4" />
-    </svg>
-  ),
-  Keyboard: () => (
-    <svg {...svg}>
-      <rect x="2" y="6" width="20" height="12" rx="2" />
-      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
-    </svg>
-  ),
-  ChevronRight: () => (
-    <svg {...svg} width={20} height={20} strokeWidth={2}>
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  ),
-  ChevronLeft: () => (
-    <svg {...svg} width={20} height={20} strokeWidth={2}>
-      <path d="M15 6l-6 6 6 6" />
-    </svg>
-  ),
+  Gear: () => <Px d={PX.gear} />,
+  Close: () => <Px d={PX.close} />,
+  Screen: () => <Px d={PX.display} />,
+  Headphones: () => <Px d={PX.headset} />,
+  Gamepad: () => <Px d={PX.pad} />,
+  Phone: () => <Px d={PX.phone} />,
+  Apps: () => <Px d={PX.apps} />,
+  Check: (p: { size?: number }) => <Px d={PX.check} size={p.size ?? 32} />,
+  Plus: () => <Px d={PX.plus} />,
+  Mouse: () => <Px d={PX.mouse} />,
+  Keyboard: () => <Px d={PX.keyboard} />,
+  ChevronLeft: () => <Px d={PX.chevronLeft} />,
+  ChevronRight: () => <Px d={PX.chevronRight} />,
+  ChevronDown: () => <Px d={PX.chevronDown} />,
   Speaker: (p: { muted: boolean }) => (
-    <svg {...svg} width={20} height={20}>
-      <path d="M11 5 6 9H2v6h4l5 4z" />
-      <path d={p.muted ? 'M22 9l-6 6M16 9l6 6' : 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'} />
-    </svg>
+    <Px d={PX.speaker}>
+      <path d={p.muted ? PX.mutedX : PX.waves} fill="currentColor" />
+    </Px>
   ),
-  Backspace: () => (
-    <svg {...svg} width={20} height={20}>
-      <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
-      <path d="M17 9l-5 6M12 9l5 6" />
-    </svg>
+  Key: (p: { d: string }) => <Px d={p.d} />,
+  /** Ruka s jiskrami na ploše touchpadu. */
+  Hand: () => (
+    <Px d="M6 2h2v6h-2z M8 5h2v3h-2z M10 6h2v2h-2z M4 8h9v4h-9z M3 7h2v3h-2z M5 12h7v3h-7z" size={48} color="var(--ghost)">
+      <path d="M4 1h1v1h-1z M9 1h1v1h-1z M3 3h1v1h-1z M10 3h1v1h-1z" fill="var(--accent)" />
+    </Px>
   ),
 };

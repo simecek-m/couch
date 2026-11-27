@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Couch.Host;
 
-/// <summary>Ikona v oznamovací oblasti s menu Gauč, Stůl, Otevřít, Ukončit. Aplikace žije, dokud uživatel nedá Ukončit.</summary>
+/// <summary>Ikona v oznamovací oblasti s menu Televize, Počítač, Otevřít, Ukončit. Aplikace žije, dokud uživatel nedá Ukončit.</summary>
 internal sealed class CouchApp : ApplicationContext
 {
     private readonly ILogger _log;
@@ -31,8 +31,8 @@ internal sealed class CouchApp : ApplicationContext
         // Start mimo UI vlákno: čekání uvnitř (Kestrel, firewall přes UAC) by se jinak vracelo na blokované UI vlákno (deadlock).
         Task.Run(_rt.StartAsync).GetAwaiter().GetResult();
 
-        _couchItem = new ToolStripMenuItem("Gauč", null, (_, _) => Activate(ModeId.Couch));
-        _deskItem = new ToolStripMenuItem("Stůl", null, (_, _) => Activate(ModeId.Desk));
+        _couchItem = new ToolStripMenuItem("Televize", null, (_, _) => Activate(ModeId.Couch));
+        _deskItem = new ToolStripMenuItem("Počítač", null, (_, _) => Activate(ModeId.Desk));
         var menu = new ContextMenuStrip();
         menu.Items.Add(_couchItem);
         menu.Items.Add(_deskItem);
@@ -72,7 +72,7 @@ internal sealed class CouchApp : ApplicationContext
         _deskItem.Checked = active == ModeId.Desk;
         var busy = _rt.Modes.IsActivating;
         _couchItem.Enabled = _deskItem.Enabled = !busy;
-        var name = active switch { ModeId.Couch => "Gauč", ModeId.Desk => "Stůl", _ => "žádný preset" };
+        var name = active switch { ModeId.Couch => "Televize", ModeId.Desk => "Počítač", _ => "žádný preset" };
         _tray.Text = busy ? "Couch – přepínám…" : $"Couch – {name}";
     }
 
@@ -89,7 +89,7 @@ internal sealed class CouchApp : ApplicationContext
     {
         var lines = result.Steps.Where(s => s.Status == StepStatus.Failed)
             .Select(s => $"{StepName(s.Step)}: {s.Message}");
-        _tray.ShowBalloonTip(8000, $"Preset {(result.Mode == ModeId.Couch ? "Gauč" : "Stůl")} se nepřepnul celý",
+        _tray.ShowBalloonTip(8000, $"Preset {(result.Mode == ModeId.Couch ? "Televize" : "Počítač")} se nepřepnul celý",
             string.Join("\n", lines), ToolTipIcon.Warning);
     }
 

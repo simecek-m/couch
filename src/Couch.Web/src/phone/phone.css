@@ -1,4 +1,4 @@
-/* Telefon podle návrhu „Mobil – Presety / Ovládání / Myš / Klávesnice" a „Párování – telefon". */
+/* Telefon podle návrhu (stránka Default): presety, ovládání, myš, klávesnice, párování. */
 
 html,
 body {
@@ -7,10 +7,6 @@ body {
 
 body {
   min-height: 100dvh;
-}
-
-.mono {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 
 .phone {
@@ -27,7 +23,7 @@ body {
 .center-screen {
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 18px;
   padding-left: 24px;
   padding-right: 24px;
 }
@@ -48,23 +44,24 @@ body {
 /* --- Navigace --- */
 
 .phone-header {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 0 4px;
 }
 
 .phone-header-title {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  text-align: center;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .phone-header-host {
   font-size: 12px;
+  line-height: 1.2;
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
@@ -74,149 +71,127 @@ body {
 .back-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 4px;
+  gap: 10px;
+  padding: 0 4px 4px;
 }
 
-.back-header .icon-btn {
-  border-color: var(--line-soft);
-}
-
-/* --- Domů: presety, aktuální nastavení, připojená zařízení --- */
-
-.preset-switch {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--card);
-  border: 1px solid var(--line-soft);
-}
-
-.preset-switch button {
+.back-header-title {
   flex: 1;
-  min-height: 52px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+/* --- Domů: běžící preset, přepínač, aktuální nastavení, připojení --- */
+
+.now-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 4px 24px;
+}
+
+.now-hero .section-label {
+  font-size: 13px;
+}
+
+/* Presety pod sebou pixelovým písmem: běžící bílý s růžovou šipkou, ostatní šedé bez šipky.
+   Na úzkém telefonu se písmo zmenší, ať se „> počítač" vejde na jeden řádek. */
+.preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.preset-list button {
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: background 0.15s, color 0.15s;
+  padding: 4px 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+  font-size: min(36px, 8.6vw);
+  color: var(--faint);
+  text-shadow: none;
 }
 
-.preset-switch button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
+.preset-list button .prompt {
+  visibility: hidden;
 }
 
-.preset-switch button:disabled {
+.preset-list button[aria-pressed='true'] {
+  color: var(--text);
+  text-shadow: 4px 4px 0 var(--accent-shadow);
+}
+
+.preset-list button[aria-pressed='true'] .prompt {
+  visibility: visible;
+}
+
+.preset-list button:hover:not(:disabled):not([aria-pressed='true']) {
+  color: var(--muted);
+}
+
+.preset-list button:disabled {
   cursor: default;
+}
+
+.preset-list .spinner {
+  color: var(--muted);
 }
 
 .now-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 20px;
-  border-radius: 28px;
+  padding: 6px 16px;
   background: var(--card);
-  border: 1px solid var(--line);
-}
-
-.now-card-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 6px;
-}
-
-.now-card-label .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 .now-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 72px;
+  gap: 14px;
+  min-height: 56px;
+}
+
+.now-item + .now-item {
+  border-top: 1px solid var(--line);
 }
 
 .now-item-icon {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  border-radius: 16px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  color: var(--text-2);
   display: flex;
-  align-items: center;
-  justify-content: center;
+  color: var(--text-3);
 }
 
-.now-item-icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.now-item-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  font-size: 12px;
+.now-item-label {
+  flex: 1;
+  color: var(--muted);
 }
 
 .now-item-value {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.now-empty {
+  padding: 16px 0;
 }
 
 .device-list {
   display: flex;
   flex-direction: column;
-  padding: 0 16px;
-  border-radius: 20px;
-  background: var(--card);
-  border: 1px solid var(--line-soft);
+  gap: 6px;
 }
 
-.device-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 66px;
-  min-width: 0;
+.device-list .section-label {
+  padding: 0 4px;
 }
 
-.device-row + .device-row {
-  border-top: 1px solid var(--line-soft);
-}
-
-.device-row .device-icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.device-row .chip-text > span:first-child {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.device-row .battery {
-  font-size: 13px;
+.device-list .chip {
+  padding: 12px 14px;
 }
 
 /* --- Ovládání --- */
@@ -226,22 +201,36 @@ body {
   flex-direction: column;
   gap: 14px;
   padding: 18px;
-  border-radius: 24px;
   background: var(--card);
-  border: 1px solid var(--line-soft);
+}
+
+.volume-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.volume-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .mute-btn {
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 14px;
-  background: var(--raised);
+  background: var(--raised-2);
   border: none;
   color: var(--text);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.mute-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .range {
@@ -255,48 +244,42 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px;
-  border-radius: 24px;
+  padding: 16px 18px;
   background: var(--card);
-  border: 1px solid var(--line-soft);
   color: var(--text);
   text-decoration: none;
 }
 
-.icon-tile.raised {
-  background: var(--raised);
-  border: none;
+.nav-card .icon-tile {
+  width: 44px;
+  height: 44px;
+}
+
+.nav-card-title {
+  font-size: 17px;
+  font-weight: 700;
 }
 
 /* --- Myš --- */
 
 .touchpad {
   flex: 1;
-  border-radius: 28px;
   background: var(--card);
-  border: 1px solid var(--line-soft);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   padding: 20px;
+  text-align: center;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-.touchpad-help {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
-  font-size: 12px;
-  color: var(--faint);
+.touchpad > * {
   pointer-events: none;
-}
-
-.touchpad-help strong {
-  color: var(--muted);
-  font-weight: 600;
 }
 
 /* --- Klávesnice --- */
@@ -308,7 +291,7 @@ body {
 }
 
 .kb-tabs .seg button {
-  min-height: 40px;
+  min-height: 44px;
   font-size: 14px;
 }
 
@@ -316,17 +299,17 @@ body {
   flex: 1;
   min-height: 120px;
   resize: none;
-  padding: 20px;
-  border-radius: 24px;
+  padding: 18px;
   background: var(--card);
-  border: 1px solid var(--line-soft);
+  border: none;
   color: var(--text);
-  font-size: 18px;
+  caret-color: var(--accent);
+  font-size: 17px;
   line-height: 1.5;
 }
 
 .kb-text::placeholder {
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .kb-actions {
@@ -335,31 +318,128 @@ body {
   gap: 10px;
 }
 
+/* Zkratky: tmavší spodní panel s funkčními klávesami a dlaždicemi. */
+.kb-keys {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px -12px calc(-20px - env(safe-area-inset-bottom));
+  padding: 16px 12px calc(20px + env(safe-area-inset-bottom));
+  background: var(--deep);
+  border-top: 1px solid var(--raised-2);
+}
+
+.kb-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 6px 2px 0;
+}
+
+.fkeys {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -12px;
+  padding: 0 12px;
+  flex: none;
+}
+
+.fkeys::-webkit-scrollbar {
+  display: none;
+}
+
+.fkey {
+  flex: none;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: none;
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .shortcuts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  overflow-y: auto;
+  gap: 8px;
 }
 
 .shortcut {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-height: 76px;
-  padding: 14px 16px;
-  border-radius: 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: none;
   background: var(--card);
-  border: 1px solid var(--line-soft);
   color: var(--text);
   text-align: left;
 }
 
-.shortcut:active,
-.big-btn:active,
-.preset-switch button:active:not(:disabled) {
-  transform: scale(0.98);
+.shortcut.wide {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.shortcut-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--raised-2);
+  color: var(--text-3);
+}
+
+.shortcut-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shortcut-keys {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shortcut-label {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Krátké bliknutí akcentem po stisku. */
+.fkey.pressed,
+.shortcut.pressed {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.shortcut.pressed .shortcut-icon {
+  background: rgba(0, 0, 0, 0.14);
+  color: var(--on-accent);
+}
+
+.shortcut.pressed .shortcut-label {
+  color: var(--on-accent);
 }
 
 /* --- Velká tlačítka --- */
@@ -370,7 +450,6 @@ body {
   justify-content: center;
   gap: 8px;
   min-height: 52px;
-  border-radius: 16px;
   border: none;
   font-weight: 600;
   font-size: 16px;
@@ -380,6 +459,7 @@ body {
 .big-btn.primary {
   background: var(--accent);
   color: var(--on-accent);
+  font-weight: 700;
 }
 
 .big-btn.primary:disabled {
@@ -387,24 +467,27 @@ body {
 }
 
 .big-btn.secondary {
+  background: var(--raised-2);
+  color: var(--text);
+}
+
+.big-btn.quiet {
   background: var(--raised);
   color: var(--text);
-  border: 1px solid var(--line-strong);
-  font-weight: 500;
 }
 
 /* --- Párování --- */
 
 .pair-screen {
   padding: calc(36px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
-  gap: 24px;
+  gap: 28px;
 }
 
 .pair-step {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
 
 .pair-step.centered {
@@ -416,25 +499,27 @@ body {
 
 .pair-title {
   margin: 0;
-  font-size: 34px;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
 .text-input {
   min-height: 52px;
   padding: 0 16px;
-  border-radius: 16px;
   background: var(--card);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   color: var(--text);
+  caret-color: var(--accent);
   font-size: 17px;
 }
 
 .code-input {
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 22px;
+  font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
@@ -446,21 +531,19 @@ body {
 
 .pair-step .big-btn {
   min-height: 56px;
-  border-radius: 18px;
 }
 
 .wait-code {
-  font-size: 64px;
-  letter-spacing: 0.2em;
-  padding-left: 0.2em;
+  font-size: 48px;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
 }
 
-.done-badge.big {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
+.done-badge {
+  width: 64px;
+  height: 64px;
+  background: var(--card);
+  color: var(--ok);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
 import type { ConnectionFilter, DesktopState, DeviceAssignments, Hardware, ModeChoice, Settings } from '../shared/types';
-import { DeviceIcon, Icon, Segmented, SwitchRow, type Option } from '../shared/ui';
+import { DeviceIcon, Icon, Segmented, CheckRow, type Option } from '../shared/ui';
 
 const modeChoices: Option<ModeChoice>[] = [
-  { id: 'couch', label: 'Gauč' },
-  { id: 'desk', label: 'Stůl' },
+  { id: 'couch', label: 'Televize' },
+  { id: 'desk', label: 'Počítač' },
   { id: 'none', label: 'Nic' },
 ];
 const connectionChoices: Option<ConnectionFilter>[] = [
@@ -72,8 +72,8 @@ export function SettingsPanel(props: {
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <aside role="dialog" aria-modal="true" aria-label="Nastavení" className="settings">
         <div className="settings-head">
-          <h2 className="display">Nastavení</h2>
-          <button ref={closeRef} type="button" className="icon-btn raised" aria-label="Zavřít nastavení" onClick={onClose}>
+          <h2>Nastavení</h2>
+          <button ref={closeRef} type="button" className="icon-btn" aria-label="Zavřít nastavení" onClick={onClose}>
             <Icon.Close />
           </button>
         </div>
@@ -151,13 +151,13 @@ export function SettingsPanel(props: {
         <section className="settings-section">
           <span className="section-label settings-label">Systém</span>
           <div className="settings-box">
-            <SwitchRow
+            <CheckRow
               label="Spustit po přihlášení"
               description="Couch se spustí s Windows a počká v oznamovací oblasti."
               checked={s.system.autostart}
               onChange={(autostart) => setSystem({ autostart })}
             />
-            <SwitchRow
+            <CheckRow
               label="Ovládání z telefonu"
               description="Zapne malý webový server na domácí síti. Vypnutý neposlouchá na žádném portu."
               checked={s.system.remoteControl}
@@ -190,7 +190,7 @@ export function SettingsPanel(props: {
                     </button>
                   </div>
                 ))}
-                <button type="button" className="dashed-btn" onClick={onPair} disabled={!state.remote.running}>
+                <button type="button" className="add-btn" onClick={onPair} disabled={!state.remote.running}>
                   <Icon.Plus />
                   {state.phones.length === 0 ? 'Spárovat telefon' : 'Spárovat další telefon'}
                 </button>
@@ -199,7 +199,8 @@ export function SettingsPanel(props: {
           </div>
         </section>
 
-        <span className="version">Couch {state.version}</span>
+        <span style={{ flex: 1 }} />
+        <span className="mono version">couch {state.version}</span>
       </aside>
     </div>
   );
@@ -221,15 +222,18 @@ function DeviceSelect(props: {
       <label htmlFor={id} className="row-label">
         {label}
       </label>
-      <select id={id} className="select" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
-        <option value="">{auto}</option>
-        {missing && <option value={value!}>Nepřipojené zařízení</option>}
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <span className="select-wrap">
+        <select id={id} className="select" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
+          <option value="">{auto}</option>
+          {missing && <option value={value!}>Nepřipojené zařízení</option>}
+          {options.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <Icon.ChevronDown />
+      </span>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { clearPhoneToken, getToken, useLiveState } from '../shared/api';
 import type { PhoneState } from '../shared/types';
+import { Logo } from '../shared/ui';
 import { Control } from './Control';
 import { Keyboard } from './Keyboard';
 import { Modes } from './Modes';
@@ -35,8 +36,8 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
   if (!live.state) {
     return (
       <div className="phone center-screen">
-        <span className="logo" style={{ fontSize: 32, color: 'var(--accent)' }}>
-          couch
+        <span className="brand">
+          <Logo size={24} />
         </span>
         <span className="muted">{live.connection === 'closed' ? 'PC je nedostupné. Běží Couch a je telefon na stejné Wi-Fi?' : 'Připojuji…'}</span>
       </div>
@@ -59,10 +60,10 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
 function NotPaired(props: { removed?: boolean; onPair: () => void }) {
   return (
     <div className="phone center-screen" style={{ textAlign: 'center' }}>
-      <span className="logo" style={{ fontSize: 32, color: 'var(--accent)' }}>
-        couch
+      <span className="brand">
+        <Logo size={24} />
       </span>
-      <h1 className="display" style={{ margin: 0, fontSize: 28, letterSpacing: '-0.03em' }}>
+      <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>
         {props.removed ? 'Telefon už není spárovaný' : 'Telefon není spárovaný'}
       </h1>
       <span className="muted" style={{ lineHeight: 1.5, maxWidth: 300 }}>

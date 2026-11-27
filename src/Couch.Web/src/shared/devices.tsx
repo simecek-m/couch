@@ -16,9 +16,9 @@ export function Battery({ battery }: { battery: DeviceBattery }) {
   return (
     <span className={`battery${low ? ' low' : ''}${battery.charging ? ' charging' : ''}`} title={label} aria-label={label} role="img">
       <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
-        <rect x="0.75" y="0.75" width="18" height="10.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="20" y="3.5" width="1.75" height="5" rx="0.8" fill="currentColor" />
-        <rect className="battery-fill" x="2.5" y="2.5" width={Math.max(1, (14.5 * p) / 100)} height="7" rx="1.2" />
+        <rect x="0.75" y="0.75" width="18" height="10.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="20" y="3.5" width="1.75" height="5" fill="currentColor" />
+        <rect className="battery-fill" x="2.5" y="2.5" width={Math.max(1.5, (14.5 * p) / 100)} height="7" />
         {battery.charging && <path d="M10.5 1.8 7.2 6.4h2.6l-1.2 3.8 3.5-4.9H9.5z" className="battery-bolt" />}
       </svg>
       <span>{p} %</span>

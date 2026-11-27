@@ -57,32 +57,27 @@ export function Control(props: { state: PhoneState; navigate: (r: Route) => void
         navigate(r);
       }}
     >
-      <span className="icon-tile raised">{icon}</span>
+      <span className="icon-tile">{icon}</span>
       <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span className="display" style={{ fontSize: 22, letterSpacing: '-0.02em' }}>
-          {title}
-        </span>
+        <span className="nav-card-title">{title}</span>
         <span className="muted" style={{ fontSize: 13 }}>
           {desc}
         </span>
       </span>
-      <span style={{ color: 'var(--faint)', display: 'flex' }}>
+      <span style={{ color: 'var(--muted)', display: 'flex' }}>
         <Icon.ChevronRight />
       </span>
     </a>
   );
 
   return (
-    <div className="phone sub-screen" style={{ gap: 14 }}>
+    <div className="phone sub-screen" style={{ gap: 12 }}>
       <BackHeader title="Ovládání" back="modes" backLabel="Zpět na presety" onBack={() => navigate('modes')} offline={offline} />
-      <div className="phone-content" style={{ gap: 14 }}>
-
+      <div className="phone-content" style={{ gap: 12 }}>
         <div className="volume-card">
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <span className="display" style={{ fontSize: 22, letterSpacing: '-0.02em' }}>
-              Hlasitost
-            </span>
-            <span className="display" style={{ fontSize: 22, fontVariantNumeric: 'tabular-nums', color: muted ? 'var(--faint)' : 'var(--text)' }}>
+            <span className="volume-title">Hlasitost</span>
+            <span className="volume-value" style={{ color: muted ? 'var(--muted)' : 'var(--text)' }}>
               {muted ? 'Ztlumeno' : `${level} %`}
             </span>
           </div>
