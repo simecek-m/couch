@@ -26,7 +26,7 @@ const state: DesktopState = {
   controller: { connection: 'bluetooth', name: 'DualSense' },
   batteries: [
     { kind: 'controller', name: 'DualSense', percent: 64, charging: false },
-    { kind: 'headset', name: 'Arctis Nova', percent: 15, charging: false },
+    { kind: 'headset', name: 'HyperX Cloud III S', percent: 15, charging: false },
   ],
   settings: {
     controller: { onConnect: 'couch', onDisconnect: 'desk', connection: 'bluetoothOnly' },
@@ -51,7 +51,7 @@ const hardware: Hardware = {
     { path: 'tv', name: 'LG OLED C3', active: true, isMonitor: false, isTv: true },
   ],
   audio: [
-    { id: 'hp', name: 'Arctis Nova', isDefault: false, isHeadphones: true, isTv: false },
+    { id: 'hp', name: 'HyperX Cloud III S Wireless', isDefault: false, isHeadphones: true, isTv: false },
     { id: 'tva', name: 'LG TV (HDMI)', isDefault: true, isHeadphones: false, isTv: true },
   ],
 };
@@ -131,6 +131,10 @@ async function handle(method: string, path: string, body: any): Promise<Response
   if (method === 'POST' && path === '/api/pair/start') {
     return json({ url: 'http://192.168.1.20:47900/m/pair?t=themes-demo', shortCode: 'K7Q2XM', address: '192.168.1.20:47900', expiresAt: new Date(Date.now() + 5 * 60_000).toISOString() });
   }
+  // Párování na telefonu: kód k porovnání s PC, PC zatím nepotvrdilo.
+  if (method === 'GET' && path === '/api/pair/info') return json({ host: state.host, language: state.language });
+  if (method === 'POST' && path === '/api/pair/claim') return json({ claimId: 'demo', secret: 'demo', code: '4821', host: state.host });
+  if (method === 'POST' && path === '/api/pair/poll') return json({ status: 'pending', code: '4821', token: null });
   return json(undefined);
 }
 
@@ -149,7 +153,7 @@ function applyScenario(v: string) {
     };
     state.batteries = [
       { kind: 'controller', name: 'DualSense', percent: null, charging: false },
-      { kind: 'headset', name: 'Arctis Nova', percent: 80, charging: true },
+      { kind: 'headset', name: 'HyperX Cloud III S', percent: 80, charging: true },
     ];
     state.remote.error = 'Port 47900 je obsazený';
   }

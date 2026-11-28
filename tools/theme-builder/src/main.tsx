@@ -46,6 +46,7 @@ const FRAMES: Frame[] = [
   { kind: 'phone', view: 'mouse', label: 'Telefon – myš' },
   { kind: 'phone', view: 'keyboard', label: 'Telefon – klávesnice' },
   { kind: 'phone', view: 'pair', label: 'Telefon – párování' },
+  { kind: 'phone', view: 'pair-confirm', label: 'Telefon – potvrzení párování' },
   { kind: 'phone', view: 'unpaired', label: 'Telefon – nespárováno' },
   { kind: 'phone', view: 'failed', label: 'Telefon – chyby' },
   { kind: 'phone', view: 'busy', label: 'Telefon – přepínám' },
