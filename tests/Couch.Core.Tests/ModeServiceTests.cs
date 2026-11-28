@@ -56,14 +56,14 @@ public class ModeServiceTests
     [Fact]
     public async Task Failing_step_does_not_stop_the_others()
     {
-        _display.Result = StepOutcome.Fail("TV není připojená");
+        _display.Result = StepOutcome.Fail("TV is not connected");
 
         var r = await _modes.ActivateAsync(ModeId.Couch, "test");
 
         Assert.Equal(["display:Tv", "audio:Headphones", "steam:BigPicture"], _log.Calls);
         Assert.False(r.Ok);
         Assert.Equal(StepStatus.Failed, r.Steps[0].Status);
-        Assert.Equal("TV není připojená", r.Steps[0].Message);
+        Assert.Equal("TV is not connected", r.Steps[0].Message);
         Assert.Equal(StepStatus.Ok, r.Steps[1].Status);
         Assert.Equal(StepStatus.Ok, r.Steps[2].Status);
     }
@@ -87,7 +87,7 @@ public class ModeServiceTests
         await Task.WhenAll(_modes.ActivateAsync(ModeId.Couch, "a"), _modes.ActivateAsync(ModeId.Desk, "b"));
 
         Assert.Equal(6, _log.Calls.Count);
-        // Kroky jedné aktivace se neprolínají s druhou.
+        // Steps of one activation don't interleave with another.
         var first = _log.Calls[0].EndsWith("Tv") ? "Couch" : "Desk";
         if (first == "Couch")
             Assert.Equal(["display:Tv", "audio:Headphones", "steam:BigPicture", "display:Monitor", "audio:Headphones", "steam:Window"], _log.Calls);

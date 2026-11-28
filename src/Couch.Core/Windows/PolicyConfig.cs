@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 namespace Couch.Core.Windows;
 
 /// <summary>
-/// Nedokumentované COM rozhraní IPolicyConfig (Windows 7+), jediný způsob, jak nastavit výchozí
-/// zvukové zařízení. Není veřejné API a může se v budoucích verzích Windows změnit.
+/// The undocumented COM interface IPolicyConfig (Windows 7+), the only way to set the default
+/// audio device. It is not a public API and may change in future Windows versions.
 /// </summary>
 [ComImport]
 [Guid("f8679f50-850a-41cf-9c72-430f290290c8")]
@@ -31,7 +31,7 @@ internal class PolicyConfigClient { }
 
 internal static class PolicyConfig
 {
-    /// <summary>Nastaví výchozí výstup pro všechny role: Console (0), Multimedia (1), Communications (2).</summary>
+    /// <summary>Sets the default output for all roles: Console (0), Multimedia (1), Communications (2).</summary>
     public static void SetDefaultForAllRoles(string deviceId)
     {
         var policy = (IPolicyConfig)new PolicyConfigClient();

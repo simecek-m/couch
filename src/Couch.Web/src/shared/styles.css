@@ -1,7 +1,7 @@
-/* Couch – vzhled: tmavý / světlý režim a barva zvýraznění.
-   Na <html> je data-mode (dark | light | system) a data-color (pink, orange, …), nastavuje je shared/theme.ts.
-   Každá barva má odstíny pro oba režimy (-d tmavý, -l světlý); kontrasty jsou spočítané:
-   text na tlačítku i akcent jako text ≥ 4,5 : 1, logo ≥ 3 : 1. */
+/* Couch – appearance: dark / light mode and accent color.
+   <html> carries data-mode (dark | light | system) and data-color (pink, orange, …), set by shared/theme.ts.
+   Every color has shades for both modes (-d dark, -l light); contrasts are calculated:
+   button text and accent as text ≥ 4.5 : 1, logo ≥ 3 : 1. */
 
 :root {
   --ok: #55ec8f;
@@ -15,7 +15,7 @@
   --raised: #222228;
   --raised-2: #26262d;
   --deep: #0e0e11;
-  /* Tvrdý stín dialogů (pixelový posun bez rozostření). */
+  /* Hard dialog shadow (a pixel offset without blur). */
   --shadow: #000000;
 
   --line: #2a2a31;
@@ -97,11 +97,11 @@
   }
 }
 
-/* Barvy zvýraznění. Výchozí je růžová. */
+/* Accent colors. The default is pink. */
 
 :root,
 [data-color='pink'] {
-  /* Růžová */
+  /* Pink */
   --accent-d: #e85cc6;
   --on-accent-d: #1a0416;
   --accent-shadow-d: #82346f;
@@ -113,7 +113,7 @@
 }
 
 [data-color='orange'] {
-  /* Oranžová */
+  /* Orange */
   --accent-d: #ff9e42;
   --on-accent-d: #1c1107;
   --accent-shadow-d: #7a4818;
@@ -125,7 +125,7 @@
 }
 
 [data-color='yellow'] {
-  /* Žlutá */
+  /* Yellow */
   --accent-d: #ffcc33;
   --on-accent-d: #1c1606;
   --accent-shadow-d: #7a6218;
@@ -137,7 +137,7 @@
 }
 
 [data-color='green'] {
-  /* Zelená */
+  /* Green */
   --accent-d: #7be03a;
   --on-accent-d: #0e1906;
   --accent-shadow-d: #3b6c1c;
@@ -149,7 +149,7 @@
 }
 
 [data-color='teal'] {
-  /* Tyrkys */
+  /* Teal */
   --accent-d: #2ed3c6;
   --on-accent-d: #051716;
   --accent-shadow-d: #16655f;
@@ -161,7 +161,7 @@
 }
 
 [data-color='blue'] {
-  /* Modrá */
+  /* Blue */
   --accent-d: #4d9fff;
   --on-accent-d: #08111c;
   --accent-shadow-d: #285385;
@@ -173,7 +173,7 @@
 }
 
 [data-color='violet'] {
-  /* Fialová */
+  /* Purple */
   --accent-d: #9b7bff;
   --on-accent-d: #110e1c;
   --accent-shadow-d: #57458f;
@@ -185,7 +185,7 @@
 }
 
 [data-color='coral'] {
-  /* Korálová */
+  /* Coral */
   --accent-d: #ff6b5b;
   --on-accent-d: #1c0c0a;
   --accent-shadow-d: #873930;
@@ -196,7 +196,7 @@
   --logo-accent-l: #e86153;
 }
 
-/* Akcent podle režimu. Opakuje se i na prvcích s data-color (náhledy barev v nastavení). */
+/* Accent by mode. Repeated on elements with data-color too (color previews in the settings). */
 
 :root,
 [data-color] {
@@ -278,9 +278,9 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
-/* --- Typografie --- */
+/* --- Typography --- */
 
-/* Pixelové písmo: logo, název presetu, párovací kódy. Stín v tmavé růžové. */
+/* Pixel font: logo, preset name, pairing codes. Shadow in dark pink. */
 .pixel {
   font-family: var(--font-pixel);
   font-weight: 400;
@@ -289,7 +289,7 @@ textarea:focus-visible {
   text-shadow: 4px 4px 0 var(--accent-shadow);
 }
 
-/* Růžové „>" před názvem presetu, jako výzva v terminálu. */
+/* A pink ">" before the preset name, like a terminal prompt. */
 .prompt {
   color: var(--accent);
   margin-right: 0.3em;
@@ -334,14 +334,14 @@ textarea:focus-visible {
   display: block;
 }
 
-/* Ovladač a nápis zarovnané na účaří: spodní hrana SVG sedí na spodní hraně písmen.
-   Ostatní prvky v .brand (např. tlačítko nastavení) zůstávají centrované. */
+/* Controller and wordmark aligned on the baseline: the bottom edge of the SVG sits on the bottom edge of the letters.
+   Other elements in .brand (e.g. the settings button) stay centered. */
 .brand > .brand-mark,
 .brand > .brand-name {
   align-self: baseline;
 }
 
-/* --- Ikony --- */
+/* --- Icons --- */
 
 .px-icon {
   display: block;
@@ -349,7 +349,7 @@ textarea:focus-visible {
   shape-rendering: crispEdges;
 }
 
-/* Ikona zařízení podle stavu: šedá odpojeno, zelená připojeno, červená problém. */
+/* Device icon by status: gray disconnected, green connected, red problem. */
 .device-icon {
   flex: none;
   display: flex;
@@ -417,7 +417,7 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-/* Dlouhý název nebo stav se zkrátí s výpustkou, baterie vpravo zůstane celá. */
+/* A long name or status is truncated with an ellipsis, the battery on the right stays whole. */
 .chip-text > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -434,7 +434,7 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
-/* --- Baterie u připojených zařízení --- */
+/* --- Batteries of connected devices --- */
 
 .battery {
   margin-left: auto;
@@ -475,7 +475,7 @@ textarea:focus-visible {
   fill: var(--error);
 }
 
-/* --- Tlačítka --- */
+/* --- Buttons --- */
 
 .btn {
   display: inline-flex;
@@ -506,13 +506,13 @@ textarea:focus-visible {
   color: var(--text);
 }
 
-/* Preset už běží: tlačítko je jen stav. */
+/* The preset is already running: the button only shows state. */
 .btn-active {
   background: var(--raised);
   color: var(--text-3);
 }
 
-/* --- Segmentový přepínač --- */
+/* --- Segmented switch --- */
 
 .seg {
   display: flex;
@@ -542,7 +542,7 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
-/* Varianta v řádcích nastavení: mřížka se stejně širokými tlačítky. */
+/* Variant in settings rows: a grid with equally wide buttons. */
 .seg-grid {
   display: grid;
   gap: 2px;
@@ -570,8 +570,8 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
-/* --- Zaškrtávací políčko ---
-   Nevybráno: ostrý čtverec s 2px bílým rámečkem. Vybráno: celé v akcentu s tmavou pixelovou fajfkou. */
+/* --- Checkbox ---
+   Unchecked: a sharp square with a 2px white border. Checked: filled with the accent and a dark pixel check mark. */
 
 .check-box {
   flex: none;
@@ -598,7 +598,7 @@ textarea:focus-visible {
   visibility: visible;
 }
 
-/* --- Karty --- */
+/* --- Cards --- */
 
 .card {
   display: flex;
@@ -634,7 +634,7 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
-/* Karta Aplikace: hlavička nahoře, pod ní řádek na každou aplikaci. Text řádku začíná pod nadpisem karty (dlaždice 40 px + mezera 14 px). */
+/* Apps card: header on top, below it a row for each app. Row text starts under the card heading (40 px tile + 14 px gap). */
 .card-apps {
   flex-direction: column;
   flex-wrap: nowrap;
@@ -665,7 +665,7 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
-/* --- Zprávy --- */
+/* --- Messages --- */
 
 .notice {
   display: flex;
@@ -691,7 +691,7 @@ textarea:focus-visible {
   color: var(--accent);
 }
 
-/* --- Načítání: tři pixely postupně --- */
+/* --- Loading: three pixels in turn --- */
 
 @keyframes couch-blink {
   0%,

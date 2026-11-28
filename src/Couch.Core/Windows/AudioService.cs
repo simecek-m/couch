@@ -8,8 +8,8 @@ using NAudio.CoreAudioApi.Interfaces;
 namespace Couch.Core.Windows;
 
 /// <summary>
-/// Výstupní zvuková zařízení, výchozí výstup a hlasitost přes Core Audio (NAudio).
-/// Změny hlasitosti a výchozího zařízení hlásí callbacky, žádné dotazování.
+/// Audio output devices, the default output and volume via Core Audio (NAudio).
+/// Volume and default device changes are reported by callbacks, no polling.
 /// </summary>
 public sealed class AudioService : IAudioService, IMMNotificationClient, IDisposable
 {
@@ -29,7 +29,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
     {
         _settings = settings;
         _log = log;
-        // Core Audio objekty vytvářet ve vlákně MTA (hlavní vlákno WinForms je STA).
+        // Create Core Audio objects on an MTA thread (the WinForms main thread is STA).
         _enumerator = Task.Run(() => new MMDeviceEnumerator()).GetAwaiter().GetResult();
         _enumerator.RegisterEndpointNotificationCallback(this);
         Task.Run(BindVolume).GetAwaiter().GetResult();
@@ -48,7 +48,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
             }
             catch (Exception ex)
             {
-                _log.LogError(ex, "Výpis zvukových zařízení selhal");
+                _log.LogError(ex, "Listing audio devices failed");
                 return [];
             }
         }
@@ -77,7 +77,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
                     return StepOutcome.Done(dev.Name);
                 }
 
-                // HDMI výstup TV se objevuje se zpožděním po zapnutí obrazu na TV: chvíli počkat.
+                // The TV's HDMI output appears with a delay after the picture is turned on on the TV: wait a moment.
                 if (DateTime.UtcNow >= deadline)
                 {
                     return StepOutcome.Fail(target == AudioTarget.Tv
@@ -100,7 +100,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
             }
             catch (Exception ex)
             {
-                _log.LogWarning(ex, "Čtení hlasitosti selhalo");
+                _log.LogWarning(ex, "Reading the volume failed");
                 return new VolumeState(0, true);
             }
         }
@@ -166,7 +166,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
         || d.Name.Contains("Headphone", StringComparison.OrdinalIgnoreCase)
         || d.Name.Contains("Headset", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Hlasitost se sleduje na aktuálním výchozím výstupu: po jeho změně se callback přepojí.</summary>
+    /// <summary>Volume is tracked on the current default output: when it changes, the callback is reattached.</summary>
     private void BindVolume()
     {
         lock (_gate)
@@ -187,7 +187,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
             }
             catch (Exception ex)
             {
-                _log.LogWarning(ex, "Napojení na hlasitost selhalo");
+                _log.LogWarning(ex, "Attaching to the volume failed");
             }
         }
         VolumeChanged?.Invoke();
@@ -197,7 +197,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
 
     private void ScheduleRebind()
     {
-        // Callbacky IMMNotificationClient nesmí volat zpět do Core Audio synchronně.
+        // IMMNotificationClient callbacks must not call back into Core Audio synchronously.
         if (Interlocked.Exchange(ref _rebindPending, 1) == 1) return;
         Task.Run(async () =>
         {
@@ -221,7 +221,7 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
 
     public void Dispose()
     {
-        try { _enumerator.UnregisterEndpointNotificationCallback(this); } catch { /* při ukončení */ }
+        try { _enumerator.UnregisterEndpointNotificationCallback(this); } catch { /* on shutdown */ }
         lock (_gate)
         {
             if (_volumeDevice is not null)

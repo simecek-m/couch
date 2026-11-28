@@ -6,16 +6,16 @@ namespace Couch.Core.Settings;
 
 public interface ISettingsStore
 {
-    /// <summary>Kopie aktuálního nastavení.</summary>
+    /// <summary>A copy of the current settings.</summary>
     CouchSettings Current { get; }
 
-    /// <summary>Upraví nastavení pod zámkem, uloží ho a ohlásí změnu.</summary>
+    /// <summary>Modifies the settings under a lock, saves them and announces the change.</summary>
     void Update(Action<CouchSettings> change);
 
     event Action? Changed;
 }
 
-/// <summary>Nastavení v JSON souboru s atomickým zápisem (dočasný soubor + přejmenování).</summary>
+/// <summary>Settings in a JSON file with atomic writes (temporary file + rename).</summary>
 public sealed class SettingsStore : ISettingsStore
 {
     private readonly string _path;
@@ -32,13 +32,13 @@ public sealed class SettingsStore : ISettingsStore
         _settings = Load();
     }
 
-    /// <summary>%APPDATA%\Couch, pro vývoj a testy jde přesměrovat proměnnou COUCH_DATA_DIR.</summary>
+    /// <summary>%APPDATA%\Couch; for development and tests it can be redirected with the COUCH_DATA_DIR variable.</summary>
     public static string DefaultDirectory =>
         Environment.GetEnvironmentVariable("COUCH_DATA_DIR") is { Length: > 0 } dir
             ? dir
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Couch");
 
-    /// <summary>Složka s denními logy (%APPDATA%\Couch\logs).</summary>
+    /// <summary>Folder with daily logs (%APPDATA%\Couch\logs).</summary>
     public static string LogDirectory => Path.Combine(DefaultDirectory, "logs");
 
     public CouchSettings Current
@@ -68,15 +68,15 @@ public sealed class SettingsStore : ISettingsStore
                 var json = File.ReadAllText(_path);
                 var s = JsonSerializer.Deserialize<CouchSettings>(json, CouchJson.Options) ?? new CouchSettings();
                 if (s.SchemaVersion > CouchSettings.CurrentSchemaVersion)
-                    _log.LogWarning("Nastavení má novější verzi schématu {Version}, načítám, co znám.", s.SchemaVersion);
+                    _log.LogWarning("Settings have a newer schema version {Version}, loading what is known.", s.SchemaVersion);
                 s.Normalize();
                 return s;
             }
         }
         catch (Exception ex)
         {
-            // Poškozený soubor nepřepisovat naslepo: odložit ho stranou, ať jde obnovit.
-            _log.LogError(ex, "Nastavení {Path} nejde načíst, používám výchozí.", _path);
+            // Don't blindly overwrite a corrupted file: set it aside so it can be recovered.
+            _log.LogError(ex, "Settings {Path} can't be loaded, using defaults.", _path);
             try { File.Copy(_path, _path + ".broken", overwrite: true); } catch { /* best effort */ }
         }
         var fresh = new CouchSettings();
@@ -93,7 +93,7 @@ public sealed class SettingsStore : ISettingsStore
     }
 }
 
-/// <summary>Nastavení jen v paměti (testy).</summary>
+/// <summary>In-memory settings (tests).</summary>
 public sealed class InMemorySettingsStore : ISettingsStore
 {
     private readonly object _gate = new();

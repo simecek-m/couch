@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Couch.Host;
 
-/// <summary>Ikona v oznamovací oblasti s menu Televize, Počítač, Otevřít, Ukončit. Aplikace žije, dokud uživatel nedá Ukončit.</summary>
+/// <summary>Notification area icon with the menu Television, Computer, Open, Exit. The app lives until the user picks Exit.</summary>
 internal sealed class CouchApp : ApplicationContext
 {
     private readonly ILogger _log;
@@ -26,12 +26,12 @@ internal sealed class CouchApp : ApplicationContext
     {
         _log = loggerFactory.CreateLogger<CouchApp>();
 
-        // Neviditelný ovládací prvek pro přepnutí na UI vlákno z událostí služeb.
+        // Invisible control for switching to the UI thread from service events.
         _ui = new Control();
         _ui.CreateControl();
 
         _rt = new CouchRuntime(loggerFactory);
-        // Start mimo UI vlákno: čekání uvnitř (Kestrel, firewall přes UAC) by se jinak vracelo na blokované UI vlákno (deadlock).
+        // Start off the UI thread: awaits inside (Kestrel, firewall via UAC) would otherwise resume on the blocked UI thread (deadlock).
         Task.Run(_rt.StartAsync).GetAwaiter().GetResult();
 
         _couchItem = new ToolStripMenuItem("", null, (_, _) => Activate(ModeId.Couch));
@@ -55,11 +55,11 @@ internal sealed class CouchApp : ApplicationContext
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
 
         _rt.Modes.Changed += () => _ui.BeginInvoke(UpdateTray);
-        // Změna jazyka v nastavení přepíše i menu.
+        // A language change in the settings also rewrites the menu.
         _rt.Settings.Changed += () => _ui.BeginInvoke(UpdateTray);
         UpdateTray();
 
-        // Druhá instance dá vědět přes pojmenovanou událost.
+        // A second instance signals through a named event.
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Program.ShowEventName);
         _showWait = ThreadPool.RegisterWaitForSingleObject(_showEvent, (_, _) => _ui.BeginInvoke(ShowWindow), null, Timeout.Infinite, executeOnlyOnce: false);
 
@@ -119,7 +119,7 @@ internal sealed class CouchApp : ApplicationContext
             _window = new MainWindow(_rt);
             _window.FormClosing += (_, e) =>
             {
-                // Zavření okna Couch neukončí, jen ho schová do lišty.
+                // Closing the window doesn't exit Couch, it only hides it to the tray.
                 if (!_exiting && e.CloseReason == CloseReason.UserClosing)
                 {
                     e.Cancel = true;
@@ -134,11 +134,11 @@ internal sealed class CouchApp : ApplicationContext
     {
         if (_exiting) return;
         _exiting = true;
-        _log.LogInformation("Ukončuji");
+        _log.LogInformation("Exiting");
         _tray.Visible = false;
         _window?.Close();
         try { Task.Run(_rt.StopAsync).Wait(TimeSpan.FromSeconds(5)); }
-        catch (Exception ex) { _log.LogWarning(ex, "Zastavení serverů selhalo"); }
+        catch (Exception ex) { _log.LogWarning(ex, "Stopping the servers failed"); }
         ExitThread();
     }
 

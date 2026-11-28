@@ -2,11 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 
-// Dvě vstupní stránky: /app (desktopové okno ve WebView2) a /m (telefon). Výstup jde do Couch.Host/wwwroot,
-// odkud se vloží do Couch.exe.
+// Two entry pages: /app (the desktop window in WebView2) and /m (the phone). Output goes to Couch.Host/wwwroot,
+// from where it is embedded into Couch.exe.
 //
-// Vývoj: spusť Couch.exe a pak `npm run dev`. API se proxuje na server pro telefon (COUCH_API, výchozí
-// http://127.0.0.1:47900); pro /app je potřeba lokální token, proto se desktop ladí rovnou ve WebView2.
+// Development: start Couch.exe, then `npm run dev`. The API is proxied to the phone server (COUCH_API, default
+// http://127.0.0.1:47900); /app needs the local token, so the desktop is debugged directly in WebView2.
 const api = process.env.COUCH_API ?? 'http://127.0.0.1:47900';
 
 export default defineConfig({

@@ -15,12 +15,12 @@ import type {
 } from './types';
 import type { DeviceStatus } from './ui';
 
-/** Texty rozhraní. Hlášky, které vznikají na PC (chyby, výsledky kroků, lišta), jsou v Couch.Core/Localization/Texts.cs. */
+/** UI texts. Messages created on the PC (errors, step results, tray) are in Couch.Core/Localization/Texts.cs. */
 const cs = {
   locale: 'cs-CZ',
   percent: (p: number) => `${p} %`,
 
-  // Společné
+  // Common
   connecting: 'Připojuji…',
   connected: 'Připojeno',
   disconnected: 'Odpojeno',
@@ -34,12 +34,12 @@ const cs = {
   display: 'Obraz',
   audio: 'Zvuk',
   steam: 'Steam',
-  /** Názvy presetů; malými písmeny kvůli pixelovému písmu. */
+  /** Preset names; lowercase because of the pixel font. */
   modeNames: { couch: 'televize', desk: 'počítač' } as Record<ModeId, string>,
   displayTargets: { monitor: 'Monitor', tv: 'TV', both: 'Oba' } as Record<DisplayTarget, string>,
   audioTargets: { headphones: 'Sluchátka', tv: 'TV' } as Record<AudioTarget, string>,
   steamActions: { keep: 'Ignorovat', window: 'Okno', bigPicture: 'Big Picture', close: 'Vypnout' } as Record<SteamAction, string>,
-  /** Popis pod názvem Steamu podle zvolené akce. */
+  /** Description under the Steam name by the chosen action. */
   steamActionDesc: {
     keep: 'Couch ho nechá, jak je',
     window: 'Spustí se v okně',
@@ -48,7 +48,7 @@ const cs = {
   } as Record<SteamAction, string>,
   stepNames: { display: 'Obraz', audio: 'Zvuk', steam: 'Steam' } as Record<StepResult['step'], string>,
 
-  // Zařízení
+  // Devices
   deviceStatus: { on: 'připojeno', off: 'odpojeno', problem: 'problém' } as Record<DeviceStatus, string>,
   controllerConnection: { none: 'Nepřipojeno', bluetooth: 'Bluetooth', usb: 'Kabel' } as Record<ControllerConnection, string>,
   battery: (p: number, charging: boolean) => `Baterie ${p} %${charging ? ', nabíjí se' : ''}`,
@@ -57,7 +57,7 @@ const cs = {
   charging: 'Nabíjí se',
   lowBattery: 'Slabá baterie',
 
-  // Hlavní okno PC
+  // PC main window
   windowUnauthorized: 'Okno nemá přístup k Couchi. Otevři ho z ikony v liště.',
   presetSaveFailed: (m: string) => `Nastavení presetu se neuložilo: ${m}`,
   activationFailed: (m: string) => `Aktivace selhala: ${m}`,
@@ -77,7 +77,7 @@ const cs = {
   appsDesc: 'Co se při přepnutí spustí nebo ukončí',
   reconnecting: 'Spojení s Couchem se obnovuje…',
 
-  // Nastavení
+  // Settings
   closeSettings: 'Zavřít nastavení',
   settingsSaveFailed: (m: string) => `Nastavení se neuložilo: ${m}`,
   appearanceSaveFailed: (m: string) => `Vzhled se neuložil: ${m}`,
@@ -129,7 +129,7 @@ const cs = {
   language: 'Jazyk',
   languageDesc: 'Okno i ovladač v telefonu.',
   settingsNav: 'Sekce nastavení',
-  /** Sekce dialogu nastavení: popisek v navigaci, nadpis a popis. */
+  /** Settings dialog sections: navigation label, heading and description. */
   settingsSections: {
     general: { label: 'Obecné', title: 'Obecné', desc: 'Jazyk a spouštění s Windows.' },
     look: { label: 'Vzhled', title: 'Vzhled', desc: 'Tmavý nebo světlý režim a barva zvýraznění.' },
@@ -153,7 +153,7 @@ const cs = {
   openLogs: 'Otevřít složku s logy',
   openLogsFailed: (m: string) => `Složka s logy nejde otevřít: ${m}`,
 
-  // Párování na PC
+  // Pairing on the PC
   pairSteps: 'Kroky párování',
   pairStepScan: '1 · Naskenovat',
   pairStepConfirm: '2 · Potvrdit',
@@ -176,7 +176,7 @@ const cs = {
   isPaired: (name: string) => `${name} je spárovaný`,
   findInSettings: 'Najdeš ho v Nastavení → Telefon, kde ho můžeš kdykoli odebrat.',
 
-  // Telefon
+  // Phone
   pcUnreachable: 'PC je nedostupné. Běží Couch a je telefon na stejné Wi-Fi?',
   noLongerPaired: 'Telefon už není spárovaný',
   notPaired: 'Telefon není spárovaný',
@@ -211,7 +211,7 @@ const cs = {
   backspace: 'Smazat',
   functionKeys: 'Funkční klávesy',
   spaceKey: 'Mezerník',
-  /** Popisky zkratek podle kombinace kláves. */
+  /** Shortcut labels by key combination. */
   shortcutLabels: {
     esc: 'Zavřít, zpět',
     enter: 'Potvrdit',
@@ -228,7 +228,7 @@ const cs = {
     space: 'Pauza, přehrát',
   } as Record<string, string>,
 
-  // Párování na telefonu
+  // Pairing on the phone
   defaultPhoneName: 'Telefon',
   pairRejected: 'Párování bylo na PC odmítnuto.',
   pairExpired: 'Párování vypršelo. Otevři ho na PC znovu a použij nový kód.',
@@ -481,7 +481,7 @@ const en: Dict = {
 
 const DICTS: Record<Language, Dict> = { cs, en };
 
-/** Jazyky v nabídce; název je vždy ve svém jazyce, ať se dá najít i po omylu přepnutý. */
+/** Languages in the menu; each name is in its own language, so it can be found even after switching by mistake. */
 export const LANGUAGE_NAMES: Record<Language, string> = { cs: 'Čeština', en: 'English' };
 
 const STORE_KEY = 'couch.language';
@@ -492,9 +492,9 @@ function restore(): Language {
     const v = localStorage.getItem(STORE_KEY) as Language | null;
     if (v && LANGUAGES.includes(v)) return v;
   } catch {
-    /* soukromý režim */
+    /* private mode */
   }
-  // Před prvním stavem ze serveru (nikdy nepřipojeno): odhad podle jazyka prohlížeče.
+  // Before the first state from the server (never connected): guess from the browser language.
   const nav = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase();
   return nav.startsWith('cs') ? 'cs' : 'en';
 }
@@ -509,27 +509,27 @@ function subscribe(f: () => void) {
 
 document.documentElement.lang = setting;
 
-/** Nastaví jazyk ze stavu serveru a zapamatuje si ho pro příští start (obrazovka před připojením). */
+/** Sets the language from the server state and remembers it for the next start (the screen before connecting). */
 export function setLanguage(l: Language) {
   if (!LANGUAGES.includes(l) || l === setting) return;
   setting = l;
   try {
     localStorage.setItem(STORE_KEY, l);
   } catch {
-    /* soukromý režim */
+    /* private mode */
   }
   document.documentElement.lang = l;
   listeners.forEach((f) => f());
 }
 
-/** Použije jazyk ze stavu serveru, kdykoli se změní. */
+/** Applies the language from the server state whenever it changes. */
 export function useLanguage(l: Language | undefined) {
   useEffect(() => {
     if (l) setLanguage(l);
   }, [l]);
 }
 
-/** Texty v aktuálním jazyce; komponenta se při změně jazyka překreslí. */
+/** Texts in the current language; the component re-renders when the language changes. */
 export function useT(): Dict {
   return DICTS[useSyncExternalStore(subscribe, () => setting)];
 }

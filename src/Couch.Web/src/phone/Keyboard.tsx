@@ -5,7 +5,7 @@ import { BackHeader } from './chrome';
 
 type Send = (msg: unknown) => void;
 
-/** Popisek zkratky je ve slovníku podle combo (i18n shortcutLabels). */
+/** The shortcut label is in the dictionary by combo (i18n shortcutLabels). */
 const SHORTCUTS: { combo: string; keys: string; icon: string }[] = [
   { combo: 'esc', keys: 'Esc', icon: PX.close },
   { combo: 'enter', keys: 'Enter', icon: PX.enter },
@@ -24,8 +24,8 @@ const SPACE = { combo: 'space', keys: '', icon: PX.space };
 const FKEYS = Array.from({ length: 12 }, (_, i) => `F${i + 1}`);
 
 /**
- * Psaní: změny v textovém poli se posílají průběžně jako rozdíl proti předchozímu obsahu
- * (smazané znaky = Backspace, nové = text). Funguje i s automatickými opravami a diakritikou.
+ * Typing: changes in the text field are sent continuously as a diff against the previous content
+ * (deleted characters = Backspace, new ones = text). Works with autocorrect and diacritics too.
  */
 export function Keyboard(props: { send: Send; onBack: () => void; offline: boolean }) {
   const { send } = props;
@@ -37,7 +37,7 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
   const [pressed, setPressed] = useState<string | null>(null);
   const pressTimer = useRef<number | undefined>(undefined);
 
-  // Zkratka: poslat a krátce bliknout dlaždicí, ať je vidět, že se stisk odeslal.
+  // Shortcut: send it and briefly flash the tile, so it's visible the press was sent.
   const press = (combo: string) => {
     send({ t: 'key', combo });
     setPressed(combo);
@@ -70,7 +70,7 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
 
   const enter = () => {
     send({ t: 'key', combo: 'enter' });
-    // Nový řádek na PC = čisté pole v telefonu, ať text neroste donekonečna.
+    // A new line on the PC = an empty field on the phone, so the text doesn't grow forever.
     prev.current = '';
     setText('');
   };

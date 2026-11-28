@@ -46,21 +46,21 @@ internal static class WebShared
             ContentTypeProvider = types,
             OnPrepareResponse = ctx =>
             {
-                // Soubory v /assets mají v názvu hash obsahu, můžou se cachovat natrvalo.
+                // Files in /assets have a content hash in their name, so they can be cached forever.
                 ctx.Context.Response.Headers.CacheControl = ctx.Context.Request.Path.StartsWithSegments("/assets")
                     ? "public, max-age=31536000, immutable"
                     : "no-cache";
             },
         });
-        // Routing až po statických souborech: jinak SPA fallback přebije skutečné soubory (manifest).
+        // Routing after static files: otherwise the SPA fallback would shadow real files (manifest).
         app.UseRouting();
 
         app.MapGet("/", () => Results.Redirect($"/{spaRoot}/"));
-        // SPA: všechny cesty pod /app nebo /m vrátí index.html, směrování si udělá React.
+        // SPA: every path under /app or /m returns index.html, React does the routing.
         app.MapFallback($"/{spaRoot}/{{**path}}", (HttpContext ctx) =>
         {
             var file = Files.Value.GetFileInfo($"{spaRoot}/index.html");
-            if (!file.Exists) return Results.Problem("Webové rozhraní chybí v sestavení (spusť npm run build v Couch.Web).", statusCode: 500);
+            if (!file.Exists) return Results.Problem("The web UI is missing from the build (run npm run build in Couch.Web).", statusCode: 500);
             ctx.Response.Headers.CacheControl = "no-cache";
             return Results.Stream(file.CreateReadStream(), "text/html; charset=utf-8");
         });
@@ -80,8 +80,8 @@ internal static class WebShared
 }
 
 /// <summary>
-/// Lokální rozhraní pro desktopové okno: jen 127.0.0.1 na náhodném portu, běží vždy.
-/// Každý požadavek na API musí nést lokální token, který Host předal WebView2.
+/// Local interface for the desktop window: 127.0.0.1 only, on a random port, always running.
+/// Every API request must carry the local token the Host passed to WebView2.
 /// </summary>
 public sealed class LocalServer(CouchRuntime rt)
 {
@@ -120,7 +120,7 @@ public sealed class LocalServer(CouchRuntime rt)
         await app.StartAsync();
         Port = WebShared.BoundPort(app);
         _app = app;
-        rt.LoggerFactory.CreateLogger<LocalServer>().LogInformation("Lokální rozhraní na http://127.0.0.1:{Port}/app/", Port);
+        rt.LoggerFactory.CreateLogger<LocalServer>().LogInformation("Local interface at http://127.0.0.1:{Port}/app/", Port);
     }
 
     public async Task StopAsync()
@@ -133,8 +133,8 @@ public sealed class LocalServer(CouchRuntime rt)
 }
 
 /// <summary>
-/// Server pro telefon na domácí síti. Vypnutý = zastavený listener, neposlouchá na žádném portu.
-/// Přijímá jen požadavky z privátních rozsahů a kromě párování jen se spárovaným tokenem.
+/// Server for the phone on the home network. Off = stopped listener, not listening on any port.
+/// Accepts requests only from private ranges and, except for pairing, only with a paired token.
 /// </summary>
 public sealed class RemoteServer(CouchRuntime rt)
 {
@@ -150,7 +150,7 @@ public sealed class RemoteServer(CouchRuntime rt)
 
     private (string? Value, long At)? _address;
 
-    /// <summary>LAN adresa, na které je PC z telefonu vidět (pro QR kód). Výpis rozhraní se drží 30 s.</summary>
+    /// <summary>The LAN address at which the phone sees the PC (for the QR code). The interface list is cached for 30 s.</summary>
     public string? Address
     {
         get
@@ -206,13 +206,13 @@ public sealed class RemoteServer(CouchRuntime rt)
             catch (Exception ex)
             {
                 await app.DisposeAsync();
-                _log.LogError(ex, "Server pro telefon nejde spustit na portu {Port}", port);
+                _log.LogError(ex, "Phone server can't start on port {Port}", port);
                 Error = Texts.PortUnavailable(port);
                 return;
             }
             _app = app;
             Port = port;
-            _log.LogInformation("Server pro telefon běží na portu {Port} ({Address})", port, Address);
+            _log.LogInformation("Phone server running on port {Port} ({Address})", port, Address);
         }
         finally
         {
@@ -232,7 +232,7 @@ public sealed class RemoteServer(CouchRuntime rt)
             _app = null;
             Port = null;
             Error = null;
-            _log.LogInformation("Server pro telefon zastaven");
+            _log.LogInformation("Phone server stopped");
         }
         finally
         {

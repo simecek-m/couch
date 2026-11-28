@@ -13,8 +13,8 @@ public sealed record ActivationResult(ModeId Mode, string Source, DateTimeOffset
 }
 
 /// <summary>
-/// Skládá obraz, zvuk a Steam do módů. Aktivace jde vždy v pořadí obraz → zvuk → Steam,
-/// každý krok je idempotentní a chyba jednoho kroku nezastaví ostatní.
+/// Combines display, audio and Steam into modes. Activation always runs in the order display → audio → Steam,
+/// every step is idempotent and a failure of one step does not stop the others.
 /// </summary>
 public sealed class ModeService
 {
@@ -70,12 +70,12 @@ public sealed class ModeService
             Changed?.Invoke();
 
             var cfg = GetConfig(id);
-            _log.LogInformation("Aktivuji mód {Mode} ({Source}): obraz {Display}, zvuk {Audio}, Steam {Steam}",
+            _log.LogInformation("Activating mode {Mode} ({Source}): display {Display}, audio {Audio}, Steam {Steam}",
                 id, source, cfg.Display, cfg.Audio, cfg.Steam);
 
             var steps = new List<StepResult>(3)
             {
-                // Zvuk až po obrazu: HDMI výstup TV se objeví, až když je TV zapnutá jako displej.
+                // Audio after display: the TV's HDMI output appears only once the TV is on as a display.
                 await RunStep(StepDisplay, () => _display.ApplyAsync(cfg.Display, ct)).ConfigureAwait(false),
                 await RunStep(StepAudio, () => _audio.SetDefaultOutputAsync(cfg.Audio, ct)).ConfigureAwait(false),
                 await RunStep(StepSteam, () => _steam.ApplyAsync(cfg.Steam, ct)).ConfigureAwait(false),
@@ -112,9 +112,9 @@ public sealed class ModeService
         }
 
         if (outcome.Status == StepStatus.Failed)
-            _log.LogWarning("Krok {Step} selhal: {Message}", name, outcome.Message);
+            _log.LogWarning("Step {Step} failed: {Message}", name, outcome.Message);
         else
-            _log.LogInformation("Krok {Step}: {Status} {Message}", name, outcome.Status, outcome.Message);
+            _log.LogInformation("Step {Step}: {Status} {Message}", name, outcome.Status, outcome.Message);
 
         return new StepResult(name, outcome.Status, outcome.Message);
     }

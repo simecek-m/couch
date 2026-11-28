@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 namespace Couch.Core.Windows;
 
 /// <summary>
-/// Vzdálená myš a klávesnice přes SendInput. Text jde přes KEYEVENTF_UNICODE, takže česká
-/// diakritika vyjde správně bez ohledu na rozložení klávesnice.
+/// Remote mouse and keyboard via SendInput. Text goes through KEYEVENTF_UNICODE, so Czech
+/// diacritics come out right regardless of the keyboard layout.
 /// </summary>
 public sealed class InputService(ILogger<InputService> log) : IInputService
 {
@@ -33,7 +33,7 @@ public sealed class InputService(ILogger<InputService> log) : IInputService
         Send(MouseInput(ix, iy, 0, MOUSEEVENTF_MOVE));
     }
 
-    /// <summary>Zrychlení pohybu: pomalý tah = přesnost, rychlý = přes celou obrazovku.</summary>
+    /// <summary>Pointer acceleration: a slow swipe = precision, a fast one = across the whole screen.</summary>
     internal static (double, double) Accelerate(double dx, double dy)
     {
         var speed = Math.Sqrt(dx * dx + dy * dy);
@@ -59,7 +59,7 @@ public sealed class InputService(ILogger<InputService> log) : IInputService
         int wheel;
         lock (_gate)
         {
-            // Přirozený směr jako na touchpadu: prsty nahoru = obsah dolů. Asi 40 px tahu = jeden zub kolečka (120).
+            // Natural direction as on a touchpad: fingers up = content down. About 40 px of swipe = one wheel notch (120).
             _remWheel += Math.Clamp(dy, -1000, 1000) * 3.0;
             wheel = (int)Math.Truncate(_remWheel);
             _remWheel -= wheel;
@@ -97,7 +97,7 @@ public sealed class InputService(ILogger<InputService> log) : IInputService
         {
             if (!Keys.TryGetValue(p, out var vk))
             {
-                log.LogWarning("Neznámá klávesa {Key} v {Combo}", p, combo);
+                log.LogWarning("Unknown key {Key} in {Combo}", p, combo);
                 return false;
             }
             keys.Add(vk);
@@ -113,9 +113,9 @@ public sealed class InputService(ILogger<InputService> log) : IInputService
     {
         if (inputs.Length == 0) return;
         var sent = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
-        // SendInput tiše selže nad oknem s vyššími právy (UIPI) nebo na zamykací obrazovce.
+        // SendInput silently fails over a window with higher privileges (UIPI) or on the lock screen.
         if (sent != inputs.Length)
-            log.LogDebug("SendInput odeslal {Sent} z {Total} (chyba {Error})", sent, inputs.Length, Marshal.GetLastWin32Error());
+            log.LogDebug("SendInput sent {Sent} of {Total} (error {Error})", sent, inputs.Length, Marshal.GetLastWin32Error());
     }
 
     private static INPUT MouseInput(int dx, int dy, int data, uint flags) => new()

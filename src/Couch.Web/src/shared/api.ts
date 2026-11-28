@@ -9,10 +9,10 @@ declare global {
 const PHONE_TOKEN_KEY = 'couch.token';
 const PHONE_COOKIE = 'couch_token';
 
-/** Token, kterým se klient prokazuje serveru. Desktop ho dostane od Hostu přes WebView2, telefon z párování. */
+/** The token the client authenticates with. The desktop gets it from the Host via WebView2, the phone from pairing. */
 export function getToken(): string | null {
   if (window.__COUCH__?.token) return window.__COUCH__.token;
-  // Vývoj: /app otevřené v běžném prohlížeči s #token=… (Host spuštěný s COUCH_DEV_TOKEN).
+  // Development: /app opened in a regular browser with #token=… (Host started with COUCH_DEV_TOKEN).
   if (location.pathname.startsWith('/app')) {
     const m = location.hash.match(/token=([0-9A-Za-z_-]{16,})/);
     if (m) {
@@ -26,9 +26,9 @@ export function getToken(): string | null {
     const t = localStorage.getItem(PHONE_TOKEN_KEY);
     if (t) return t;
   } catch {
-    /* soukromý režim */
+    /* private mode */
   }
-  // iOS má u webové aplikace na ploše oddělené úložiště od Safari; cookie se při přidání na plochu přenáší.
+  // On iOS a home-screen web app has storage separate from Safari; a cookie is carried over when it's added to the home screen.
   const m = document.cookie.match(new RegExp(`(?:^|; )${PHONE_COOKIE}=([^;]+)`));
   return m ? decodeURIComponent(m[1]) : null;
 }
@@ -37,7 +37,7 @@ export function savePhoneToken(token: string) {
   try {
     localStorage.setItem(PHONE_TOKEN_KEY, token);
   } catch {
-    /* soukromý režim */
+    /* private mode */
   }
   document.cookie = `${PHONE_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=${60 * 60 * 24 * 3650}; SameSite=Strict`;
 }
@@ -46,7 +46,7 @@ export function clearPhoneToken() {
   try {
     localStorage.removeItem(PHONE_TOKEN_KEY);
   } catch {
-    /* soukromý režim */
+    /* private mode */
   }
   document.cookie = `${PHONE_COOKIE}=; path=/; max-age=0; SameSite=Strict`;
 }
@@ -72,7 +72,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
       const j = await res.json();
       if (j?.error) msg = j.error;
     } catch {
-      /* bez těla */
+      /* no body */
     }
     throw new ApiError(res.status, msg);
   }
@@ -84,8 +84,8 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
 export type Connection = 'connecting' | 'open' | 'closed' | 'unauthorized';
 
 /**
- * Živý stav ze serveru přes WebSocket. Spojení se po výpadku samo obnoví (zamčený telefon, Wi-Fi).
- * Vrací i funkci send pro zprávy vstupu (myš, klávesnice).
+ * Live state from the server over WebSocket. The connection recovers by itself after an outage (locked phone, Wi-Fi).
+ * Also returns a send function for input messages (mouse, keyboard).
  */
 export function useLiveState<T>() {
   const [state, setState] = useState<T | null>(null);
@@ -129,7 +129,7 @@ export function useLiveState<T>() {
       };
     };
 
-    // Po návratu do aplikace (odemčení telefonu) se připojit hned, ne až po vypršení čekání.
+    // After returning to the app (unlocking the phone), reconnect right away instead of waiting for the delay.
     const onVisible = () => {
       if (document.visibilityState === 'visible' && !wsRef.current) {
         window.clearTimeout(timer);

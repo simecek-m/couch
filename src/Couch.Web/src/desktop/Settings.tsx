@@ -23,7 +23,7 @@ const CONNECTION_CHOICES: ConnectionFilter[] = ['bluetoothOnly', 'any'];
 
 const REPO = 'https://github.com/simecek-m/couch';
 
-/** Ikony sekcí v navigaci. */
+/** Section icons in the navigation. */
 const SECTION_ICONS: Record<SettingsSection, string> = {
   general: PX.gear,
   look: 'M7 1h2v2h-2z M6 3h4v2h-4z M5 5h6v2h-6z M4 7h8v5h-8z M5 12h6v2h-6z M6 8h1v3h-1z',
@@ -50,7 +50,7 @@ export function SettingsPanel(props: {
   const closeRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
-  // Fokus jen při otevření; onClose je při každém vykreslení nová funkce a fokus by skákal nahoru.
+  // Focus only on open; onClose is a new function on every render and focus would jump to the top.
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
@@ -63,7 +63,7 @@ export function SettingsPanel(props: {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  // Seznam displejů a zvukových výstupů pro přiřazení; obnovit, když se změní připojená zařízení.
+  // List of displays and audio outputs for assignment; refresh when connected devices change.
   useEffect(() => {
     api<Hardware>('GET', '/api/hardware')
       .then(setHardware)
@@ -404,7 +404,7 @@ export function SettingsPanel(props: {
   );
 }
 
-/** Řádek nastavení: popis vlevo, ovládací prvek vpravo. */
+/** Settings row: description on the left, control on the right. */
 function Row(props: { label: string; desc: string; last?: boolean; children: ReactNode }) {
   return (
     <div className="settings-row" style={props.last ? { borderBottom: 'none' } : undefined}>

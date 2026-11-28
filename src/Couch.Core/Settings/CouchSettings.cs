@@ -10,21 +10,21 @@ public enum DisplayTarget { Monitor, Tv, Both }
 
 public enum AudioTarget { Headphones, Tv }
 
-/// <summary>Co udělat se Steamem: nechat být (v UI „Ignorovat“), spustit v okně nebo v Big Picture, nebo ukončit.</summary>
+/// <summary>What to do with Steam: leave it alone ("Ignore" in the UI), start it in a window or in Big Picture, or quit it.</summary>
 public enum SteamAction { Keep, Window, BigPicture, Close }
 
-/// <summary>Co udělat při změně stavu ovladače.</summary>
+/// <summary>What to do when the controller state changes.</summary>
 public enum ModeChoice { Couch, Desk, None }
 
 public enum ConnectionFilter { BluetoothOnly, Any }
 
-/// <summary>Tmavý, světlý, nebo podle systému (Windows u PC, telefon u telefonu).</summary>
+/// <summary>Dark, light, or following the system (Windows on the PC, the phone on the phone).</summary>
 public enum ThemeMode { Dark, Light, System }
 
-/// <summary>Barva zvýraznění; každá má odstín pro tmavý i světlý režim (styles.css).</summary>
+/// <summary>Accent color; each has a shade for both dark and light mode (styles.css).</summary>
 public enum ThemeColor { Pink, Orange, Yellow, Green, Teal, Blue, Violet, Coral }
 
-/// <summary>Jazyk rozhraní i hlášek z PC, stejný na PC i v telefonu.</summary>
+/// <summary>Language of the UI and of messages from the PC, the same on the PC and the phone.</summary>
 public enum AppLanguage { Cs, En }
 
 public sealed class ModeConfig
@@ -58,13 +58,13 @@ public sealed class ServerSettings
     public int Port { get; set; } = 47900;
 }
 
-/// <summary>Přiřazení skutečných zařízení k rolím. Prázdné = automatické rozpoznání.</summary>
+/// <summary>Assignment of real devices to roles. Empty = automatic detection.</summary>
 public sealed class DeviceAssignments
 {
-    /// <summary>Cesta monitoru z CCD (monitorDevicePath), stabilní mezi restarty.</summary>
+    /// <summary>Monitor path from CCD (monitorDevicePath), stable across restarts.</summary>
     public string? MonitorPath { get; set; }
     public string? TvPath { get; set; }
-    /// <summary>ID zvukového zařízení z Core Audio.</summary>
+    /// <summary>Audio device ID from Core Audio.</summary>
     public string? HeadphonesAudioId { get; set; }
     public string? TvAudioId { get; set; }
 }
@@ -73,7 +73,7 @@ public sealed class PairedPhone
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
-    /// <summary>SHA-256 tokenu zařízení, hex. Samotný token se na PC neukládá.</summary>
+    /// <summary>SHA-256 of the device token, hex. The token itself is never stored on the PC.</summary>
     public string TokenHash { get; set; } = "";
     public DateTimeOffset PairedAt { get; set; }
     public DateTimeOffset? LastSeen { get; set; }
@@ -97,7 +97,7 @@ public sealed class CouchSettings
 
     public AppearanceSettings Appearance { get; set; } = new();
 
-    /// <summary>Výchozí podle jazyka Windows (nové nastavení nebo starší soubor bez jazyka), pak už jen volba uživatele.</summary>
+    /// <summary>Defaults to the Windows language (new settings or an older file without a language), then only the user's choice.</summary>
     public AppLanguage Language { get; set; } = DefaultLanguage();
 
     public DeviceAssignments Devices { get; set; } = new();
@@ -115,7 +115,7 @@ public sealed class CouchSettings
 
     public ModeConfig GetMode(ModeId id) => Modes.TryGetValue(id, out var m) ? m : DefaultModes()[id];
 
-    /// <summary>Doplní chybějící části (starší nebo ručně upravený soubor).</summary>
+    /// <summary>Fills in missing parts (an older or hand-edited file).</summary>
     public void Normalize()
     {
         Modes ??= DefaultModes();
@@ -140,7 +140,7 @@ public sealed class CouchSettings
 
 public static class CouchJson
 {
-    /// <summary>Formát souboru s nastavením i API: camelCase, výčty jako řetězce.</summary>
+    /// <summary>Format of the settings file and the API: camelCase, enums as strings.</summary>
     public static readonly JsonSerializerOptions Options = Create();
 
     private static JsonSerializerOptions Create()

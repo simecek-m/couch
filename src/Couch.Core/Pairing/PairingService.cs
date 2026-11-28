@@ -8,8 +8,8 @@ namespace Couch.Core.Pairing;
 
 public enum ClaimError { None, InvalidKey, RateLimited, Busy }
 
-/// <param name="Key">Dlouhý klíč do QR kódu.</param>
-/// <param name="ShortCode">Krátký kód k ručnímu opsání. Aplikace na ploše iPhonu má vlastní úložiště a QR v ní naskenovat nejde.</param>
+/// <param name="Key">Long key for the QR code.</param>
+/// <param name="ShortCode">Short code to type in by hand. An iPhone home-screen app has its own storage and can't scan the QR.</param>
 public sealed record PairingStart(string Key, string ShortCode, DateTimeOffset ExpiresAt);
 
 public sealed record ClaimResult(ClaimError Error, string? ClaimId = null, string? Secret = null, string? Code = null);
@@ -18,14 +18,14 @@ public enum PollStatus { Pending, Approved, Rejected, Expired, Unknown }
 
 public sealed record PollResult(PollStatus Status, string? Code = null, string? Token = null, string? DeviceId = null);
 
-/// <summary>Telefon čekající na potvrzení na PC.</summary>
+/// <summary>A phone waiting for confirmation on the PC.</summary>
 public sealed record PendingClaim(string Id, string Name, string Code, DateTimeOffset ExpiresAt);
 
 public sealed record PairingSnapshot(bool Active, DateTimeOffset? ExpiresAt, PendingClaim? Claim, string? CompletedName);
 
 /// <summary>
-/// Párování telefonu: jednorázový klíč z QR nebo krátký kód k opsání (2 minuty, jedno použití) → telefon se přihlásí jménem →
-/// PC i telefon ukážou čtyřmístný kód → po Povolit dostane telefon trvalý token. Na PC se ukládá jen hash.
+/// Phone pairing: a one-time key from the QR or a short code to type in (2 minutes, single use) → the phone signs in with a name →
+/// the PC and the phone show a four-digit code → after Allow the phone gets a permanent token. The PC stores only its hash.
 /// </summary>
 public sealed class PairingService
 {
@@ -34,7 +34,7 @@ public sealed class PairingService
     public const int ClaimsPerMinutePerClient = 5;
     public const int ClaimsPerMinuteTotal = 20;
 
-    /// <summary>Znaky krátkého kódu: bez 0/O a 1/I/L, aby šel bezpečně opsat. 31⁶ ≈ 9·10⁸ možností při 20 pokusech za minutu.</summary>
+    /// <summary>Short code characters: no 0/O and 1/I/L, so it can be typed reliably. 31⁶ ≈ 9·10⁸ combinations at 20 attempts a minute.</summary>
     public const string ShortCodeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
     public const int ShortCodeLength = 6;
 
@@ -71,13 +71,13 @@ public sealed class PairingService
         _log = (ILogger?)log ?? NullLogger.Instance;
     }
 
-    /// <summary>Stav párování změněn (pro UI na PC).</summary>
+    /// <summary>Pairing state changed (for the PC UI).</summary>
     public event Action? Changed;
 
-    /// <summary>Spárovaný telefon odebrán: ukončit jeho spojení.</summary>
+    /// <summary>A paired phone was removed: close its connection.</summary>
     public event Action<string>? DeviceRemoved;
 
-    /// <summary>Seznam telefonů se změnil.</summary>
+    /// <summary>The list of phones changed.</summary>
     public event Action? DevicesChanged;
 
     public PairingStart Start()
@@ -85,7 +85,7 @@ public sealed class PairingService
         PairingStart result;
         lock (_gate)
         {
-            // Vždy jen jedno běžící párování: nový start zruší předchozí.
+            // Only one pairing runs at a time: a new start cancels the previous one.
             _key = RandomToken();
             _shortCode = RandomShortCode();
             _keyExpires = _time.GetUtcNow() + KeyLifetime;
@@ -93,7 +93,7 @@ public sealed class PairingService
             _completedName = null;
             result = new PairingStart(_key, _shortCode, _keyExpires);
         }
-        _log.LogInformation("Párování zahájeno, platí do {Expires}", result.ExpiresAt);
+        _log.LogInformation("Pairing started, valid until {Expires}", result.ExpiresAt);
         Changed?.Invoke();
         return result;
     }
@@ -123,7 +123,7 @@ public sealed class PairingService
         }
     }
 
-    /// <param name="key">Klíč z QR, nebo krátký kód opsaný z PC (velikost písmen, mezery a pomlčky nevadí).</param>
+    /// <param name="key">The key from the QR, or the short code typed in from the PC (case, spaces and dashes don't matter).</param>
     public ClaimResult Claim(string key, string name, string client)
     {
         ClaimResult result;
@@ -135,7 +135,7 @@ public sealed class PairingService
 
             if (_key is null || _shortCode is null || now >= _keyExpires)
                 return new ClaimResult(ClaimError.InvalidKey);
-            // Obě porovnání vždy, ať doba odpovědi neprozradí, který tvar sedí.
+            // Always do both comparisons, so the response time doesn't reveal which form matched.
             var keyOk = FixedEquals(key, _key);
             var codeOk = FixedEquals(NormalizeShortCode(key), _shortCode);
             if (!keyOk && !codeOk)
@@ -144,7 +144,7 @@ public sealed class PairingService
             if (_claim is { Status: PollStatus.Pending } && now < _claim.ExpiresAt)
                 return new ClaimResult(ClaimError.Busy);
 
-            // Klíč i kód jdou použít jen jednou.
+            // Both the key and the code are single use.
             _key = null;
             _shortCode = null;
 
@@ -160,7 +160,7 @@ public sealed class PairingService
             };
             result = new ClaimResult(ClaimError.None, _claim.Id, secret, _claim.Code);
         }
-        _log.LogInformation("Telefon {Name} žádá o spárování", name);
+        _log.LogInformation("Phone {Name} requests pairing", name);
         Changed?.Invoke();
         return result;
     }
@@ -189,7 +189,7 @@ public sealed class PairingService
             _completedName = c.Name;
             name = c.Name;
         }
-        _log.LogInformation("Telefon {Name} spárován", name);
+        _log.LogInformation("Phone {Name} paired", name);
         Changed?.Invoke();
         DevicesChanged?.Invoke();
         return true;
@@ -203,12 +203,12 @@ public sealed class PairingService
             if (c is null || c.Id != claimId || c.Status != PollStatus.Pending) return false;
             c.Status = PollStatus.Rejected;
         }
-        _log.LogInformation("Párování odmítnuto");
+        _log.LogInformation("Pairing rejected");
         Changed?.Invoke();
         return true;
     }
 
-    /// <summary>Telefon se ptá na výsledek. Token vrátí jen jednou.</summary>
+    /// <summary>The phone asks for the result. Returns the token only once.</summary>
     public PollResult Poll(string claimId, string secret)
     {
         lock (_gate)
@@ -237,7 +237,7 @@ public sealed class PairingService
         }
     }
 
-    /// <summary>Ověří token zařízení. Porovnání hashů v konstantním čase.</summary>
+    /// <summary>Verifies a device token. Hashes are compared in constant time.</summary>
     public PairedPhone? Authenticate(string? token)
     {
         if (string.IsNullOrEmpty(token) || token.Length > 200) return null;
@@ -259,7 +259,7 @@ public sealed class PairingService
         bool removed = false;
         _settings.Update(s => removed = s.Phones.RemoveAll(p => p.Id == id) > 0);
         if (!removed) return false;
-        _log.LogInformation("Telefon {Id} odebrán", id);
+        _log.LogInformation("Phone {Id} removed", id);
         DeviceRemoved?.Invoke(id);
         DevicesChanged?.Invoke();
         return true;
@@ -270,7 +270,7 @@ public sealed class PairingService
         var now = _time.GetUtcNow();
         lock (_gate)
         {
-            // Zapisovat na disk nejvýš jednou za minutu.
+            // Write to disk at most once a minute.
             if (_lastSeenWritten.TryGetValue(id, out var last) && now - last < TimeSpan.FromMinutes(1)) return;
             _lastSeenWritten[id] = now;
         }
@@ -296,11 +296,11 @@ public sealed class PairingService
     private static string CleanName(string? name)
     {
         var n = new string((name ?? "").Where(ch => !char.IsControl(ch)).ToArray()).Trim();
-        if (n.Length == 0) n = "Telefon";
+        if (n.Length == 0) n = "Phone";
         return n.Length > 40 ? n[..40] : n;
     }
 
-    /// <summary>Velká písmena, bez mezer a pomlček: "k7m-4qx" → "K7M4QX".</summary>
+    /// <summary>Uppercase, without spaces and dashes: "k7m-4qx" → "K7M4QX".</summary>
     public static string NormalizeShortCode(string? input) =>
         new string((input ?? "").Where(char.IsAsciiLetterOrDigit).Select(char.ToUpperInvariant).Take(64).ToArray());
 

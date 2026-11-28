@@ -11,9 +11,9 @@ const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_DIST = 40;
 
 /**
- * Touchpad přes celý displej. Gesta rozpoznává telefon, server dostane jen move / button / click / scroll:
- * ťuknutí = klik, 2 prsty ťuk = pravé, 2 prsty tah = scroll, dvojťuk a tah = přetažení.
- * Pohyb se slévá po snímcích (requestAnimationFrame).
+ * Full-screen touchpad. The phone recognizes gestures, the server gets only move / button / click / scroll:
+ * tap = click, 2-finger tap = right click, 2-finger drag = scroll, double tap and drag = drag.
+ * Movement is merged per frame (requestAnimationFrame).
  */
 export function Mouse(props: { send: Send; onBack: () => void; offline: boolean }) {
   const t = useT();
@@ -78,11 +78,11 @@ export function Mouse(props: { send: Send; onBack: () => void; offline: boolean 
         startX = lastX = t.clientX;
         startY = lastY = t.clientY;
         moved = false;
-        // Druhé dotknutí krátce po ťuknutí: když se prst pohne, začne přetažení.
+        // A second touch shortly after a tap: if the finger moves, a drag starts.
         dragArmed = now - lastTapT < DOUBLE_TAP_MS && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < DOUBLE_TAP_DIST;
       } else if (n === 2 && (mode === 'one' || mode === 'idle') && !dragging) {
         const p = avg(e.touches);
-        // Ťuknutí dvěma prsty se měří od prvního prstu.
+        // A two-finger tap is timed from the first finger.
         if (mode !== 'one') startT = now;
         mode = 'two';
         startX = lastX = p.x;
@@ -131,7 +131,7 @@ export function Mouse(props: { send: Send; onBack: () => void; offline: boolean 
       e.preventDefault();
       const now = performance.now();
       if (e.touches.length > 0) {
-        // Z dvou prstů na jeden: zbytek gesta ignorovat, ať kurzor neskočí.
+        // From two fingers to one: ignore the rest of the gesture so the cursor doesn't jump.
         if (mode === 'two') {
           if (!moved && now - startT < TAP_MAX_MS + 100) send({ t: 'click', b: 'right' });
           mode = 'ignore';
@@ -164,7 +164,7 @@ export function Mouse(props: { send: Send; onBack: () => void; offline: boolean 
       dragArmed = false;
     };
 
-    // Myš / pero (ladění v prohlížeči na PC): tah = pohyb, klik = klik.
+    // Mouse / pen (debugging in a browser on the PC): drag = move, click = click.
     let mouseDown = false;
     let mouseMoved = false;
     const onPointerDown = (e: PointerEvent) => {

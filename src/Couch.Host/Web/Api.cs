@@ -24,7 +24,7 @@ public static class Api
 
     private static bool TryMode(string id, out ModeId mode) => Enum.TryParse(id, ignoreCase: true, out mode) && Enum.IsDefined(mode);
 
-    /// <summary>API pro desktopové okno (jen lokální rozhraní).</summary>
+    /// <summary>API for the desktop window (local interface only).</summary>
     public static void MapDesktop(WebApplication app, CouchRuntime rt)
     {
         MapShared(app, rt, ClientKind.Desktop);
@@ -108,7 +108,7 @@ public static class Api
         app.MapDelete("/api/devices/{id}", (string id) =>
             rt.Pairing.RemoveDevice(id) ? Results.NoContent() : Results.NotFound());
 
-        // Otevře složku s logy v Průzkumníkovi (Nastavení → O aplikaci). Jen pro okno, telefon na PC nic neotevírá.
+        // Opens the log folder in Explorer (Settings → About). Window only; the phone never opens anything on the PC.
         app.MapPost("/api/logs/open", () =>
         {
             var dir = SettingsStore.LogDirectory;
@@ -125,7 +125,7 @@ public static class Api
         });
     }
 
-    /// <summary>API pro telefon (LAN server). Ověření tokenu zařízení dělá middleware.</summary>
+    /// <summary>API for the phone (LAN server). The device token is verified by middleware.</summary>
     public static void MapPhone(WebApplication app, CouchRuntime rt)
     {
         MapShared(app, rt, ClientKind.Phone);

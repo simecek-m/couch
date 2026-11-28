@@ -12,7 +12,7 @@
     <WebProjectDir>$(MSBuildThisFileDirectory)..\Couch.Web\</WebProjectDir>
   </PropertyGroup>
 
-  <!-- Publikace jako jeden soubor: dotnet publish -c Release (viz build\publish.ps1). -->
+  <!-- Single-file publish: dotnet publish -c Release (see build\publish.ps1). -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
@@ -26,7 +26,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
-  <!-- Datum vydání (yyyy-MM-dd) předává build\publish.ps1; vývojový build ho nemá a okno O aplikaci ukáže „vývojová verze“. -->
+  <!-- The release date (yyyy-MM-dd) comes from build\publish.ps1; a dev build has none and About shows "development build". -->
   <ItemGroup Condition="'$(ReleaseDate)' != ''">
     <AssemblyMetadata Include="ReleaseDate" Value="$(ReleaseDate)" />
   </ItemGroup>
@@ -47,15 +47,15 @@
   </ItemGroup>
 
   <!--
-    React aplikace z Couch.Web se sestaví do wwwroot a vloží do Couch.exe jako vložené soubory.
-    Při Debug buildu jen tehdy, když wwwroot ještě neexistuje; Release vždy staví znovu.
+    The React app from Couch.Web is built into wwwroot and embedded into Couch.exe as embedded resources.
+    In a Debug build only when wwwroot doesn't exist yet; Release always rebuilds it.
   -->
   <Target Name="BuildWeb" BeforeTargets="BeforeBuild" Condition="'$(SkipWebBuild)' != 'true' And (!Exists('$(MSBuildThisFileDirectory)wwwroot\app\index.html') Or '$(Configuration)' == 'Release')">
     <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(WebProjectDir)" Condition="!Exists('$(WebProjectDir)node_modules')" />
     <Exec Command="npm run build" WorkingDirectory="$(WebProjectDir)" />
   </Target>
 
-  <!-- Balíček WebView2 přidává i WPF ovládací prvek, který WinForms aplikace nepotřebuje (konflikt WindowsBase). -->
+  <!-- The WebView2 package also adds a WPF control that a WinForms app doesn't need (WindowsBase conflict). -->
   <Target Name="DropWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>
       <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />

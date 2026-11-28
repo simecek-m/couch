@@ -1,5 +1,5 @@
-﻿# Sestaví Couch pro instalaci: testy → publikace jako jeden soubor → instalátor (Inno Setup, je-li k dispozici).
-# Použití: powershell -ExecutionPolicy Bypass -File build\publish.ps1 [-Version 0.1.0] [-SkipTests]
+﻿# Builds Couch for installation: tests → single-file publish → installer (Inno Setup, if available).
+# Usage: powershell -ExecutionPolicy Bypass -File build\publish.ps1 [-Version 0.1.0] [-SkipTests]
 param(
     [string]$Version,
     [switch]$SkipTests
@@ -15,21 +15,21 @@ Write-Output "Couch $Version"
 
 if (-not $SkipTests) {
     dotnet test (Join-Path $root 'tests\Couch.Core.Tests') -c Release
-    if ($LASTEXITCODE -ne 0) { throw 'Testy selhaly.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
 }
 
 $publishDir = Join-Path $root 'artifacts\publish'
 if (Test-Path $publishDir) { Remove-Item -Recurse -Force $publishDir }
-# Release build sám spustí npm ci + npm run build v Couch.Web a vloží web do Couch.exe.
+# The Release build runs npm ci + npm run build in Couch.Web itself and embeds the web into Couch.exe.
 $releaseDate = Get-Date -Format 'yyyy-MM-dd'
 dotnet publish (Join-Path $root 'src\Couch.Host\Couch.Host.csproj') -c Release -o $publishDir "-p:Version=$Version" "-p:ReleaseDate=$releaseDate"
-if ($LASTEXITCODE -ne 0) { throw 'Publikace selhala.' }
+if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
 Get-ChildItem $publishDir | Select-Object Name, Length | Format-Table | Out-String | Write-Output
 
-# Pojistka: vývojový nástroj tools/theme-builder (falešný backend, náhledy) nesmí skončit v aplikaci.
+# Safeguard: the dev tool tools/theme-builder (fake backend, previews) must not end up in the app.
 $wwwroot = Join-Path $root 'src\Couch.Host\wwwroot'
 $leak = Get-ChildItem $wwwroot -Recurse -File | Select-String -SimpleMatch 'couch-theme-builder' -List
-if ($leak) { throw "Ve wwwroot je kód z tools/theme-builder: $($leak.Path -join ', ')" }
+if ($leak) { throw "wwwroot contains code from tools/theme-builder: $($leak.Path -join ', ')" }
 
 $iscc = Get-Command iscc -ErrorAction SilentlyContinue
 $candidates = @(@(
@@ -41,9 +41,9 @@ $candidates = @(@(
 
 if ($candidates) {
     & $candidates[0] "/DAppVersion=$Version" (Join-Path $root 'installer\couch.iss')
-    if ($LASTEXITCODE -ne 0) { throw 'Sestavení instalátoru selhalo.' }
-    Write-Output "Instalátor: $(Join-Path $root "artifacts\CouchSetup-$Version.exe")"
+    if ($LASTEXITCODE -ne 0) { throw 'Building the installer failed.' }
+    Write-Output "Installer: $(Join-Path $root "artifacts\CouchSetup-$Version.exe")"
 } else {
-    Write-Warning 'Inno Setup 6 nebyl nalezen, instalátor se nesestavil. Nainstaluj ho: winget install JRSoftware.InnoSetup'
-    Write-Output "Samostatný Couch.exe je v $publishDir"
+    Write-Warning 'Inno Setup 6 not found, the installer was not built. Install it: winget install JRSoftware.InnoSetup'
+    Write-Output "Standalone Couch.exe is in $publishDir"
 }

@@ -1,8 +1,8 @@
 {
   "name": "Couch",
   "short_name": "Couch",
-  "description": "Přepínání módů a ovládání PC z gauče",
-  "lang": "cs",
+  "description": "Switch modes and control the PC from the couch",
+"lang": "en",
   "start_url": "/m/",
   "scope": "/m/",
   "display": "standalone",

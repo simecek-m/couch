@@ -14,10 +14,10 @@ export interface Option<T extends string> {
   label: string;
 }
 
-/** Možnosti přepínače z identifikátorů a jejich popisků. */
+/** Switch options from identifiers and their labels. */
 export const options = <T extends string>(ids: readonly T[], labels: Record<T, string>): Option<T>[] => ids.map((id) => ({ id, label: labels[id] }));
 
-/** Segmentový přepínač z návrhu (Obraz, Zvuk, Steam). */
+/** Segmented switch from the design (Display, Audio, Steam). */
 export function Segmented<T extends string>(props: {
   label: string;
   options: Option<T>[];
@@ -43,7 +43,7 @@ export function Segmented<T extends string>(props: {
   );
 }
 
-/** Řádek se zaškrtávacím políčkem (role checkbox), celý řádek je klikací. */
+/** Row with a checkbox (role checkbox); the whole row is clickable. */
 export function CheckRow(props: { label: string; description?: ReactNode; checked: boolean; onChange: (v: boolean) => void; last?: boolean }) {
   const { label, description, checked, onChange, last } = props;
   return (
@@ -66,7 +66,7 @@ export function CheckRow(props: { label: string; description?: ReactNode; checke
   );
 }
 
-/** Načítání: tři pixely blikají postupně. */
+/** Loading: three pixels blink in turn. */
 export function Spinner(props: { label?: string; style?: CSSProperties }) {
   return (
     <span className="spinner" style={props.style} role={props.label ? 'img' : undefined} aria-label={props.label} aria-hidden={props.label ? undefined : true}>
@@ -75,11 +75,11 @@ export function Spinner(props: { label?: string; style?: CSSProperties }) {
   );
 }
 
-/** Značka z loga: pixelový ovladač v barvě textu s kabelem v barvě loga (výřez 10 × 11 z mřížky ikony 16 × 16). */
+/** Logo mark: pixel controller in the text color with a cable in the logo color (a 10 × 11 crop of the 16 × 16 icon grid). */
 const MARK_BODY = 'M3 8h10v5h-10z M5 9h1v1h-1z M4 10h3v1h-3z M5 11h1v1h-1z';
 const MARK_ACCENT = 'M7 5h1v3h-1z M8 4h3v1h-3z M11 2h1v2h-1z M10 10h1v1h-1z M11 9h1v1h-1z';
 
-/** Značka se kreslí po celých pixelech, `size` je přibližná výška; zaokrouhlí se na násobek 11. */
+/** The mark is drawn in whole pixels, `size` is the approximate height; it's rounded to a multiple of 11. */
 export function BrandMark(props: { size?: number }) {
   const scale = Math.max(1, Math.round((props.size ?? 22) / 11));
   return (
@@ -90,7 +90,7 @@ export function BrandMark(props: { size?: number }) {
   );
 }
 
-/** Logo: pixelový ovladač a nápis „couch" pixelovým písmem. */
+/** Logo: pixel controller and the word "couch" in the pixel font. */
 export function Logo(props: { size?: number; markSize?: number; shadow?: number }) {
   const size = props.size ?? 18;
   const shadow = props.shadow ?? 3;
@@ -106,7 +106,7 @@ export function Logo(props: { size?: number; markSize?: number; shadow?: number 
 
 export type DeviceStatus = 'on' | 'off' | 'problem';
 
-/** Ikona zařízení obarvená podle stavu: šedá odpojeno, zelená připojeno, červená problém. */
+/** Device icon colored by status: gray disconnected, green connected, red problem. */
 export function DeviceIcon({ icon, status }: { icon: ReactNode; status: DeviceStatus }) {
   const label = useT().deviceStatus[status];
   return (
@@ -116,7 +116,7 @@ export function DeviceIcon({ icon, status }: { icon: ReactNode; status: DeviceSt
   );
 }
 
-/** Pixelová ikona 16×16, kreslená obdélníky; velikost se škáluje po celých násobcích. */
+/** 16×16 pixel icon drawn with rectangles; the size scales in whole multiples. */
 function Px(props: { d: string; size?: number; color?: string; children?: ReactNode }) {
   const s = props.size ?? 16;
   return (
@@ -145,7 +145,7 @@ export const PX = {
   speaker: 'M2 6h3v4h-3z M5 5h1v6h-1z M6 4h1v8h-1z M7 3h1v10h-1z',
   waves: 'M10 6h1v4h-1z M12 4h1v8h-1z',
   mutedX: 'M10 5h1v1h-1z M14 5h1v1h-1z M11 6h1v1h-1z M13 6h1v1h-1z M12 7h1v2h-1z M11 9h1v1h-1z M13 9h1v1h-1z M10 10h1v1h-1z M14 10h1v1h-1z',
-  // Klávesové zkratky
+  // Keyboard shortcuts
   enter: 'M12 3h2v8h-12v-2h10z M4 7h2v2h-2z M4 11h2v2h-2z',
   tab: 'M2 7h9v2h-9z M9 5h2v2h-2z M9 9h2v2h-2z M13 3h2v10h-2z',
   alttab: 'M1 1h9v2h-9z M1 3h2v7h-2z M5 5h10v10h-10z',
@@ -179,7 +179,7 @@ export const Icon = {
     </Px>
   ),
   Key: (p: { d: string }) => <Px d={p.d} />,
-  /** Ruka s jiskrami na ploše touchpadu. */
+  /** A hand with sparks on the touchpad surface. */
   Hand: () => (
     <Px d="M6 2h2v6h-2z M8 5h2v3h-2z M10 6h2v2h-2z M4 8h9v4h-9z M3 7h2v3h-2z M5 12h7v3h-7z" size={48} color="var(--ghost)">
       <path d="M4 1h1v1h-1z M9 1h1v1h-1z M3 3h1v1h-1z M10 3h1v1h-1z" fill="var(--accent)" />

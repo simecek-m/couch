@@ -1,8 +1,8 @@
-// Theme builder: vývojový nástroj pro ladění barev na skutečných obrazovkách Couche.
-// Spouští se jen z dev serveru (`npm run theme-builder` v src/Couch.Web) a nemá build.
+// Theme builder: a dev tool for tuning colors on Couch's real screens.
+// It runs only from the dev server (`npm run theme-builder` in src/Couch.Web) and has no build.
 //
-// Vlastní node_modules nemá: React a ostatní knihovny bere z src/Couch.Web, aby verze seděly
-// a v náhledech běžela jediná kopie Reactu. Proto config nic neimportuje z npm balíčků.
+// It has no node_modules of its own: React and the other libraries come from src/Couch.Web, so the versions match
+// and the previews run a single copy of React. That's why the config imports nothing from npm packages.
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -13,9 +13,9 @@ const modules = resolve(web, 'node_modules');
 
 export default {
   root: here,
-  // Cache předsestavených knihoven u aplikace (git ji ignoruje), ne ve složce nástroje.
+  // Cache of pre-bundled libraries next to the app (git ignores it), not in the tool's folder.
   cacheDir: resolve(modules, '.vite-theme-builder'),
-  // Pojistka: nástroj se nesestavuje, ani omylem.
+  // Safeguard: the tool is never built, not even by mistake.
   build: { outDir: resolve(here, '.no-build'), rollupOptions: { input: {} } },
   resolve: {
     alias: [

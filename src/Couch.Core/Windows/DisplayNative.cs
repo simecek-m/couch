@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace Couch.Core.Windows;
 
-/// <summary>P/Invoke pro Connecting and Configuring Displays (CCD) API.</summary>
+/// <summary>P/Invoke for the Connecting and Configuring Displays (CCD) API.</summary>
 internal static class DisplayNative
 {
     public const uint QDC_ALL_PATHS = 0x1;
@@ -73,7 +73,7 @@ internal static class DisplayNative
         public uint flags;
     }
 
-    /// <summary>Union režimu (zdroj / cíl / desktop image) má 48 bajtů; obsah nepotřebujeme číst.</summary>
+    /// <summary>The mode union (source / target / desktop image) is 48 bytes; we don't need to read its contents.</summary>
     [StructLayout(LayoutKind.Sequential, Size = 48)]
     public struct DISPLAYCONFIG_MODE_UNION { }
 

@@ -15,7 +15,7 @@ export function Control(props: { state: PhoneState; navigate: (r: Route) => void
   const pending = useRef<number | null>(null);
   const sendTimer = useRef<number | undefined>(undefined);
 
-  // Hodnotu ze serveru převzít, jen když s posuvníkem zrovna nikdo nehýbe (změna z PC nebo klávesnice).
+  // Adopt the server value only when nobody is moving the slider (a change from the PC or the keyboard).
   useEffect(() => {
     if (Date.now() - lastLocal.current > 800) {
       setLevel(state.volume.level);
@@ -26,7 +26,7 @@ export function Control(props: { state: PhoneState; navigate: (r: Route) => void
   const sendLevel = (v: number) => {
     pending.current = v;
     if (sendTimer.current !== undefined) return;
-    // Posílat nejvýš po 60 ms, poslední hodnota se pošle vždy.
+    // Send at most every 60 ms; the last value is always sent.
     sendTimer.current = window.setTimeout(async function flush() {
       const value = pending.current;
       pending.current = null;

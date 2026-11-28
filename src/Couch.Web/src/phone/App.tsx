@@ -14,7 +14,7 @@ import { useRoute, type Route } from './router';
 export function App() {
   const [route, navigate] = useRoute();
   const paired = getToken() !== null;
-  // /m/pair bez klíče u spárovaného telefonu (aplikace přidaná na plochu z obrazovky Spárováno): rovnou na módy.
+  // /m/pair without a key on a paired phone (app added to the home screen from the Paired screen): go straight to the modes.
   const strayPair = route === 'pair' && paired && !urlPairKey();
   useEffect(() => {
     if (strayPair) history.replaceState(null, '', '/m/');
@@ -32,7 +32,7 @@ function Paired(props: { route: Route; navigate: (r: Route) => void }) {
   useLanguage(live.state?.language);
   const t = useT();
 
-  // Token odmítnutý serverem (telefon odebraný na PC): zapomenout ho.
+  // Token rejected by the server (phone removed on the PC): forget it.
   useEffect(() => {
     if (live.connection === 'unauthorized') clearPhoneToken();
   }, [live.connection]);

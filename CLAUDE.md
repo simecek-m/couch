@@ -33,10 +33,13 @@ Data flow: the UI calls REST (`PUT /api/settings`, `PUT /api/modes/{id}`, …). 
 
 ## Conventions
 
-- **Code comments, logs and XML docs are in Czech.** Identifiers are in English. This file being in English does not change that.
+- **Everything in the repository is in English:** code, identifiers, comments, XML docs, logs, exception messages, build
+  scripts, the dev tools, tests, documentation and commit messages. Czech exists only as a UI language (see the next point)
+  and in data that has to match Czech Windows or Steam (e.g. the audio device name "Sluchátka", the Big Picture window title).
 - **UI texts always exist in both languages (cs, en).** Web texts are in `src/Couch.Web/src/shared/i18n.tsx` (the `cs`
   and `en` objects have the same shape, type `Dict`). Messages from the PC (tray, API errors, step results) are in
-  `src/Couch.Core/Localization/Texts.cs`. Czech texts address the user informally ("nastavíš", "vyber").
+  `src/Couch.Core/Localization/Texts.cs`. The installer has both languages in `[CustomMessages]` in `installer/couch.iss`.
+  Czech texts address the user informally ("nastavíš", "vyber").
 - **Shared types exist twice:** C# enums and classes in `Couch.Core/Settings/CouchSettings.cs` and their TS counterparts
   in `shared/types.ts`. JSON is camelCase, enums are strings (`CouchJson.Configure`). When changing them, update both sides.
 - **New setting:** a field in `CouchSettings` with a sensible default (an old `settings.json` does not have it), a patch

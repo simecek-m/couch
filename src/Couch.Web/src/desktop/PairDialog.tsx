@@ -14,7 +14,7 @@ interface Started {
 
 type Step = 'qr' | 'confirm' | 'done';
 
-/** Párování telefonu na PC: QR kód → potvrzení kódu → hotovo. Krok se odvozuje ze stavu serveru. */
+/** Phone pairing on the PC: QR code → code confirmation → done. The step is derived from the server state. */
 export function PairDialog(props: { state: DesktopState; onClose: () => void }) {
   const { state, onClose } = props;
   const t = useT();
@@ -71,7 +71,7 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
   const reject = async () => {
     if (!claim) return;
     await api('POST', `/api/pair/${claim.id}/reject`).catch(() => {});
-    // Klíč z QR už je použitý: připravit nový.
+    // The QR key has already been used: prepare a new one.
     start();
   };
 
