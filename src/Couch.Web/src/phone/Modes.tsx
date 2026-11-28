@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { api } from '../shared/api';
 import { DeviceChip, deviceRows } from '../shared/devices';
 import { useT } from '../shared/i18n';
@@ -43,7 +43,12 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
 
         <div className="now-hero">
           <span className="section-label">{active ? t.nowRunning : t.choosePreset}</span>
-          <div role="group" aria-label={t.presets} className="preset-list">
+          <div
+            role="group"
+            aria-label={t.presets}
+            className="preset-list"
+            style={{ '--preset-chars': Math.max(...MODE_IDS.map((id) => t.modeNames[id].length)) + 1.3 } as CSSProperties}
+          >
             {MODE_IDS.map((id) => {
               const on = id === active;
               const busy = state.activating && state.activatingMode === id;

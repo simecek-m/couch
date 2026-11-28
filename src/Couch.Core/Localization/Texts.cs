@@ -14,7 +14,7 @@ public static class Texts
     private static string T(string cs, string en) => Current == AppLanguage.En ? en : cs;
 
     // Lišta
-    public static string ModeName(ModeId id) => id == ModeId.Couch ? T("Televize", "TV") : T("Počítač", "Computer");
+    public static string ModeName(ModeId id) => id == ModeId.Couch ? T("Televize", "Television") : T("Počítač", "Computer");
     public static string TrayOpen => T("Otevřít", "Open");
     public static string TrayExit => T("Ukončit", "Quit");
     public static string TrayNoPreset => T("žádný preset", "no preset");
