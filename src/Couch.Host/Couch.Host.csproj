@@ -26,6 +26,11 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <!-- Datum vydání (yyyy-MM-dd) předává build\publish.ps1; vývojový build ho nemá a okno O aplikaci ukáže „vývojová verze“. -->
+  <ItemGroup Condition="'$(ReleaseDate)' != ''">
+    <AssemblyMetadata Include="ReleaseDate" Value="$(ReleaseDate)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Couch.Core\Couch.Core.csproj" />
   </ItemGroup>

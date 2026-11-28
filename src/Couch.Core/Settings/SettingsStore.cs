@@ -38,6 +38,9 @@ public sealed class SettingsStore : ISettingsStore
             ? dir
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Couch");
 
+    /// <summary>Složka s denními logy (%APPDATA%\Couch\logs).</summary>
+    public static string LogDirectory => Path.Combine(DefaultDirectory, "logs");
+
     public CouchSettings Current
     {
         get { lock (_gate) return _settings.Clone(); }

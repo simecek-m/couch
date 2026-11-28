@@ -31,7 +31,7 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
 
-        var logDir = Path.Combine(SettingsStore.DefaultDirectory, "logs");
+        var logDir = SettingsStore.LogDirectory;
         using var fileLogs = new FileLoggerProvider(logDir);
         using var loggerFactory = LoggerFactory.Create(b =>
         {

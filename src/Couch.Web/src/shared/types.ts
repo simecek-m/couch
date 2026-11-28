@@ -10,6 +10,8 @@ export type ThemeMode = 'dark' | 'light' | 'system';
 export type ThemeColor = 'pink' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'coral';
 /** Jazyk rozhraní, stejný na PC i v telefonu. */
 export type Language = 'cs' | 'en';
+/** Sekce dialogu nastavení na PC. */
+export type SettingsSection = 'general' | 'look' | 'controller' | 'devices' | 'phone' | 'about';
 
 export interface Appearance {
   mode: ThemeMode;
@@ -101,6 +103,8 @@ export interface DeviceBattery {
 
 export interface DesktopState extends CommonState {
   version: string;
+  /** Datum vydání (yyyy-MM-dd); null ve vývojovém buildu. */
+  releaseDate: string | null;
   settings: Settings;
   remote: { running: boolean; port: number | null; address: string | null; error: string | null };
   phones: Phone[];
@@ -118,5 +122,7 @@ export interface Hardware {
 }
 
 export const MODE_IDS: ModeId[] = ['couch', 'desk'];
+
+export const SETTINGS_SECTIONS: SettingsSection[] = ['general', 'look', 'controller', 'devices', 'phone', 'about'];
 
 export const THEME_COLORS: ThemeColor[] = ['pink', 'orange', 'yellow', 'green', 'teal', 'blue', 'violet', 'coral'];

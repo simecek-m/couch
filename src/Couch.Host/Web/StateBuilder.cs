@@ -16,6 +16,7 @@ public static class StateBuilder
         {
             host = rt.HostName,
             version = rt.Version,
+            releaseDate = rt.ReleaseDate,
             activeMode = s.ActiveMode,
             activating = rt.Modes.IsActivating,
             activatingMode = rt.Modes.ActivatingMode,

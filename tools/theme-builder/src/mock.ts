@@ -12,6 +12,7 @@ const params = new URLSearchParams(location.search);
 const state: DesktopState = {
   host: 'HERNI-PC',
   version: '0.0.0-themes',
+  releaseDate: '2026-11-28',
   activeMode: 'couch',
   activating: false,
   activatingMode: null,
@@ -93,6 +94,7 @@ const json = (body: unknown, status = 200) => new Response(body === undefined ? 
 async function handle(method: string, path: string, body: any): Promise<Response> {
   let m: RegExpMatchArray | null;
   if (method === 'GET' && path === '/api/hardware') return json(hardware);
+  if (method === 'POST' && path === '/api/logs/open') return new Response(null, { status: 204 });
   if (method === 'PUT' && (m = path.match(/^\/api\/modes\/(\w+)$/))) {
     state.modes[m[1] as 'couch'] = body;
     broadcast();

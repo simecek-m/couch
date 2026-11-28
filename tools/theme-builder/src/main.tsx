@@ -31,6 +31,10 @@ interface Frame {
 const FRAMES: Frame[] = [
   { kind: 'desktop', view: '', label: 'PC – presety' },
   { kind: 'desktop', view: 'settings', label: 'PC – nastavení' },
+  { kind: 'desktop', view: 'controller', label: 'PC – nastavení, ovladač' },
+  { kind: 'desktop', view: 'devices', label: 'PC – nastavení, zařízení' },
+  { kind: 'desktop', view: 'phone', label: 'PC – nastavení, telefon' },
+  { kind: 'desktop', view: 'about', label: 'PC – o aplikaci' },
   { kind: 'desktop', view: 'pair', label: 'PC – párování' },
   { kind: 'desktop', view: 'failed', label: 'PC – chyby' },
   { kind: 'desktop', view: 'busy', label: 'PC – přepínám' },

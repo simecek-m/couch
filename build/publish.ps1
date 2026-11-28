@@ -21,7 +21,8 @@ if (-not $SkipTests) {
 $publishDir = Join-Path $root 'artifacts\publish'
 if (Test-Path $publishDir) { Remove-Item -Recurse -Force $publishDir }
 # Release build sám spustí npm ci + npm run build v Couch.Web a vloží web do Couch.exe.
-dotnet publish (Join-Path $root 'src\Couch.Host\Couch.Host.csproj') -c Release -o $publishDir "-p:Version=$Version"
+$releaseDate = Get-Date -Format 'yyyy-MM-dd'
+dotnet publish (Join-Path $root 'src\Couch.Host\Couch.Host.csproj') -c Release -o $publishDir "-p:Version=$Version" "-p:ReleaseDate=$releaseDate"
 if ($LASTEXITCODE -ne 0) { throw 'Publikace selhala.' }
 Get-ChildItem $publishDir | Select-Object Name, Length | Format-Table | Out-String | Write-Output
 

@@ -37,6 +37,10 @@ public sealed class CouchRuntime : IDisposable
     public string Version { get; } =
         typeof(CouchRuntime).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 
+    /// <summary>Datum vydání (yyyy-MM-dd) z publikace, ve vývojovém buildu null.</summary>
+    public string? ReleaseDate { get; } =
+        typeof(CouchRuntime).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ReleaseDate")?.Value;
+
     public string HostName { get; } = Environment.MachineName.ToLowerInvariant();
 
     private readonly ILogger _log;

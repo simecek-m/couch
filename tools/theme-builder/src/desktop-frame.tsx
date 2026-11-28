@@ -8,15 +8,20 @@ import { App } from '@couch/desktop/App';
 installMock();
 
 const v = view();
-if (v === 'settings' || v === 'pair' || v === 'appearance') {
+/** Pohled → sekce dialogu nastavení. */
+const SECTIONS: Record<string, string> = { settings: 'general', appearance: 'look', controller: 'controller', devices: 'devices', phone: 'phone', pair: 'phone', about: 'about' };
+const section = SECTIONS[v];
+if (section) {
   clickWhenReady(
     // Ozubené kolo v hlavičce postranního panelu (popisek se mění s jazykem).
     (b) => b.matches('.brand .icon-btn'),
-    () => {
-      if (v === 'pair') clickWhenReady((b) => b.classList.contains('add-btn'));
-      // Sekce Vzhled je dole v panelu: posunout na ni.
-      if (v === 'appearance') clickWhenReady((b) => b.classList.contains('theme-tile'), () => document.querySelector('.theme-grid')?.scrollIntoView({ block: 'center' }));
-    },
+    () =>
+      clickWhenReady(
+        (b) => b.dataset.section === section,
+        () => {
+          if (v === 'pair') clickWhenReady((b) => b.classList.contains('add-btn'));
+        },
+      ),
   );
 }
 

@@ -15,6 +15,8 @@
   --raised: #222228;
   --raised-2: #26262d;
   --deep: #0e0e11;
+  /* Tvrdý stín dialogů (pixelový posun bez rozostření). */
+  --shadow: #000000;
 
   --line: #2a2a31;
   --line-2: #2e2e36;
@@ -47,6 +49,7 @@
   --raised: #e6e6eb;
   --raised-2: #dcdce2;
   --deep: #e6e6eb;
+  --shadow: #5e5e6a;
 
   --line: #dedee4;
   --line-2: #d4d4db;
@@ -76,6 +79,7 @@
     --raised: #e6e6eb;
     --raised-2: #dcdce2;
     --deep: #e6e6eb;
+    --shadow: #5e5e6a;
 
     --line: #dedee4;
     --line-2: #d4d4db;

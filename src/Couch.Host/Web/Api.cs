@@ -1,4 +1,5 @@
 using Couch.Core.Localization;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using Couch.Core.Pairing;
@@ -106,6 +107,15 @@ public static class Api
 
         app.MapDelete("/api/devices/{id}", (string id) =>
             rt.Pairing.RemoveDevice(id) ? Results.NoContent() : Results.NotFound());
+
+        // Otevře složku s logy v Průzkumníkovi (Nastavení → O aplikaci). Jen pro okno, telefon na PC nic neotevírá.
+        app.MapPost("/api/logs/open", () =>
+        {
+            var dir = SettingsStore.LogDirectory;
+            Directory.CreateDirectory(dir);
+            using var _ = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { dir }, UseShellExecute = false });
+            return Results.NoContent();
+        });
 
         app.Map("/ws", async ctx =>
         {
