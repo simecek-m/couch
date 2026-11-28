@@ -136,7 +136,7 @@ export function SettingsPanel(props: {
   const modeChoices = options(MODE_CHOICES, t.modeChoices);
   const connectionChoices = options(CONNECTION_CHOICES, t.connectionChoices);
   const remoteOn = s.system.remoteControl;
-  const connectedPhones = state.phones.filter((p) => p.connected).length;
+  const pairedPhoneCount = state.phones.length;
   const sec = t.settingsSections[section];
 
   return (
@@ -146,7 +146,7 @@ export function SettingsPanel(props: {
           <h2 id="settings-title">{t.settings}</h2>
           {SETTINGS_SECTIONS.map((id) => {
             const current = id === section;
-            const badge = id === 'phone' ? (remoteOn ? String(connectedPhones) : t.remoteOffBadge) : null;
+            const badge = id === 'phone' ? (remoteOn ? String(pairedPhoneCount) : t.remoteOffBadge) : null;
             return (
               <button key={id} type="button" className="settings-nav-item" data-section={id} aria-current={current ? 'page' : undefined} onClick={() => pick(id)}>
                 <svg className="px-icon" width={16} height={16} viewBox="0 0 16 16" aria-hidden="true">
@@ -154,7 +154,7 @@ export function SettingsPanel(props: {
                 </svg>
                 <span className="settings-nav-label">{t.settingsSections[id].label}</span>
                 {badge && (
-                  <span className={`mono settings-nav-badge${remoteOn ? ' on' : ''}`} aria-label={remoteOn ? t.connectedPhones(connectedPhones) : undefined}>
+                  <span className={`mono settings-nav-badge${remoteOn ? ' on' : ''}`} aria-label={remoteOn ? t.pairedPhoneCount(pairedPhoneCount) : undefined}>
                     {badge}
                   </span>
                 )}
