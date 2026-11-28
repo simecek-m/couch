@@ -1,24 +1,26 @@
 import { useRef, useState } from 'react';
+import { useT } from '../shared/i18n';
 import { Icon, PX, Segmented } from '../shared/ui';
 import { BackHeader } from './chrome';
 
 type Send = (msg: unknown) => void;
 
-const SHORTCUTS: { combo: string; keys: string; label: string; icon: string }[] = [
-  { combo: 'esc', keys: 'Esc', label: 'Zavřít, zpět', icon: PX.close },
-  { combo: 'enter', keys: 'Enter', label: 'Potvrdit', icon: PX.enter },
-  { combo: 'backspace', keys: 'Backspace', label: 'Smazat vlevo', icon: PX.backspace },
-  { combo: 'delete', keys: 'Delete', label: 'Smazat vpravo', icon: PX.del },
-  { combo: 'tab', keys: 'Tab', label: 'Další pole', icon: PX.tab },
-  { combo: 'alt+tab', keys: 'Alt + Tab', label: 'Přepnout okno', icon: PX.alttab },
-  { combo: 'win', keys: 'Win', label: 'Nabídka Start', icon: PX.apps },
-  { combo: 'win+d', keys: 'Win + D', label: 'Plocha', icon: PX.display },
-  { combo: 'alt+f4', keys: 'Alt + F4', label: 'Zavřít okno', icon: PX.closeWindow },
-  { combo: 'ctrl+z', keys: 'Ctrl + Z', label: 'Vrátit zpět', icon: PX.undo },
-  { combo: 'ctrl+c', keys: 'Ctrl + C', label: 'Kopírovat', icon: PX.copy },
-  { combo: 'ctrl+v', keys: 'Ctrl + V', label: 'Vložit', icon: PX.paste },
+/** Popisek zkratky je ve slovníku podle combo (i18n shortcutLabels). */
+const SHORTCUTS: { combo: string; keys: string; icon: string }[] = [
+  { combo: 'esc', keys: 'Esc', icon: PX.close },
+  { combo: 'enter', keys: 'Enter', icon: PX.enter },
+  { combo: 'backspace', keys: 'Backspace', icon: PX.backspace },
+  { combo: 'delete', keys: 'Delete', icon: PX.del },
+  { combo: 'tab', keys: 'Tab', icon: PX.tab },
+  { combo: 'alt+tab', keys: 'Alt + Tab', icon: PX.alttab },
+  { combo: 'win', keys: 'Win', icon: PX.apps },
+  { combo: 'win+d', keys: 'Win + D', icon: PX.display },
+  { combo: 'alt+f4', keys: 'Alt + F4', icon: PX.closeWindow },
+  { combo: 'ctrl+z', keys: 'Ctrl + Z', icon: PX.undo },
+  { combo: 'ctrl+c', keys: 'Ctrl + C', icon: PX.copy },
+  { combo: 'ctrl+v', keys: 'Ctrl + V', icon: PX.paste },
 ];
-const SPACE = { combo: 'space', keys: 'Mezerník', label: 'Pauza, přehrát', icon: PX.space };
+const SPACE = { combo: 'space', keys: '', icon: PX.space };
 const FKEYS = Array.from({ length: 12 }, (_, i) => `F${i + 1}`);
 
 /**
@@ -27,6 +29,7 @@ const FKEYS = Array.from({ length: 12 }, (_, i) => `F${i + 1}`);
  */
 export function Keyboard(props: { send: Send; onBack: () => void; offline: boolean }) {
   const { send } = props;
+  const t = useT();
   const [tab, setTab] = useState<'type' | 'keys'>('type');
   const [text, setText] = useState('');
   const prev = useRef('');
@@ -74,14 +77,14 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
 
   return (
     <div className="phone sub-screen" style={{ gap: 14 }}>
-      <BackHeader title="Klávesnice" back="control" backLabel="Zpět na ovládání" onBack={props.onBack} offline={props.offline} />
+      <BackHeader title={t.keyboard} back="control" backLabel={t.backToControl} onBack={props.onBack} offline={props.offline} />
 
       <div className="kb-tabs">
         <Segmented
-          label="Režim klávesnice"
+          label={t.keyboardMode}
           options={[
-            { id: 'type', label: 'Psaní' },
-            { id: 'keys', label: 'Zkratky' },
+            { id: 'type', label: t.typing },
+            { id: 'keys', label: t.shortcuts },
           ]}
           value={tab}
           onChange={setTab}
@@ -91,12 +94,12 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
       {tab === 'type' ? (
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0 }}>
           <label htmlFor="pc-text" className="sr-only">
-            Text pro PC
+            {t.textForPc}
           </label>
           <textarea
             id="pc-text"
             className="kb-text"
-            placeholder="Klepni a piš. Text se posílá na PC průběžně."
+            placeholder={t.typePlaceholder}
             value={text}
             autoCapitalize="sentences"
             onChange={(e) => onChange(e.target.value)}
@@ -110,7 +113,7 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
           />
           <div className="kb-actions">
             <button type="button" className="big-btn secondary" onClick={backspace}>
-              Smazat
+              {t.backspace}
             </button>
             <button type="button" className="big-btn primary" onClick={enter}>
               Enter
@@ -119,8 +122,8 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
         </div>
       ) : (
         <div className="kb-keys">
-          <span className="kb-label">Funkční klávesy</span>
-          <div className="fkeys" role="group" aria-label="Funkční klávesy">
+          <span className="kb-label">{t.functionKeys}</span>
+          <div className="fkeys" role="group" aria-label={t.functionKeys}>
             {FKEYS.map((k) => {
               const combo = k.toLowerCase();
               return (
@@ -131,7 +134,7 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
             })}
           </div>
 
-          <span className="kb-label">Zkratky</span>
+          <span className="kb-label">{t.shortcuts}</span>
           <div className="shortcuts">
             {[...SHORTCUTS, SPACE].map((k) => (
               <button
@@ -144,8 +147,8 @@ export function Keyboard(props: { send: Send; onBack: () => void; offline: boole
                   <Icon.Key d={k.icon} />
                 </span>
                 <span className="shortcut-text">
-                  <span className="shortcut-keys">{k.keys}</span>
-                  <span className="shortcut-label">{k.label}</span>
+                  <span className="shortcut-keys">{k === SPACE ? t.spaceKey : k.keys}</span>
+                  <span className="shortcut-label">{t.shortcutLabels[k.combo]}</span>
                 </span>
               </button>
             ))}

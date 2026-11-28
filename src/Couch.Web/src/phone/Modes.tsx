@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { api } from '../shared/api';
 import { DeviceChip, deviceRows } from '../shared/devices';
-import { AUDIO_LABELS, DISPLAY_LABELS, MODE_IDS, MODE_NAMES, STEAM_LABELS, STEP_LABELS, type ModeId, type PhoneState } from '../shared/types';
+import { useT } from '../shared/i18n';
+import { MODE_IDS, type ModeId, type PhoneState } from '../shared/types';
 import { Icon, Spinner } from '../shared/ui';
 import type { Route } from './router';
 import { PhoneHeader } from './chrome';
@@ -9,6 +10,7 @@ import { PhoneHeader } from './chrome';
 /** Domovská obrazovka telefonu: přepínač presetů, aktuální nastavení PC a připojená zařízení s baterií. */
 export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; offline: boolean }) {
   const { state, navigate, offline } = props;
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
 
   const activate = async (id: ModeId) => {
@@ -17,7 +19,7 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
     try {
       await api('POST', `/api/modes/${id}/activate`);
     } catch (e) {
-      setError(`Přepnutí selhalo: ${(e as Error).message}`);
+      setError(t.switchFailed((e as Error).message));
     }
   };
 
@@ -28,10 +30,10 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
     ? state.steam.bigPicture
       ? 'Big Picture'
       : state.steam.running
-        ? cur.steam === 'keep'
-          ? 'Běží'
-          : STEAM_LABELS[cur.steam]
-        : 'Neběží'
+        ? cur.steam === 'keep' || cur.steam === 'close'
+          ? t.steamRunning
+          : t.steamActions[cur.steam]
+        : t.steamNotRunning
     : '';
 
   return (
@@ -40,8 +42,13 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
         <PhoneHeader host={state.host} offline={offline} navigate={navigate} />
 
         <div className="now-hero">
-          <span className="section-label">{active ? 'Teď běží' : 'Vyber preset'}</span>
-          <div role="group" aria-label="Presety" className="preset-list">
+          <span className="section-label">{active ? t.nowRunning : t.choosePreset}</span>
+          <div
+            role="group"
+            aria-label={t.presets}
+            className="preset-list"
+            style={{ '--preset-chars': Math.max(...MODE_IDS.map((id) => t.modeNames[id].length)) + 1.3 } as CSSProperties}
+          >
             {MODE_IDS.map((id) => {
               const on = id === active;
               const busy = state.activating && state.activatingMode === id;
@@ -50,8 +57,8 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
                   <span className="prompt" aria-hidden="true">
                     &gt;
                   </span>
-                  {MODE_NAMES[id]}
-                  {busy && <Spinner label="Přepínám" style={{ marginLeft: 12 }} />}
+                  {t.modeNames[id]}
+                  {busy && <Spinner label={t.switchingShort} style={{ marginLeft: 12 }} />}
                 </button>
               );
             })}
@@ -65,22 +72,22 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
         )}
         {failures.length > 0 && !state.activating && (
           <div className="notice error" role="status">
-            <strong>Preset se nepřepnul celý</strong>
+            <strong>{t.presetPartial}</strong>
             {failures.map((f) => (
               <span key={f.step}>
-                {STEP_LABELS[f.step]}: {f.message}
+                {t.stepNames[f.step]}: {f.message}
               </span>
             ))}
           </div>
         )}
 
-        <section aria-label="Aktuální nastavení" className="now-card">
+        <section aria-label={t.currentSettings} className="now-card">
           {cur ? (
             (
               [
-                ['Obraz', DISPLAY_LABELS[cur.display], <Icon.Screen key="i" />],
-                ['Zvuk', AUDIO_LABELS[cur.audio], <Icon.Headphones key="i" />],
-                ['Steam', steam, <Icon.Apps key="i" />],
+                [t.display, t.displayTargets[cur.display], <Icon.Screen key="i" />],
+                [t.audio, t.audioTargets[cur.audio], <Icon.Headphones key="i" />],
+                [t.steam, steam, <Icon.Apps key="i" />],
               ] as const
             ).map(([label, value, icon]) => (
               <div key={label} className="now-item">
@@ -90,15 +97,15 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
               </div>
             ))
           ) : (
-            <span className="muted now-empty">Vyber preset nahoře.</span>
+            <span className="muted now-empty">{t.choosePresetAbove}</span>
           )}
         </section>
 
         <div style={{ flex: 1 }} />
 
         <div className="device-list">
-          <span className="section-label">Připojení</span>
-          {deviceRows(state).map((row) => (
+          <span className="section-label">{t.connectedDevices}</span>
+          {deviceRows(state, t).map((row) => (
             <DeviceChip key={row.key} row={row} />
           ))}
         </div>

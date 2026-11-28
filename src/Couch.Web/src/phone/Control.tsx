@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
 import type { PhoneState } from '../shared/types';
+import { useT } from '../shared/i18n';
 import { Icon } from '../shared/ui';
 import { BackHeader } from './chrome';
 import { hrefOf, type Route } from './router';
 
 export function Control(props: { state: PhoneState; navigate: (r: Route) => void; offline: boolean }) {
   const { state, navigate, offline } = props;
+  const t = useT();
   const [level, setLevel] = useState(state.volume.level);
   const [muted, setMuted] = useState(state.volume.muted);
   const lastLocal = useRef(0);
@@ -72,28 +74,28 @@ export function Control(props: { state: PhoneState; navigate: (r: Route) => void
 
   return (
     <div className="phone sub-screen" style={{ gap: 12 }}>
-      <BackHeader title="Ovládání" back="modes" backLabel="Zpět na presety" onBack={() => navigate('modes')} offline={offline} />
+      <BackHeader title={t.control} back="modes" backLabel={t.backToPresets} onBack={() => navigate('modes')} offline={offline} />
       <div className="phone-content" style={{ gap: 12 }}>
         <div className="volume-card">
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <span className="volume-title">Hlasitost</span>
+            <span className="volume-title">{t.volume}</span>
             <span className="volume-value" style={{ color: muted ? 'var(--muted)' : 'var(--text)' }}>
-              {muted ? 'Ztlumeno' : `${level} %`}
+              {muted ? t.muted : t.percent(level)}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button type="button" className="mute-btn" aria-label={muted ? 'Zapnout zvuk' : 'Ztlumit'} aria-pressed={muted} onClick={toggleMute}>
+            <button type="button" className="mute-btn" aria-label={muted ? t.unmute : t.mute} aria-pressed={muted} onClick={toggleMute}>
               <Icon.Speaker muted={muted} />
             </button>
             <label htmlFor="vol" className="sr-only">
-              Hlasitost
+              {t.volume}
             </label>
             <input id="vol" type="range" min={0} max={100} value={level} onChange={(e) => onSlide(Number(e.target.value))} className="range" />
           </div>
         </div>
 
-        {link('mouse', 'Myš', 'Touchpad přes celý displej', <Icon.Mouse />)}
-        {link('keyboard', 'Klávesnice', 'Psaní a zkratky', <Icon.Keyboard />)}
+        {link('mouse', t.mouse, t.mouseDesc, <Icon.Mouse />)}
+        {link('keyboard', t.keyboard, t.keyboardDesc, <Icon.Keyboard />)}
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ public static class StateBuilder
         {
             host = rt.HostName,
             version = rt.Version,
+            releaseDate = rt.ReleaseDate,
             activeMode = s.ActiveMode,
             activating = rt.Modes.IsActivating,
             activatingMode = rt.Modes.ActivatingMode,
@@ -25,6 +26,8 @@ public static class StateBuilder
             batteries = Batteries(rt),
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
+            appearance = s.Appearance,
+            language = s.Language,
             settings = new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices },
             remote = new
             {
@@ -59,6 +62,8 @@ public static class StateBuilder
             volume = rt.Audio.GetVolume(),
             controller = Controller(rt.Controller.Current),
             batteries = Batteries(rt),
+            appearance = s.Appearance,
+            language = s.Language,
         };
     }
 

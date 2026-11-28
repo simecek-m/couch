@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using Couch.Core.Localization;
 using Couch.Core.Services;
 using Couch.Core.Settings;
 using Microsoft.Extensions.Logging;
@@ -48,11 +49,19 @@ public sealed class SteamService : ISteamService, IDisposable
         var s = Detect();
         try
         {
+            if (action == SteamAction.Close)
+            {
+                // Neběžící Steam nespouštět jen kvůli ukončení; steam://exit ho ukončí jako volba Konec v jeho menu.
+                if (!s.Running) return StepOutcome.Already();
+                Open("steam://exit");
+                return StepOutcome.Done(Texts.SteamClosing);
+            }
+
             if (action == SteamAction.BigPicture)
             {
                 if (s.BigPicture) return StepOutcome.Already();
                 Open("steam://open/bigpicture");
-                return StepOutcome.Done(s.Running ? null : "Steam se spouští");
+                return StepOutcome.Done(s.Running ? null : Texts.SteamStarting);
             }
 
             // Okno: zavřít Big Picture, pokud běží, a otevřít hlavní okno (Steam spustí, když neběží).
@@ -62,12 +71,12 @@ public sealed class SteamService : ISteamService, IDisposable
                 for (var i = 0; i < 20 && Detect().BigPicture; i++) await Task.Delay(150, ct);
             }
             Open("steam://open/main");
-            return StepOutcome.Done(s.Running ? null : "Steam se spouští");
+            return StepOutcome.Done(s.Running ? null : Texts.SteamStarting);
         }
         catch (Win32Exception ex)
         {
             _log.LogWarning(ex, "steam:// URL nejde otevřít");
-            return StepOutcome.Fail("Steam není nainstalovaný nebo nemá zaregistrované odkazy steam://.");
+            return StepOutcome.Fail(Texts.SteamMissing);
         }
     }
 

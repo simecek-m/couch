@@ -1,11 +1,22 @@
 export type ModeId = 'couch' | 'desk';
 export type DisplayTarget = 'monitor' | 'tv' | 'both';
 export type AudioTarget = 'headphones' | 'tv';
-export type SteamAction = 'keep' | 'window' | 'bigPicture';
+export type SteamAction = 'keep' | 'window' | 'bigPicture' | 'close';
 export type ModeChoice = 'couch' | 'desk' | 'none';
 export type ConnectionFilter = 'bluetoothOnly' | 'any';
 export type ControllerConnection = 'none' | 'bluetooth' | 'usb';
 export type StepStatus = 'ok' | 'alreadySet' | 'skipped' | 'failed';
+export type ThemeMode = 'dark' | 'light' | 'system';
+export type ThemeColor = 'pink' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'coral';
+/** Jazyk rozhraní, stejný na PC i v telefonu. */
+export type Language = 'cs' | 'en';
+/** Sekce dialogu nastavení na PC. */
+export type SettingsSection = 'general' | 'look' | 'controller' | 'devices' | 'phone' | 'about';
+
+export interface Appearance {
+  mode: ThemeMode;
+  color: ThemeColor;
+}
 
 export interface ModeConfig {
   display: DisplayTarget;
@@ -43,6 +54,8 @@ export interface CommonState {
   volume: VolumeState;
   controller: { connection: ControllerConnection; name: string | null };
   batteries: DeviceBattery[];
+  appearance: Appearance;
+  language: Language;
 }
 
 export interface PhoneState extends CommonState {}
@@ -90,6 +103,8 @@ export interface DeviceBattery {
 
 export interface DesktopState extends CommonState {
   version: string;
+  /** Datum vydání (yyyy-MM-dd); null ve vývojovém buildu. */
+  releaseDate: string | null;
   settings: Settings;
   remote: { running: boolean; port: number | null; address: string | null; error: string | null };
   phones: Phone[];
@@ -106,12 +121,8 @@ export interface Hardware {
   audio: { id: string; name: string; isDefault: boolean; isHeadphones: boolean; isTv: boolean }[];
 }
 
-/** Názvy presetů v rozhraní; malými písmeny jako v návrhu (pixelové písmo). */
-export const MODE_NAMES: Record<ModeId, string> = { couch: 'televize', desk: 'počítač' };
-
-export const DISPLAY_LABELS: Record<DisplayTarget, string> = { monitor: 'Monitor', tv: 'TV', both: 'Oba' };
-export const AUDIO_LABELS: Record<AudioTarget, string> = { headphones: 'Sluchátka', tv: 'TV' };
-export const STEAM_LABELS: Record<SteamAction, string> = { keep: 'Nechat být', window: 'Okno', bigPicture: 'Big Picture' };
-export const STEP_LABELS: Record<StepResult['step'], string> = { display: 'Obraz', audio: 'Zvuk', steam: 'Steam' };
-
 export const MODE_IDS: ModeId[] = ['couch', 'desk'];
+
+export const SETTINGS_SECTIONS: SettingsSection[] = ['general', 'look', 'controller', 'devices', 'phone', 'about'];
+
+export const THEME_COLORS: ThemeColor[] = ['pink', 'orange', 'yellow', 'green', 'teal', 'blue', 'violet', 'coral'];

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Couch.Core.Localization;
 using Couch.Host.Platform;
 using Microsoft.Extensions.Logging;
 using Microsoft.Web.WebView2.Core;
@@ -22,16 +23,31 @@ internal sealed class MainWindow : Form
         _log = rt.LoggerFactory.CreateLogger<MainWindow>();
         _origin = $"http://127.0.0.1:{rt.Local.Port}";
 
+        SuspendLayout();
         Text = "Couch";
         Icon = CouchApp.LoadIcon();
         BackColor = Background;
         StartPosition = FormStartPosition.CenterScreen;
+        // Rozměry níže jsou v logických pixelech (96 DPI); WinForms je přepočítá na aktuální DPI.
+        AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1280, 860);
         MinimumSize = new Size(760, 600);
 
         _web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Background };
         Controls.Add(_web);
+        ResumeLayout(false);
+    }
+
+    /// <summary>Po přepočtu na DPI okno nesmí přesáhnout pracovní plochu monitoru.</summary>
+    private void FitToWorkingArea()
+    {
+        var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+        var w = Math.Min(Width, area.Width);
+        var h = Math.Min(Height, area.Height);
+        if (w == Width && h == Height) return;
+        Size = new Size(w, h);
+        Location = new Point(area.Left + (area.Width - w) / 2, area.Top + (area.Height - h) / 2);
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -43,6 +59,7 @@ internal sealed class MainWindow : Form
     protected override async void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        FitToWorkingArea();
         try
         {
             await InitWebView();
@@ -51,14 +68,14 @@ internal sealed class MainWindow : Form
         {
             _log.LogError("WebView2 runtime chybí");
             var r = MessageBox.Show(this,
-                "Couch potřebuje Microsoft Edge WebView2 Runtime, který na tomto PC chybí.\n\nOtevřít stránku pro stažení?",
+                Texts.WebViewMissing,
                 "Couch", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (r == DialogResult.Yes) OpenExternal("https://developer.microsoft.com/microsoft-edge/webview2/");
         }
         catch (Exception ex)
         {
             _log.LogError(ex, "Inicializace WebView2 selhala");
-            MessageBox.Show(this, $"Okno Couche nejde zobrazit: {ex.Message}", "Couch", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, Texts.WindowFailed(ex.Message), "Couch", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

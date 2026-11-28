@@ -7,11 +7,15 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '@fontsource/press-start-2p/400.css';
 import './styles.css';
+import { useT } from './i18n';
 
 export interface Option<T extends string> {
   id: T;
   label: string;
 }
+
+/** Možnosti přepínače z identifikátorů a jejich popisků. */
+export const options = <T extends string>(ids: readonly T[], labels: Record<T, string>): Option<T>[] => ids.map((id) => ({ id, label: labels[id] }));
 
 /** Segmentový přepínač z návrhu (Obraz, Zvuk, Steam). */
 export function Segmented<T extends string>(props: {
@@ -71,7 +75,7 @@ export function Spinner(props: { label?: string; style?: CSSProperties }) {
   );
 }
 
-/** Značka z loga: bílý pixelový ovladač s růžovým kabelem (výřez 10 × 11 z mřížky ikony 16 × 16). */
+/** Značka z loga: pixelový ovladač v barvě textu s kabelem v barvě loga (výřez 10 × 11 z mřížky ikony 16 × 16). */
 const MARK_BODY = 'M3 8h10v5h-10z M5 9h1v1h-1z M4 10h3v1h-3z M5 11h1v1h-1z';
 const MARK_ACCENT = 'M7 5h1v3h-1z M8 4h3v1h-3z M11 2h1v2h-1z M10 10h1v1h-1z M11 9h1v1h-1z';
 
@@ -81,7 +85,7 @@ export function BrandMark(props: { size?: number }) {
   return (
     <svg className="brand-mark" width={10 * scale} height={11 * scale} viewBox="3 2 10 11" shapeRendering="crispEdges" aria-hidden="true">
       <path d={MARK_BODY} fill="var(--text)" fillRule="evenodd" />
-      <path d={MARK_ACCENT} fill="var(--accent)" />
+      <path d={MARK_ACCENT} fill="var(--logo-accent)" />
     </svg>
   );
 }
@@ -102,12 +106,11 @@ export function Logo(props: { size?: number; markSize?: number; shadow?: number 
 
 export type DeviceStatus = 'on' | 'off' | 'problem';
 
-const STATUS_LABEL: Record<DeviceStatus, string> = { on: 'připojeno', off: 'odpojeno', problem: 'problém' };
-
 /** Ikona zařízení obarvená podle stavu: šedá odpojeno, zelená připojeno, červená problém. */
 export function DeviceIcon({ icon, status }: { icon: ReactNode; status: DeviceStatus }) {
+  const label = useT().deviceStatus[status];
   return (
-    <span className={`device-icon ${status}`} role="img" aria-label={STATUS_LABEL[status]} title={STATUS_LABEL[status]}>
+    <span className={`device-icon ${status}`} role="img" aria-label={label} title={label}>
       {icon}
     </span>
   );

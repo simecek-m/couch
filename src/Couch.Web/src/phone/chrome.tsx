@@ -1,8 +1,10 @@
+import { useT } from '../shared/i18n';
 import { BrandMark, Icon } from '../shared/ui';
 import { hrefOf, type Route } from './router';
 
 /** Hlavička hlavní stránky: logo s názvem PC pod ním, vpravo tlačítko na ovládání. */
 export function PhoneHeader(props: { host: string; offline: boolean; navigate: (r: Route) => void }) {
+  const t = useT();
   return (
     <div className="phone-header">
       <BrandMark size={26} />
@@ -11,13 +13,13 @@ export function PhoneHeader(props: { host: string; offline: boolean; navigate: (
           couch
         </span>
         <span className="phone-header-host" style={{ color: props.offline ? 'var(--error)' : 'var(--muted)' }}>
-          {props.offline ? 'Nepřipojeno' : props.host}
+          {props.offline ? t.notConnected : props.host}
         </span>
       </div>
       <a
         href={hrefOf('control')}
         className="icon-btn"
-        aria-label="Ovládání"
+        aria-label={t.control}
         onClick={(e) => {
           e.preventDefault();
           props.navigate('control');
@@ -30,6 +32,7 @@ export function PhoneHeader(props: { host: string; offline: boolean; navigate: (
 }
 
 export function BackHeader(props: { title: string; back: Route; backLabel: string; onBack: () => void; offline: boolean }) {
+  const t = useT();
   return (
     <div className="back-header">
       <a
@@ -44,7 +47,7 @@ export function BackHeader(props: { title: string; back: Route; backLabel: strin
         <Icon.ChevronLeft />
       </a>
       <span className="back-header-title">{props.title}</span>
-      {props.offline && <span style={{ fontSize: 12, color: 'var(--error)' }}>Nepřipojeno</span>}
+      {props.offline && <span style={{ fontSize: 12, color: 'var(--error)' }}>{t.notConnected}</span>}
     </div>
   );
 }

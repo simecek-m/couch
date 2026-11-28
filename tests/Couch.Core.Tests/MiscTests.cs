@@ -37,6 +37,34 @@ public class SettingsStoreTests
     }
 
     [Fact]
+    public void Appearance_survives_reload_and_unknown_values_fall_back()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "couch-test-" + Guid.NewGuid().ToString("N"));
+        var path = Path.Combine(dir, "settings.json");
+        try
+        {
+            var fresh = new SettingsStore(path).Current;
+            Assert.Equal(ThemeMode.Dark, fresh.Appearance.Mode);
+            Assert.Equal(ThemeColor.Pink, fresh.Appearance.Color);
+
+            new SettingsStore(path).Update(s => s.Appearance = new AppearanceSettings { Mode = ThemeMode.System, Color = ThemeColor.Teal });
+            Assert.Contains("\"color\": \"teal\"", File.ReadAllText(path));
+            var b = new SettingsStore(path).Current;
+            Assert.Equal(ThemeMode.System, b.Appearance.Mode);
+            Assert.Equal(ThemeColor.Teal, b.Appearance.Color);
+
+            var odd = new CouchSettings { Appearance = new AppearanceSettings { Mode = (ThemeMode)42, Color = (ThemeColor)42 } };
+            odd.Normalize();
+            Assert.Equal(ThemeMode.Dark, odd.Appearance.Mode);
+            Assert.Equal(ThemeColor.Pink, odd.Appearance.Color);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Broken_file_falls_back_to_defaults_and_is_kept_aside()
     {
         var dir = Path.Combine(Path.GetTempPath(), "couch-test-" + Guid.NewGuid().ToString("N"));
@@ -65,6 +93,15 @@ public class SettingsStoreTests
         Assert.Equal(DisplayTarget.Both, s.Modes[ModeId.Desk].Display);
         Assert.Equal(SteamAction.BigPicture, s.Modes[ModeId.Couch].Steam);
         Assert.Equal(47900, s.Server.Port);
+    }
+
+    [Fact]
+    public void Steam_close_round_trips_as_close()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new ModeConfig { Steam = SteamAction.Close }, CouchJson.Options);
+        Assert.Contains("\"steam\": \"close\"", json);
+        var back = System.Text.Json.JsonSerializer.Deserialize<ModeConfig>(json, CouchJson.Options)!;
+        Assert.Equal(SteamAction.Close, back.Steam);
     }
 }
 

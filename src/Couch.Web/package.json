@@ -4,7 +4,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "theme-builder": "vite --config ../../tools/theme-builder/vite.config.ts",
+    "typecheck:theme-builder": "tsc --noEmit -p ../../tools/theme-builder"
   },
   "type": "module",
   "dependencies": {

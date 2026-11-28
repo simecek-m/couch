@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -9,12 +10,22 @@ public enum DisplayTarget { Monitor, Tv, Both }
 
 public enum AudioTarget { Headphones, Tv }
 
-public enum SteamAction { Keep, Window, BigPicture }
+/// <summary>Co udělat se Steamem: nechat být (v UI „Ignorovat“), spustit v okně nebo v Big Picture, nebo ukončit.</summary>
+public enum SteamAction { Keep, Window, BigPicture, Close }
 
 /// <summary>Co udělat při změně stavu ovladače.</summary>
 public enum ModeChoice { Couch, Desk, None }
 
 public enum ConnectionFilter { BluetoothOnly, Any }
+
+/// <summary>Tmavý, světlý, nebo podle systému (Windows u PC, telefon u telefonu).</summary>
+public enum ThemeMode { Dark, Light, System }
+
+/// <summary>Barva zvýraznění; každá má odstín pro tmavý i světlý režim (styles.css).</summary>
+public enum ThemeColor { Pink, Orange, Yellow, Green, Teal, Blue, Violet, Coral }
+
+/// <summary>Jazyk rozhraní i hlášek z PC, stejný na PC i v telefonu.</summary>
+public enum AppLanguage { Cs, En }
 
 public sealed class ModeConfig
 {
@@ -34,6 +45,12 @@ public sealed class SystemSettings
 {
     public bool Autostart { get; set; } = true;
     public bool RemoteControl { get; set; }
+}
+
+public sealed class AppearanceSettings
+{
+    public ThemeMode Mode { get; set; } = ThemeMode.Dark;
+    public ThemeColor Color { get; set; } = ThemeColor.Pink;
 }
 
 public sealed class ServerSettings
@@ -78,6 +95,11 @@ public sealed class CouchSettings
 
     public ServerSettings Server { get; set; } = new();
 
+    public AppearanceSettings Appearance { get; set; } = new();
+
+    /// <summary>Výchozí podle jazyka Windows (nové nastavení nebo starší soubor bez jazyka), pak už jen volba uživatele.</summary>
+    public AppLanguage Language { get; set; } = DefaultLanguage();
+
     public DeviceAssignments Devices { get; set; } = new();
 
     public List<PairedPhone> Phones { get; set; } = [];
@@ -87,6 +109,9 @@ public sealed class CouchSettings
         [ModeId.Couch] = new ModeConfig { Display = DisplayTarget.Tv, Audio = AudioTarget.Headphones, Steam = SteamAction.BigPicture },
         [ModeId.Desk] = new ModeConfig { Display = DisplayTarget.Monitor, Audio = AudioTarget.Headphones, Steam = SteamAction.Window },
     };
+
+    public static AppLanguage DefaultLanguage() =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "cs" ? AppLanguage.Cs : AppLanguage.En;
 
     public ModeConfig GetMode(ModeId id) => Modes.TryGetValue(id, out var m) ? m : DefaultModes()[id];
 
@@ -100,6 +125,10 @@ public sealed class CouchSettings
         System ??= new();
         Server ??= new();
         if (Server.Port is < 1024 or > 65535) Server.Port = 47900;
+        Appearance ??= new();
+        if (!Enum.IsDefined(Appearance.Mode)) Appearance.Mode = ThemeMode.Dark;
+        if (!Enum.IsDefined(Appearance.Color)) Appearance.Color = ThemeColor.Pink;
+        if (!Enum.IsDefined(Language)) Language = DefaultLanguage();
         Devices ??= new();
         Phones ??= [];
         SchemaVersion = CurrentSchemaVersion;

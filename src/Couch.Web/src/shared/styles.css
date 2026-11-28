@@ -1,19 +1,22 @@
-/* Couch – výchozí vzhled (Default): růžový akcent, ostré rohy, pixelové logo a ikony.
-   Barvy a písma jsou proměnné v :root, aby šlo později přidat další vzhledy. */
+/* Couch – vzhled: tmavý / světlý režim a barva zvýraznění.
+   Na <html> je data-mode (dark | light | system) a data-color (pink, orange, …), nastavuje je shared/theme.ts.
+   Každá barva má odstíny pro oba režimy (-d tmavý, -l světlý); kontrasty jsou spočítané:
+   text na tlačítku i akcent jako text ≥ 4,5 : 1, logo ≥ 3 : 1. */
 
 :root {
-  --accent: #e85cc6;
-  --on-accent: #1a0416;
-  --accent-shadow: #4a1742;
-  --ok: #3fbf6f;
-  --error: #f05252;
+  --ok: #55ec8f;
+  --error: #ff7070;
+  --error-bg: rgba(255, 112, 112, 0.1);
 
   --bg: #141417;
   --panel: #18181c;
   --card: #1e1e24;
+  --card-edge: transparent;
   --raised: #222228;
   --raised-2: #26262d;
   --deep: #0e0e11;
+  /* Tvrdý stín dialogů (pixelový posun bez rozostření). */
+  --shadow: #000000;
 
   --line: #2a2a31;
   --line-2: #2e2e36;
@@ -32,6 +35,193 @@
   --font-pixel: 'Press Start 2P', var(--font-mono);
 
   color-scheme: dark;
+}
+
+:root[data-mode='light'] {
+  --ok: #1e7f45;
+  --error: #c42b2b;
+  --error-bg: rgba(196, 43, 43, 0.08);
+
+  --bg: #f4f4f6;
+  --panel: #ececf0;
+  --card: #ffffff;
+  --card-edge: #dedee4;
+  --raised: #e6e6eb;
+  --raised-2: #dcdce2;
+  --deep: #e6e6eb;
+  --shadow: #5e5e6a;
+
+  --line: #dedee4;
+  --line-2: #d4d4db;
+  --line-strong: #bcbcc6;
+  --track: #cfcfd7;
+
+  --text: #141417;
+  --text-2: #2e2e36;
+  --text-3: #3a3a44;
+  --muted: #5c5c68;
+  --faint: #666672;
+  --ghost: #9a9aa6;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-mode='system'] {
+    --ok: #1e7f45;
+    --error: #c42b2b;
+    --error-bg: rgba(196, 43, 43, 0.08);
+
+    --bg: #f4f4f6;
+    --panel: #ececf0;
+    --card: #ffffff;
+    --card-edge: #dedee4;
+    --raised: #e6e6eb;
+    --raised-2: #dcdce2;
+    --deep: #e6e6eb;
+    --shadow: #5e5e6a;
+
+    --line: #dedee4;
+    --line-2: #d4d4db;
+    --line-strong: #bcbcc6;
+    --track: #cfcfd7;
+
+    --text: #141417;
+    --text-2: #2e2e36;
+    --text-3: #3a3a44;
+    --muted: #5c5c68;
+    --faint: #666672;
+    --ghost: #9a9aa6;
+
+    color-scheme: light;
+  }
+}
+
+/* Barvy zvýraznění. Výchozí je růžová. */
+
+:root,
+[data-color='pink'] {
+  /* Růžová */
+  --accent-d: #e85cc6;
+  --on-accent-d: #1a0416;
+  --accent-shadow-d: #82346f;
+  --logo-accent-d: #e85cc6;
+  --accent-l: #ad2c90;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #e85cc6;
+  --logo-accent-l: #df58be;
+}
+
+[data-color='orange'] {
+  /* Oranžová */
+  --accent-d: #ff9e42;
+  --on-accent-d: #1c1107;
+  --accent-shadow-d: #7a4818;
+  --logo-accent-d: #ff9e42;
+  --accent-l: #a34b00;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #f59a48;
+  --logo-accent-l: #e06a00;
+}
+
+[data-color='yellow'] {
+  /* Žlutá */
+  --accent-d: #ffcc33;
+  --on-accent-d: #1c1606;
+  --accent-shadow-d: #7a6218;
+  --logo-accent-d: #ffcc33;
+  --accent-l: #856500;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #d9ad2b;
+  --logo-accent-l: #ab8922;
+}
+
+[data-color='green'] {
+  /* Zelená */
+  --accent-d: #7be03a;
+  --on-accent-d: #0e1906;
+  --accent-shadow-d: #3b6c1c;
+  --logo-accent-d: #7be03a;
+  --accent-l: #357a0c;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #6dc734;
+  --logo-accent-l: #569d29;
+}
+
+[data-color='teal'] {
+  /* Tyrkys */
+  --accent-d: #2ed3c6;
+  --on-accent-d: #051716;
+  --accent-shadow-d: #16655f;
+  --logo-accent-d: #2ed3c6;
+  --accent-l: #08776f;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #2bc6ba;
+  --logo-accent-l: #229c93;
+}
+
+[data-color='blue'] {
+  /* Modrá */
+  --accent-d: #4d9fff;
+  --on-accent-d: #08111c;
+  --accent-shadow-d: #285385;
+  --logo-accent-d: #4d9fff;
+  --accent-l: #1f66c9;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #4d9fff;
+  --logo-accent-l: #458fe5;
+}
+
+[data-color='violet'] {
+  /* Fialová */
+  --accent-d: #9b7bff;
+  --on-accent-d: #110e1c;
+  --accent-shadow-d: #57458f;
+  --logo-accent-d: #9b7bff;
+  --accent-l: #6447d6;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #9b7bff;
+  --logo-accent-l: #9677f7;
+}
+
+[data-color='coral'] {
+  /* Korálová */
+  --accent-d: #ff6b5b;
+  --on-accent-d: #1c0c0a;
+  --accent-shadow-d: #873930;
+  --logo-accent-d: #ff6b5b;
+  --accent-l: #c2362a;
+  --on-accent-l: #ffffff;
+  --accent-shadow-l: #ff6b5b;
+  --logo-accent-l: #e86153;
+}
+
+/* Akcent podle režimu. Opakuje se i na prvcích s data-color (náhledy barev v nastavení). */
+
+:root,
+[data-color] {
+  --accent: var(--accent-d);
+  --on-accent: var(--on-accent-d);
+  --accent-shadow: var(--accent-shadow-d);
+  --logo-accent: var(--logo-accent-d);
+}
+
+:root[data-mode='light'],
+:root[data-mode='light'] [data-color] {
+  --accent: var(--accent-l);
+  --on-accent: var(--on-accent-l);
+  --accent-shadow: var(--accent-shadow-l);
+  --logo-accent: var(--logo-accent-l);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-mode='system'],
+  :root[data-mode='system'] [data-color] {
+    --accent: var(--accent-l);
+    --on-accent: var(--on-accent-l);
+    --accent-shadow: var(--accent-shadow-l);
+    --logo-accent: var(--logo-accent-l);
+  }
 }
 
 *,
@@ -144,6 +334,13 @@ textarea:focus-visible {
   display: block;
 }
 
+/* Ovladač a nápis zarovnané na účaří: spodní hrana SVG sedí na spodní hraně písmen.
+   Ostatní prvky v .brand (např. tlačítko nastavení) zůstávají centrované. */
+.brand > .brand-mark,
+.brand > .brand-name {
+  align-self: baseline;
+}
+
 /* --- Ikony --- */
 
 .px-icon {
@@ -208,6 +405,7 @@ textarea:focus-visible {
   gap: 12px;
   padding: 10px 12px;
   background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-edge);
   min-width: 0;
 }
 
@@ -409,6 +607,7 @@ textarea:focus-visible {
   gap: 14px 32px;
   padding: 18px 20px;
   background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-edge);
 }
 
 .card-head {
@@ -435,6 +634,37 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
+/* Karta Aplikace: hlavička nahoře, pod ní řádek na každou aplikaci. Text řádku začíná pod nadpisem karty (dlaždice 40 px + mezera 14 px). */
+.card-apps {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.card-apps .card-head {
+  flex: none;
+}
+
+.app-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 14px 0 0 54px;
+  border-top: 1px solid var(--line);
+}
+
+.app-row .card-title {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.app-row h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
 /* --- Zprávy --- */
 
 .notice {
@@ -445,10 +675,11 @@ textarea:focus-visible {
   font-size: 13px;
   line-height: 1.45;
   background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-edge);
 }
 
 .notice.error {
-  background: rgba(240, 82, 82, 0.1);
+  background: var(--error-bg);
   border-left: 3px solid var(--error);
 }
 

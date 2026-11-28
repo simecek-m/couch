@@ -62,6 +62,12 @@ public sealed class FakeSteam(CallLog log) : ISteamService
     {
         log.Add("steam:" + action);
         if (action == SteamAction.Keep) return Task.FromResult(StepOutcome.Skip());
+        if (action == SteamAction.Close)
+        {
+            if (Current is null) return Task.FromResult(StepOutcome.Already());
+            Current = null;
+            return Task.FromResult(StepOutcome.Done());
+        }
         if (Current == action) return Task.FromResult(StepOutcome.Already());
         Current = action;
         return Task.FromResult(StepOutcome.Done());

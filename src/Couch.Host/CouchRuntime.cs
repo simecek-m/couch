@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using Couch.Core.Automation;
+using Couch.Core.Localization;
 using Couch.Core.Modes;
 using Couch.Core.Pairing;
 using Couch.Core.Services;
@@ -36,6 +37,10 @@ public sealed class CouchRuntime : IDisposable
     public string Version { get; } =
         typeof(CouchRuntime).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 
+    /// <summary>Datum vydání (yyyy-MM-dd) z publikace, ve vývojovém buildu null.</summary>
+    public string? ReleaseDate { get; } =
+        typeof(CouchRuntime).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ReleaseDate")?.Value;
+
     public string HostName { get; } = Environment.MachineName.ToLowerInvariant();
 
     private readonly ILogger _log;
@@ -48,6 +53,9 @@ public sealed class CouchRuntime : IDisposable
 
         var dir = SettingsStore.DefaultDirectory;
         Settings = new SettingsStore(Path.Combine(dir, "settings.json"), loggerFactory.CreateLogger<SettingsStore>());
+        // Hlášky z PC v jazyce z nastavení; změna se projeví hned (další hlášky, lišta).
+        Texts.Current = Settings.Current.Language;
+        Settings.Changed += () => Texts.Current = Settings.Current.Language;
 
         Display = Track(new DisplayService(Settings, loggerFactory.CreateLogger<DisplayService>()));
         Audio = Track(new AudioService(Settings, loggerFactory.CreateLogger<AudioService>()));

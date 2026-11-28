@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { api } from '../shared/api';
+import { useT } from '../shared/i18n';
 import type { DesktopState } from '../shared/types';
 import { Icon, Spinner } from '../shared/ui';
 
@@ -16,6 +17,7 @@ type Step = 'qr' | 'confirm' | 'done';
 /** Párování telefonu na PC: QR kód → potvrzení kódu → hotovo. Krok se odvozuje ze stavu serveru. */
 export function PairDialog(props: { state: DesktopState; onClose: () => void }) {
   const { state, onClose } = props;
+  const t = useT();
   const [started, setStarted] = useState<Started | null>(null);
   const [qr, setQr] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -74,9 +76,9 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
   };
 
   const steps: { id: Step; label: string }[] = [
-    { id: 'qr', label: '1 · Naskenovat' },
-    { id: 'confirm', label: '2 · Potvrdit' },
-    { id: 'done', label: '3 · Hotovo' },
+    { id: 'qr', label: t.pairStepScan },
+    { id: 'confirm', label: t.pairStepConfirm },
+    { id: 'done', label: t.pairStepDone },
   ];
   const idx = steps.findIndex((s) => s.id === step);
 
@@ -84,15 +86,13 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
     <div className="scrim center" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div role="dialog" aria-modal="true" aria-labelledby="pair-title" className="pair">
         <div className="pair-head">
-          <h2 id="pair-title">
-            Spárovat telefon
-          </h2>
-          <button ref={closeRef} type="button" className="icon-btn raised" aria-label="Zavřít" onClick={close}>
+          <h2 id="pair-title">{t.pairPhone}</h2>
+          <button ref={closeRef} type="button" className="icon-btn raised" aria-label={t.close} onClick={close}>
             <Icon.Close />
           </button>
         </div>
 
-        <ol className="pair-steps" aria-label="Kroky párování">
+        <ol className="pair-steps" aria-label={t.pairSteps}>
           {steps.map((s, i) => (
             <li key={s.id} aria-current={s.id === step ? 'step' : undefined} className={i <= idx ? 'on' : ''}>
               <span className="bar" />
@@ -109,39 +109,39 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
 
         {step === 'qr' && (
           <div className="pair-body qr">
-            <div className="qr-box" aria-label="QR kód pro spárování" role="img">
+            <div className="qr-box" aria-label={t.pairQr} role="img">
               {expired ? (
                 <button type="button" className="btn btn-primary" onClick={start}>
-                  Nový kód
+                  {t.newCode}
                 </button>
               ) : qr ? (
                 <span dangerouslySetInnerHTML={{ __html: qr }} />
               ) : (
-                <Spinner label="Připravuji kód" />
+                <Spinner label={t.preparingCode} />
               )}
             </div>
             <div className="qr-text">
-              <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45 }}>Naskenuj kód fotoaparátem telefonu.</span>
+              <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45 }}>{t.scanWithCamera}</span>
               <span className="hint" style={{ fontSize: 13 }}>
-                Telefon musí být na stejné Wi-Fi jako PC. Kód platí 2 minuty a jde použít jen jednou.
+                {t.pairRequirements}
               </span>
               {started && !expired && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 6 }}>
-                  <span className="hint">Nebo v aplikaci Couch na ploše telefonu zadej kód</span>
-                  <span className="pixel short-code" aria-label={`Kód ${started.shortCode.split('').join(' ')}`}>
+                  <span className="hint">{t.orEnterCode}</span>
+                  <span className="pixel short-code" aria-label={t.codeAria(started.shortCode.split('').join(' '))}>
                     {started.shortCode}
                   </span>
                 </div>
               )}
               {started && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <span className="hint">Nebo otevři v telefonu</span>
+                  <span className="hint">{t.orOpenOnPhone}</span>
                   <span className="mono url">{started.url.replace(/^http:\/\//, '')}</span>
                 </div>
               )}
               {started && (
                 <span className="hint">
-                  {expired ? 'Platnost kódu vypršela.' : `Platnost vyprší za ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`}
+                  {expired ? t.codeExpired : t.expiresIn(`${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`)}
                 </span>
               )}
             </div>
@@ -151,21 +151,21 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
         {step === 'confirm' && claim && (
           <div className="pair-body confirm">
             <span style={{ fontSize: 16, lineHeight: 1.45 }}>
-              <strong style={{ fontWeight: 700 }}>{claim.name}</strong> chce ovládat tento počítač.
+              {t.wantsControl(<strong style={{ fontWeight: 700 }}>{claim.name}</strong>)}
             </span>
             <div className="code-box">
-              <span className="hint">Zkontroluj, že telefon ukazuje stejný kód</span>
+              <span className="hint">{t.checkSameCode}</span>
               <span className="pixel code">{claim.code}</span>
             </div>
             <span className="hint" style={{ fontSize: 13 }}>
-              Spárovaný telefon může přepínat presety, měnit hlasitost a ovládat myš a klávesnici.
+              {t.pairedCan}
             </span>
             <div className="pair-actions">
               <button type="button" className="btn btn-primary" onClick={approve}>
-                Povolit
+                {t.allow}
               </button>
               <button type="button" className="btn btn-secondary" onClick={reject}>
-                Odmítnout
+                {t.reject}
               </button>
             </div>
           </div>
@@ -177,13 +177,13 @@ export function PairDialog(props: { state: DesktopState; onClose: () => void }) 
               <Icon.Check />
             </span>
             <span style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>
-              {completed} je spárovaný
+              {t.isPaired(completed ?? '')}
             </span>
             <span className="hint" style={{ fontSize: 13 }}>
-              Najdeš ho v Nastavení → Systém → Spárované telefony, kde ho můžeš kdykoli odebrat.
+              {t.findInSettings}
             </span>
             <button type="button" className="btn btn-secondary" style={{ marginTop: 8, minHeight: 48, padding: '0 28px', fontSize: 15 }} onClick={close}>
-              Hotovo
+              {t.done}
             </button>
           </div>
         )}

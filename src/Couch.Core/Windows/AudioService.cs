@@ -1,3 +1,4 @@
+using Couch.Core.Localization;
 using Couch.Core.Services;
 using Couch.Core.Settings;
 using Microsoft.Extensions.Logging;
@@ -80,8 +81,8 @@ public sealed class AudioService : IAudioService, IMMNotificationClient, IDispos
                 if (DateTime.UtcNow >= deadline)
                 {
                     return StepOutcome.Fail(target == AudioTarget.Tv
-                        ? "Zvukový výstup TV se neobjevil. Je TV zapnutá a přiřazená v Nastavení?"
-                        : "Sluchátka nejsou připojená nebo přiřazená v Nastavení.");
+                        ? Texts.TvAudioMissing
+                        : Texts.HeadphonesMissing);
                 }
                 await Task.Delay(500, ct);
             }

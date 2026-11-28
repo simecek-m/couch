@@ -1,5 +1,6 @@
 using System.Net;
 using System.Reflection;
+using Couch.Core.Localization;
 using Couch.Host.Platform;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -169,7 +170,7 @@ public sealed class RemoteServer(CouchRuntime rt)
             if (_app is not null) return;
             Error = null;
             if (ensureFirewall && !DevOptions.SkipFirewall && !await Firewall.EnsureAsync(port, _log))
-                Error = "Pravidlo firewallu se nepodařilo vytvořit, telefon se možná nepřipojí. Povol Couch ve Windows Firewallu pro privátní sítě.";
+                Error = Texts.FirewallFailed;
 
             var app = WebShared.Build(rt, b => b.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Any, port)));
             app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(20) });
@@ -206,7 +207,7 @@ public sealed class RemoteServer(CouchRuntime rt)
             {
                 await app.DisposeAsync();
                 _log.LogError(ex, "Server pro telefon nejde spustit na portu {Port}", port);
-                Error = $"Port {port} je obsazený nebo nedostupný. Změň ho v nastavení (server.port).";
+                Error = Texts.PortUnavailable(port);
                 return;
             }
             _app = app;
