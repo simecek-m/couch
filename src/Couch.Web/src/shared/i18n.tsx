@@ -38,7 +38,14 @@ const cs = {
   modeNames: { couch: 'televize', desk: 'počítač' } as Record<ModeId, string>,
   displayTargets: { monitor: 'Monitor', tv: 'TV', both: 'Oba' } as Record<DisplayTarget, string>,
   audioTargets: { headphones: 'Sluchátka', tv: 'TV' } as Record<AudioTarget, string>,
-  steamActions: { keep: 'Nechat být', window: 'Okno', bigPicture: 'Big Picture' } as Record<SteamAction, string>,
+  steamActions: { keep: 'Ignorovat', window: 'Okno', bigPicture: 'Big Picture', close: 'Vypnout' } as Record<SteamAction, string>,
+  /** Popis pod názvem Steamu podle zvolené akce. */
+  steamActionDesc: {
+    keep: 'Couch ho nechá, jak je',
+    window: 'Spustí se v okně',
+    bigPicture: 'Spustí se v Big Picture',
+    close: 'Steam se ukončí',
+  } as Record<SteamAction, string>,
   stepNames: { display: 'Obraz', audio: 'Zvuk', steam: 'Steam' } as Record<StepResult['step'], string>,
 
   // Zařízení
@@ -66,7 +73,8 @@ const cs = {
   whatPresetDoes: 'Co udělá preset',
   displayDesc: 'Kam posílat obraz',
   audioDesc: 'Kam posílat zvuk',
-  steamDesc: 'Okno a Big Picture Steam zároveň spustí',
+  apps: 'Aplikace',
+  appsDesc: 'Co se při přepnutí spustí nebo ukončí',
   reconnecting: 'Spojení s Couchem se obnovuje…',
 
   // Nastavení
@@ -266,7 +274,13 @@ const en: Dict = {
   modeNames: { couch: 'television', desk: 'computer' },
   displayTargets: { monitor: 'Monitor', tv: 'TV', both: 'Both' },
   audioTargets: { headphones: 'Headphones', tv: 'TV' },
-  steamActions: { keep: 'Leave as is', window: 'Window', bigPicture: 'Big Picture' },
+  steamActions: { keep: 'Ignore', window: 'Window', bigPicture: 'Big Picture', close: 'Quit' },
+  steamActionDesc: {
+    keep: 'Couch leaves it as is',
+    window: 'Starts in a window',
+    bigPicture: 'Starts in Big Picture',
+    close: 'Steam quits',
+  },
   stepNames: { display: 'Display', audio: 'Sound', steam: 'Steam' },
 
   deviceStatus: { on: 'connected', off: 'disconnected', problem: 'problem' },
@@ -292,7 +306,8 @@ const en: Dict = {
   whatPresetDoes: 'What the preset does',
   displayDesc: 'Where to send the picture',
   audioDesc: 'Where to send the sound',
-  steamDesc: 'Window and Big Picture also start Steam',
+  apps: 'Apps',
+  appsDesc: 'What starts or quits when switching',
   reconnecting: 'Reconnecting to Couch…',
 
   closeSettings: 'Close settings',

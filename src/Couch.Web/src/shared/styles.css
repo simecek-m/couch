@@ -634,6 +634,37 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
+/* Karta Aplikace: hlavička nahoře, pod ní řádek na každou aplikaci. Text řádku začíná pod nadpisem karty (dlaždice 40 px + mezera 14 px). */
+.card-apps {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.card-apps .card-head {
+  flex: none;
+}
+
+.app-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 14px 0 0 54px;
+  border-top: 1px solid var(--line);
+}
+
+.app-row .card-title {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.app-row h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
 /* --- Zprávy --- */
 
 .notice {

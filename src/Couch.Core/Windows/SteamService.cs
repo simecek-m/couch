@@ -49,6 +49,14 @@ public sealed class SteamService : ISteamService, IDisposable
         var s = Detect();
         try
         {
+            if (action == SteamAction.Close)
+            {
+                // Neběžící Steam nespouštět jen kvůli ukončení; steam://exit ho ukončí jako volba Konec v jeho menu.
+                if (!s.Running) return StepOutcome.Already();
+                Open("steam://exit");
+                return StepOutcome.Done(Texts.SteamClosing);
+            }
+
             if (action == SteamAction.BigPicture)
             {
                 if (s.BigPicture) return StepOutcome.Already();

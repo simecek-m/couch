@@ -94,6 +94,15 @@ public class SettingsStoreTests
         Assert.Equal(SteamAction.BigPicture, s.Modes[ModeId.Couch].Steam);
         Assert.Equal(47900, s.Server.Port);
     }
+
+    [Fact]
+    public void Steam_close_round_trips_as_close()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new ModeConfig { Steam = SteamAction.Close }, CouchJson.Options);
+        Assert.Contains("\"steam\": \"close\"", json);
+        var back = System.Text.Json.JsonSerializer.Deserialize<ModeConfig>(json, CouchJson.Options)!;
+        Assert.Equal(SteamAction.Close, back.Steam);
+    }
 }
 
 public class ControllerPathTests

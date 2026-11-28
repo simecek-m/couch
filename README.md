@@ -7,8 +7,8 @@ Turn on the controller and the picture, sound and Steam move to the TV.
 
 ### 1. Two presets, Television and Computer
 
-Each one sets the display (monitor / TV / both), the audio output (headphones / TV) and Steam (leave as is /
-window / Big Picture), in that order. A failed step doesn't stop the rest.
+Each one sets the display (monitor / TV / both), the audio output (headphones / TV) and apps: Steam
+(ignore / window / Big Picture / quit), in that order. A failed step doesn't stop the rest.
 
 ![Main window with the Television preset active](docs/screenshots/desktop.png)
 

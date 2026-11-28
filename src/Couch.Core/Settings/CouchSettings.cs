@@ -10,7 +10,8 @@ public enum DisplayTarget { Monitor, Tv, Both }
 
 public enum AudioTarget { Headphones, Tv }
 
-public enum SteamAction { Keep, Window, BigPicture }
+/// <summary>Co udělat se Steamem: nechat být (v UI „Ignorovat“), spustit v okně nebo v Big Picture, nebo ukončit.</summary>
+public enum SteamAction { Keep, Window, BigPicture, Close }
 
 /// <summary>Co udělat při změně stavu ovladače.</summary>
 public enum ModeChoice { Couch, Desk, None }

@@ -10,7 +10,7 @@ import { SettingsPanel } from './Settings';
 
 const DISPLAY_TARGETS: DisplayTarget[] = ['monitor', 'tv', 'both'];
 const AUDIO_TARGETS: AudioTarget[] = ['headphones', 'tv'];
-const STEAM_ACTIONS: SteamAction[] = ['keep', 'window', 'bigPicture'];
+const STEAM_ACTIONS: SteamAction[] = ['keep', 'window', 'bigPicture', 'close'];
 
 export function App() {
   const { state, setState, connection } = useLiveState<DesktopState>();
@@ -199,17 +199,23 @@ export function App() {
             <Segmented label={t.audio} options={options(AUDIO_TARGETS, t.audioTargets)} value={mode.audio} onChange={(audio) => updateMode({ audio })} />
           </section>
 
-          <section className="card">
+          <section className="card card-apps">
             <div className="card-head">
               <span className="icon-tile">
                 <Icon.Apps />
               </span>
               <span className="card-title">
-                <h3>{t.steam}</h3>
-                <span>{t.steamDesc}</span>
+                <h3>{t.apps}</h3>
+                <span>{t.appsDesc}</span>
               </span>
             </div>
-            <Segmented label={t.steam} options={options(STEAM_ACTIONS, t.steamActions)} value={mode.steam} onChange={(steam) => updateMode({ steam })} />
+            <div className="app-row">
+              <span className="card-title">
+                <h4>{t.steam}</h4>
+                <span>{t.steamActionDesc[mode.steam]}</span>
+              </span>
+              <Segmented label={t.steam} options={options(STEAM_ACTIONS, t.steamActions)} value={mode.steam} onChange={(steam) => updateMode({ steam })} />
+            </div>
           </section>
         </div>
       </main>

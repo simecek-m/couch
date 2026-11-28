@@ -30,7 +30,7 @@ export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; 
     ? state.steam.bigPicture
       ? 'Big Picture'
       : state.steam.running
-        ? cur.steam === 'keep'
+        ? cur.steam === 'keep' || cur.steam === 'close'
           ? t.steamRunning
           : t.steamActions[cur.steam]
         : t.steamNotRunning

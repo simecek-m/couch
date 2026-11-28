@@ -1,7 +1,7 @@
 export type ModeId = 'couch' | 'desk';
 export type DisplayTarget = 'monitor' | 'tv' | 'both';
 export type AudioTarget = 'headphones' | 'tv';
-export type SteamAction = 'keep' | 'window' | 'bigPicture';
+export type SteamAction = 'keep' | 'window' | 'bigPicture' | 'close';
 export type ModeChoice = 'couch' | 'desk' | 'none';
 export type ConnectionFilter = 'bluetoothOnly' | 'any';
 export type ControllerConnection = 'none' | 'bluetooth' | 'usb';

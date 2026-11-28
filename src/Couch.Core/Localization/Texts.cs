@@ -57,5 +57,6 @@ public static class Texts
     public static string TvAudioMissing => T("Zvukový výstup TV se neobjevil. Je TV zapnutá a přiřazená v Nastavení?", "The TV sound output didn't appear. Is the TV on and assigned in Settings?");
     public static string HeadphonesMissing => T("Sluchátka nejsou připojená nebo přiřazená v Nastavení.", "The headphones aren't connected or assigned in Settings.");
     public static string SteamStarting => T("Steam se spouští", "Steam is starting");
+    public static string SteamClosing => T("Steam se ukončuje", "Steam is quitting");
     public static string SteamMissing => T("Steam není nainstalovaný nebo nemá zaregistrované odkazy steam://.", "Steam isn't installed or hasn't registered steam:// links.");
 }
