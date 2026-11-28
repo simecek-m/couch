@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 namespace Couch.Host.Platform;
 
-/// <summary>Spuštění po přihlášení přes HKCU\...\Run.</summary>
+/// <summary>Run at login via HKCU\...\Run.</summary>
 public static class Autostart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -34,12 +34,12 @@ public static class Autostart
         }
         catch (Exception ex)
         {
-            log.LogError(ex, "Nastavení spuštění po přihlášení selhalo");
+            log.LogError(ex, "Setting run at login failed");
         }
     }
 }
 
-/// <summary>Pravidlo Windows Firewallu pro server telefonu, jen pro privátní profil.</summary>
+/// <summary>Windows Firewall rule for the phone server, private profile only.</summary>
 public static class Firewall
 {
     public const string RuleName = "Couch Remote Control";
@@ -50,26 +50,26 @@ public static class Firewall
         return code == 0;
     }
 
-    /// <summary>Vytvoří pravidlo. Bez práv správce si Windows řekne o potvrzení (UAC).</summary>
+    /// <summary>Creates the rule. Without admin rights, Windows asks for confirmation (UAC).</summary>
     public static Task<bool> EnsureAsync(int port, ILogger log) => Task.Run(() =>
     {
         try
         {
             if (RuleExists())
             {
-                // Pravidlo se starým portem nahradit.
+                // Replace a rule with an old port.
                 RunNetsh($"advfirewall firewall delete rule name=\"{RuleName}\"", elevated: !IsAdmin());
             }
             var exe = Environment.ProcessPath!;
             var args = $"advfirewall firewall add rule name=\"{RuleName}\" dir=in action=allow protocol=TCP localport={port} profile=private program=\"{exe}\" enable=yes";
             var (code, output) = RunNetsh(args, elevated: !IsAdmin());
-            if (code != 0) log.LogWarning("Pravidlo firewallu se nepodařilo vytvořit ({Code}): {Output}", code, output);
-            else log.LogInformation("Pravidlo firewallu vytvořeno pro port {Port}", port);
+            if (code != 0) log.LogWarning("Creating the firewall rule failed ({Code}): {Output}", code, output);
+            else log.LogInformation("Firewall rule created for port {Port}", port);
             return code == 0;
         }
         catch (Exception ex)
         {
-            log.LogWarning(ex, "Pravidlo firewallu se nepodařilo vytvořit");
+            log.LogWarning(ex, "Creating the firewall rule failed");
             return false;
         }
     });
@@ -80,11 +80,11 @@ public static class Firewall
         {
             if (!RuleExists()) return;
             var (code, _) = RunNetsh($"advfirewall firewall delete rule name=\"{RuleName}\"", elevated: !IsAdmin());
-            log.LogInformation("Pravidlo firewallu odebráno ({Code})", code);
+            log.LogInformation("Firewall rule removed ({Code})", code);
         }
         catch (Exception ex)
         {
-            log.LogWarning(ex, "Pravidlo firewallu se nepodařilo odebrat");
+            log.LogWarning(ex, "Removing the firewall rule failed");
         }
     });
 
@@ -110,7 +110,7 @@ public static class Firewall
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
-            return (1223, "Uživatel zrušil potvrzení UAC");
+            return (1223, "The user canceled the UAC prompt");
         }
     }
 
@@ -123,7 +123,7 @@ public static class Firewall
 
 public static class NetworkInfo
 {
-    /// <summary>IPv4 adresa PC na domácí síti: privátní rozsah, rozhraní s bránou, ne virtuální adaptér.</summary>
+    /// <summary>The PC's IPv4 address on the home network: a private range, an interface with a gateway, not a virtual adapter.</summary>
     public static IPAddress? LanAddress()
     {
         var candidates = new List<(IPAddress Ip, int Score)>();
@@ -147,7 +147,7 @@ public static class NetworkInfo
         return candidates.OrderByDescending(c => c.Score).Select(c => c.Ip).FirstOrDefault();
     }
 
-    /// <summary>10/8, 172.16/12, 192.168/16 a loopback.</summary>
+    /// <summary>10/8, 172.16/12, 192.168/16 and loopback.</summary>
     public static bool IsPrivate(IPAddress? ip)
     {
         if (ip is null) return false;
@@ -169,12 +169,12 @@ internal static class Dwm
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     private const int DWMWA_CAPTION_COLOR = 35;
 
-    /// <summary>Tmavý titulek okna, barva pozadí aplikace (#08090B).</summary>
+    /// <summary>Dark window title bar, the app's background color (#08090B).</summary>
     public static void UseDarkTitleBar(IntPtr hwnd)
     {
         var on = 1;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref on, sizeof(int));
-        var color = 0x000B0908; // COLORREF je 0x00BBGGRR
+        var color = 0x000B0908; // COLORREF is 0x00BBGGRR
         DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref color, sizeof(int));
     }
 }

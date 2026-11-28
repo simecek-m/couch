@@ -3,10 +3,10 @@ import { useT, type Dict } from './i18n';
 import type { CommonState, DeviceBattery } from './types';
 import { DeviceIcon, Icon, type DeviceStatus } from './ui';
 
-/** Slabá baterie: 20 % a méně a nenabíjí se. */
+/** Low battery: 20 % or less and not charging. */
 export const isLow = (b: DeviceBattery) => b.percent !== null && b.percent <= 20 && !b.charging;
 
-/** Procenta baterie s ikonou; při nabíjení blesk, pod 20 % červeně. */
+/** Battery percentage with an icon; a lightning bolt while charging, red below 20 %. */
 export function Battery({ battery }: { battery: DeviceBattery }) {
   const t = useT();
   if (battery.percent === null) return null;
@@ -35,12 +35,12 @@ export interface DeviceRow {
   battery?: DeviceBattery;
 }
 
-/** Ovladač a sluchátka se stavem a baterií – stejné na PC i v telefonu. */
+/** Controller and headset with status and battery – the same on the PC and the phone. */
 export function deviceRows(state: Pick<CommonState, 'controller' | 'batteries'>, t: Dict): DeviceRow[] {
   const rows: DeviceRow[] = [];
   const connected = state.controller.connection !== 'none';
   const pad = connected ? state.batteries.find((b) => b.kind === 'controller') : undefined;
-  // Baterie přečtená, ale bez hodnoty = ovladač hlásí chybu nabíjení nebo nejde číst.
+  // Battery read but without a value = the controller reports a charging error or can't be read.
   const padProblem = connected && pad !== undefined && (pad.percent === null || isLow(pad));
   rows.push({
     key: 'controller',
@@ -64,7 +64,7 @@ export function deviceRows(state: Pick<CommonState, 'controller' | 'batteries'>,
   return rows;
 }
 
-/** Řádek zařízení: ikona obarvená podle stavu, název, stav a baterie vpravo. */
+/** Device row: icon colored by status, name, status and battery on the right. */
 export function DeviceChip({ row, className = 'chip' }: { row: DeviceRow; className?: string }) {
   return (
     <div className={className}>

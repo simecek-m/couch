@@ -2,7 +2,7 @@ import { useT } from '../shared/i18n';
 import { BrandMark, Icon } from '../shared/ui';
 import { hrefOf, type Route } from './router';
 
-/** Hlavička hlavní stránky: logo s názvem PC pod ním, vpravo tlačítko na ovládání. */
+/** Main page header: the logo with the PC name below it, the control button on the right. */
 export function PhoneHeader(props: { host: string; offline: boolean; navigate: (r: Route) => void }) {
   const t = useT();
   return (

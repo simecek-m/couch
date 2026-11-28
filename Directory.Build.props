@@ -3,12 +3,12 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Company>Couch</Company>
     <Product>Couch</Product>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <!-- Publikace má být jen Couch.exe: symboly uvnitř, bez XML dokumentace balíčků. -->
+    <!-- The publish output should be just Couch.exe: symbols embedded, no package XML docs. -->
     <DebugType>embedded</DebugType>
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
   </PropertyGroup>

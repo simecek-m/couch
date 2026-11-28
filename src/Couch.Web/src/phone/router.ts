@@ -16,7 +16,7 @@ function parse(pathname: string): Route {
   return found ?? 'modes';
 }
 
-/** Jednoduché směrování přes History API (stránka /m/* vrací vždy stejný index.html). */
+/** Simple routing via the History API (the /m/* page always returns the same index.html). */
 export function useRoute(): [Route, (r: Route) => void] {
   const [route, setRoute] = useState<Route>(() => parse(location.pathname));
   useEffect(() => {

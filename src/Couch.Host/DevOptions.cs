@@ -1,12 +1,12 @@
 namespace Couch.Host;
 
 /// <summary>
-/// Přepínače pro vývoj a ruční testování (proměnné prostředí). V běžném provozu nejsou nastavené.
+/// Switches for development and manual testing (environment variables). Not set in normal use.
 /// <list type="bullet">
-/// <item>COUCH_DATA_DIR – složka s nastavením a logy místo %APPDATA%\Couch</item>
-/// <item>COUCH_LOCAL_PORT – pevný port lokálního rozhraní místo náhodného</item>
-/// <item>COUCH_DEV_TOKEN – pevný lokální token (pro otevření /app v prohlížeči přes #token=…)</item>
-/// <item>COUCH_SKIP_FIREWALL=1 – nevytvářet ani neodebírat pravidlo firewallu (žádná výzva UAC)</item>
+/// <item>COUCH_DATA_DIR – folder for settings and logs instead of %APPDATA%\Couch</item>
+/// <item>COUCH_LOCAL_PORT – fixed port of the local interface instead of a random one</item>
+/// <item>COUCH_DEV_TOKEN – fixed local token (for opening /app in a browser via #token=…)</item>
+/// <item>COUCH_SKIP_FIREWALL=1 – don't create or remove the firewall rule (no UAC prompt)</item>
 /// </list>
 /// </summary>
 internal static class DevOptions

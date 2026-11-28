@@ -8,12 +8,12 @@ import { App } from '@couch/desktop/App';
 installMock();
 
 const v = view();
-/** Pohled → sekce dialogu nastavení. */
+/** View → settings dialog section. */
 const SECTIONS: Record<string, string> = { settings: 'general', appearance: 'look', controller: 'controller', devices: 'devices', phone: 'phone', pair: 'phone', about: 'about' };
 const section = SECTIONS[v];
 if (section) {
   clickWhenReady(
-    // Ozubené kolo v hlavičce postranního panelu (popisek se mění s jazykem).
+    // The gear in the sidebar header (its label changes with the language).
     (b) => b.matches('.brand .icon-btn'),
     () =>
       clickWhenReady(

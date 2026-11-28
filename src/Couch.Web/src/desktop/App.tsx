@@ -23,7 +23,7 @@ export function App() {
   useLanguage(state?.language);
   const t = useT();
 
-  // Po startu ukázat aktivní preset.
+  // Show the active preset after startup.
   useEffect(() => {
     if (state && selected === null) setSelected(state.activeMode ?? 'couch');
   }, [state, selected]);

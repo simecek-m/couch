@@ -3,7 +3,7 @@ using Couch.Core.Settings;
 
 namespace Couch.Core.Tests;
 
-/// <summary>Zapisuje pořadí volání kroků napříč službami.</summary>
+/// <summary>Records the order of step calls across services.</summary>
 public sealed class CallLog
 {
     public List<string> Calls { get; } = [];

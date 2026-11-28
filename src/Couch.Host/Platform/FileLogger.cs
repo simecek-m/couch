@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 namespace Couch.Host.Platform;
 
 /// <summary>
-/// Jednoduchý logger do denních souborů v %APPDATA%\Couch\logs, ponechá posledních 7 dní.
-/// Staré soubory maže při startu a při přechodu na nový den; jeden denní soubor má strop <see cref="MaxFileBytes"/>.
+/// A simple logger writing daily files to %APPDATA%\Couch\logs, keeping the last 7 days.
+/// Deletes old files at startup and when the day changes; a single daily file is capped at <see cref="MaxFileBytes"/>.
 /// </summary>
 public sealed class FileLoggerProvider : ILoggerProvider
 {
@@ -54,7 +54,7 @@ public sealed class FileLoggerProvider : ILoggerProvider
                     var path = Path.Combine(_dir, $"couch-{today:yyyyMMdd}.log");
                     _writer = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite), Encoding.UTF8) { AutoFlush = true };
                     _full = _writer.BaseStream.Position >= MaxFileBytes;
-                    // Aplikace běží v oznamovací oblasti klidně týdny, úklid jen při startu by nestačil.
+                    // The app can run in the notification area for weeks, cleaning up only at startup wouldn't be enough.
                     if (newDay) Cleanup();
                 }
                 if (_full) return;
@@ -62,12 +62,12 @@ public sealed class FileLoggerProvider : ILoggerProvider
                 if (_writer.BaseStream.Position >= MaxFileBytes)
                 {
                     _full = true;
-                    _writer.WriteLine($"{now:HH:mm:ss.fff} WRN FileLogger: Log dosáhl {MaxFileBytes / (1024 * 1024)} MB, do konce dne se dál nezapisuje.");
+                    _writer.WriteLine($"{now:HH:mm:ss.fff} WRN FileLogger: Log reached {MaxFileBytes / (1024 * 1024)} MB, nothing more is written until the end of the day.");
                 }
             }
             catch
             {
-                // Logování nesmí shodit aplikaci.
+                // Logging must never crash the app.
             }
         }
     }

@@ -9,14 +9,14 @@ using static Couch.Core.Windows.User32;
 namespace Couch.Core.Windows;
 
 /// <summary>
-/// Stav Steamu (proces steam.exe, okno Big Picture) a přepínání přes steam:// URL.
-/// Okna se sledují přes SetWinEventHook ve vlastním vlákně se smyčkou zpráv, bez dotazování.
+/// Steam state (the steam.exe process, the Big Picture window) and switching via steam:// URLs.
+/// Windows are tracked with SetWinEventHook on a dedicated thread with a message loop, no polling.
 /// </summary>
 public sealed class SteamService : ISteamService, IDisposable
 {
     /// <summary>
-    /// Okno Big Picture (Steam 2025, ověřeno): proces steamwebhelper.exe, třída SDL_app, titulek podle jazyka Steamu,
-    /// např. „Steam Big Picture Mode“ nebo „Steam – režim Big Picture“. Proto se hledá „Steam“ + „Big Picture“.
+    /// The Big Picture window (Steam 2025, verified): process steamwebhelper.exe, class SDL_app, title depends on Steam's language,
+    /// e.g. "Steam Big Picture Mode" or "Steam – režim Big Picture". That's why it looks for "Steam" + "Big Picture".
     /// </summary>
     internal static bool IsBigPictureTitle(string title) =>
         title.StartsWith("Steam", StringComparison.OrdinalIgnoreCase)
@@ -51,7 +51,7 @@ public sealed class SteamService : ISteamService, IDisposable
         {
             if (action == SteamAction.Close)
             {
-                // Neběžící Steam nespouštět jen kvůli ukončení; steam://exit ho ukončí jako volba Konec v jeho menu.
+                // Don't start Steam just to quit it; steam://exit quits it like the Exit item in its menu.
                 if (!s.Running) return StepOutcome.Already();
                 Open("steam://exit");
                 return StepOutcome.Done(Texts.SteamClosing);
@@ -64,7 +64,7 @@ public sealed class SteamService : ISteamService, IDisposable
                 return StepOutcome.Done(s.Running ? null : Texts.SteamStarting);
             }
 
-            // Okno: zavřít Big Picture, pokud běží, a otevřít hlavní okno (Steam spustí, když neběží).
+            // Window: close Big Picture if it's running and open the main window (starts Steam if it isn't running).
             if (s.BigPicture)
             {
                 Open("steam://close/bigpicture");
@@ -75,7 +75,7 @@ public sealed class SteamService : ISteamService, IDisposable
         }
         catch (Win32Exception ex)
         {
-            _log.LogWarning(ex, "steam:// URL nejde otevřít");
+            _log.LogWarning(ex, "Can't open the steam:// URL");
             return StepOutcome.Fail(Texts.SteamMissing);
         }
     }
@@ -88,7 +88,7 @@ public sealed class SteamService : ISteamService, IDisposable
         var steam = Process.GetProcessesByName("steam");
         var running = steam.Length > 0;
         var helpers = Process.GetProcessesByName("steamwebhelper");
-        // Okna nového UI Steamu (hlavní okno i Big Picture) vlastní steamwebhelper, ne steam.exe.
+        // Windows of the new Steam UI (both the main window and Big Picture) belong to steamwebhelper, not steam.exe.
         var pids = steam.Concat(helpers).Select(p => (uint)p.Id).ToHashSet();
         foreach (var p in steam.Concat(helpers)) p.Dispose();
         if (!running) return new SteamState(false, false);
@@ -113,13 +113,13 @@ public sealed class SteamService : ISteamService, IDisposable
     {
         _threadId = GetCurrentThreadId();
         _hookProc = OnWinEvent;
-        // Vytvoření, zničení, zobrazení a skrytí okna; změna titulku zachytí přepnutí Steamu do Big Picture.
+        // Window creation, destruction, show and hide; a title change catches Steam switching to Big Picture.
         var hook1 = SetWinEventHook(EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE, IntPtr.Zero, _hookProc, 0, 0,
             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
         var hook2 = SetWinEventHook(EVENT_OBJECT_NAMECHANGE, EVENT_OBJECT_NAMECHANGE, IntPtr.Zero, _hookProc, 0, 0,
             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
         if (hook1 == IntPtr.Zero || hook2 == IntPtr.Zero)
-            _log.LogWarning("SetWinEventHook selhal, stav Steamu se nebude aktualizovat sám");
+            _log.LogWarning("SetWinEventHook failed, the Steam state won't update by itself");
 
         while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
         {
@@ -133,7 +133,7 @@ public sealed class SteamService : ISteamService, IDisposable
 
     private void OnWinEvent(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
     {
-        // Jen okna jako celek; přepočet se sloučí do jednoho po utišení událostí.
+        // Only whole windows; recomputations are merged into one once the events settle.
         if (idObject != OBJID_WINDOW || idChild != 0) return;
         _debounce.Change(300, Timeout.Infinite);
     }
@@ -143,7 +143,7 @@ public sealed class SteamService : ISteamService, IDisposable
         var now = Detect();
         if (now == _state) return;
         _state = now;
-        _log.LogInformation("Steam: běží {Running}, Big Picture {BigPicture}", now.Running, now.BigPicture);
+        _log.LogInformation("Steam: running {Running}, Big Picture {BigPicture}", now.Running, now.BigPicture);
         Changed?.Invoke();
     }
 

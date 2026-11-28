@@ -6,8 +6,8 @@ using Microsoft.Extensions.Logging;
 namespace Couch.Core.Windows;
 
 /// <summary>
-/// Sleduje připojení DualSense (HID, Sony VID 0x054C, PID 0x0CE6 / 0x0DF2 Edge) přes
-/// CM_Register_Notification na rozhraní HID. Typ připojení se pozná z cesty zařízení.
+/// Tracks the DualSense connection (HID, Sony VID 0x054C, PID 0x0CE6 / 0x0DF2 Edge) via
+/// CM_Register_Notification on the HID interface. The connection type is derived from the device path.
 /// </summary>
 public sealed class ControllerService : IControllerService, IDisposable
 {
@@ -27,10 +27,10 @@ public sealed class ControllerService : IControllerService, IDisposable
         _tracker = new ControllerStateTracker(Enumerate(), time);
         _tracker.StableChanged += (prev, next) =>
         {
-            _log.LogInformation("Ovladač: {Prev} → {Next}", prev.Connection, next.Connection);
+            _log.LogInformation("Controller: {Prev} → {Next}", prev.Connection, next.Connection);
             StateChanged?.Invoke(prev, next);
         };
-        _log.LogInformation("Ovladač při startu: {State}", _tracker.Stable.Connection);
+        _log.LogInformation("Controller at startup: {State}", _tracker.Stable.Connection);
 
         _callback = OnNotify;
         var filter = new CM_NOTIFY_FILTER
@@ -41,26 +41,26 @@ public sealed class ControllerService : IControllerService, IDisposable
         };
         var rc = CM_Register_Notification(ref filter, IntPtr.Zero, _callback, out _notification);
         if (rc != CR_SUCCESS)
-            _log.LogWarning("CM_Register_Notification selhal ({Code}), ovladač se nebude sledovat", rc);
+            _log.LogWarning("CM_Register_Notification failed ({Code}), the controller won't be tracked", rc);
     }
 
     public ControllerState Current => _tracker.Stable;
 
     private int OnNotify(IntPtr hNotify, IntPtr context, int action, IntPtr eventData, int eventDataSize)
     {
-        // Příchod i odchod rozhraní: přepočítat stav z aktuálního seznamu zařízení, debounce udělá zbytek.
+        // Interface arrival and removal: recompute the state from the current device list, debounce does the rest.
         if (action is CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL or CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL)
         {
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 try { _tracker.Observe(Enumerate()); }
-                catch (Exception ex) { _log.LogError(ex, "Výpis HID zařízení selhal"); }
+                catch (Exception ex) { _log.LogError(ex, "Listing HID devices failed"); }
             });
         }
         return 0;
     }
 
-    /// <summary>Aktuálně přítomné DualSense. Bluetooth má přednost před kabelem.</summary>
+    /// <summary>The currently present DualSense. Bluetooth takes precedence over the cable.</summary>
     public static ControllerState Enumerate()
     {
         var paths = Hid.InterfacePaths();
@@ -112,7 +112,7 @@ public sealed class ControllerService : IControllerService, IDisposable
 
     private delegate int CmNotifyCallback(IntPtr hNotify, IntPtr context, int action, IntPtr eventData, int eventDataSize);
 
-    /// <summary>CM_NOTIFY_FILTER: 16 bajtů hlavičky + union (největší člen je WCHAR[200]).</summary>
+    /// <summary>CM_NOTIFY_FILTER: 16-byte header + union (the largest member is WCHAR[200]).</summary>
     [StructLayout(LayoutKind.Explicit, Size = 416)]
     private struct CM_NOTIFY_FILTER
     {

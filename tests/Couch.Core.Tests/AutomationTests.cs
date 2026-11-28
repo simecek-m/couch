@@ -64,7 +64,7 @@ public class AutomationTests
         await auto.LastActivation!;
         Assert.Equal(ModeId.Couch, modes.ActiveMode);
 
-        // Opakované připojení při už aktivním Gauči nespustí mód znovu.
+        // Reconnecting while Couch mode is already active doesn't run the mode again.
         var calls = log.Calls.Count;
         controller.Set(ControllerConnection.None);
         await auto.LastActivation!;
@@ -87,7 +87,7 @@ public class AutomationRetryTests
     {
         var log = new CallLog();
         var settings = new InMemorySettingsStore();
-        var display = new FakeDisplay(log) { Result = StepOutcome.Fail("TV není připojená") };
+        var display = new FakeDisplay(log) { Result = StepOutcome.Fail("TV is not connected") };
         var modes = new ModeService(settings, display, new FakeAudio(log), new FakeSteam(log));
         var controller = new FakeController();
         using var auto = new AutomationService(controller, modes, settings);

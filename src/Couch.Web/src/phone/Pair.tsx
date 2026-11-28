@@ -20,12 +20,12 @@ function isIos() {
   return /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 }
 
-/** Běží jako aplikace z plochy (PWA), ne v prohlížeči. Na iOS má taková aplikace vlastní úložiště. */
+/** Runs as a home-screen app (PWA), not in the browser. On iOS such an app has its own storage. */
 export function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 }
 
-/** Párovací klíč z QR v adrese. */
+/** Pairing key from the QR in the address. */
 export function urlPairKey() {
   return new URLSearchParams(location.search).get('t') ?? '';
 }
@@ -37,8 +37,8 @@ function normalizeCode(v: string) {
 }
 
 /**
- * Párování na telefonu: (kód z PC) + jméno → kód k porovnání s PC → hotovo.
- * Klíč přijde z QR v adrese; bez něj (aplikace na ploše) se opisuje krátký kód z PC.
+ * Pairing on the phone: (code from the PC) + name → code to compare with the PC → done.
+ * The key comes from the QR in the address; without it (home-screen app) the short code from the PC is typed in.
  */
 export function Pair() {
   const t = useT();
@@ -60,11 +60,11 @@ export function Pair() {
         if (r.language) setLanguage(r.language);
       })
       .catch(() => {});
-    // Klíč z QR nenechávat v historii prohlížeče.
+    // Don't leave the QR key in the browser history.
     history.replaceState(null, '', '/m/pair');
   }, []);
 
-  // Čekání na Povolit na PC.
+  // Waiting for Allow on the PC.
   useEffect(() => {
     if (step !== 'wait') return;
     let stopped = false;
@@ -90,7 +90,7 @@ export function Pair() {
           return;
         }
       } catch {
-        /* výpadek sítě: zkusit znovu */
+        /* network outage: try again */
       }
       window.setTimeout(poll, 1000);
     };

@@ -3,14 +3,14 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Couch.Core.Windows;
 
-/// <summary>Společné P/Invoke pro HID: výpis rozhraní, otevření zařízení, report a feature report.</summary>
+/// <summary>Shared HID P/Invoke: listing interfaces, opening a device, report and feature report.</summary>
 internal static class Hid
 {
     public static readonly Guid InterfaceGuid = new("4D1E55B2-F16F-11CF-88CB-001111000030");
 
     public readonly record struct Caps(ushort UsagePage, ushort Usage, int InputLength, int OutputLength, int FeatureLength);
 
-    /// <summary>Cesty všech přítomných HID rozhraní.</summary>
+    /// <summary>Paths of all present HID interfaces.</summary>
     public static List<string> InterfacePaths()
     {
         var guid = InterfaceGuid;
@@ -19,7 +19,7 @@ internal static class Hid
             if (CM_Get_Device_Interface_List_Size(out var len, ref guid, null, 0) != 0) return [];
             var buffer = new char[len];
             var rc = CM_Get_Device_Interface_List(ref guid, null, buffer, len, 0);
-            if (rc == 0x1A) continue; // CR_BUFFER_SMALL: mezitím přibylo zařízení
+            if (rc == 0x1A) continue; // CR_BUFFER_SMALL: a device was added in the meantime
             if (rc != 0) return [];
             return new string(buffer).Split('\0', StringSplitOptions.RemoveEmptyEntries).ToList();
         }
@@ -27,8 +27,8 @@ internal static class Hid
     }
 
     /// <summary>
-    /// Otevře HID zařízení pro čtení i zápis se sdíleným přístupem (Steam ani výrobcův software tím nepřijdou o reporty;
-    /// každý otevřený handle dostává vlastní kopii vstupních reportů).
+    /// Opens a HID device for reading and writing with shared access (neither Steam nor the vendor's software lose reports;
+    /// every open handle gets its own copy of the input reports).
     /// </summary>
     public static FileStream? Open(string path, out Caps caps)
     {
@@ -60,7 +60,7 @@ internal static class Hid
         return new FileStream(h, FileAccess.ReadWrite, 0, isAsync: true);
     }
 
-    /// <summary>Přečte vstupní reporty, dokud <paramref name="accept"/> nevrátí true, nejdéle do timeoutu.</summary>
+    /// <summary>Reads input reports until <paramref name="accept"/> returns true, at most until the timeout.</summary>
     public static async Task<byte[]?> ReadUntil(FileStream fs, int length, Func<byte[], int, bool> accept, TimeSpan timeout, CancellationToken ct)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Couch.Core.Automation;
 
-/// <summary>Na ustálené události ovladače aktivuje mód podle nastavení.</summary>
+/// <summary>Activates a mode according to the settings on a settled controller event.</summary>
 public sealed class AutomationService : IDisposable
 {
     private readonly IControllerService _controller;
@@ -23,7 +23,7 @@ public sealed class AutomationService : IDisposable
         _controller.StateChanged += OnStateChanged;
     }
 
-    /// <summary>Poslední spuštěná aktivace (pro testy).</summary>
+    /// <summary>The last started activation (for tests).</summary>
     internal Task? LastActivation { get; private set; }
 
     private void OnStateChanged(ControllerState prev, ControllerState next)
@@ -31,25 +31,25 @@ public sealed class AutomationService : IDisposable
         var target = Decide(prev, next, _settings.Current.Controller);
         if (target is null)
         {
-            _log.LogInformation("Ovladač {Prev} → {Next}: bez akce", prev.Connection, next.Connection);
+            _log.LogInformation("Controller {Prev} → {Next}: no action", prev.Connection, next.Connection);
             return;
         }
-        // Už aktivní mód nespouštět, pokud se minule přepnul celý. Po neúplné aktivaci (třeba vypnutá TV) to zkusit znovu.
+        // Don't rerun an already active mode if it switched completely last time. After an incomplete activation (say the TV was off), try again.
         var last = _modes.LastResult;
         if (_modes.ActiveMode == target && (last is null || last.Mode != target || last.Ok))
         {
-            _log.LogInformation("Ovladač {Prev} → {Next}: mód {Mode} už je aktivní", prev.Connection, next.Connection, target);
+            _log.LogInformation("Controller {Prev} → {Next}: mode {Mode} is already active", prev.Connection, next.Connection, target);
             return;
         }
-        _log.LogInformation("Ovladač {Prev} → {Next}: aktivuji {Mode}", prev.Connection, next.Connection, target);
+        _log.LogInformation("Controller {Prev} → {Next}: activating {Mode}", prev.Connection, next.Connection, target);
         LastActivation = Task.Run(async () =>
         {
             try { await _modes.ActivateAsync(target.Value, "controller"); }
-            catch (Exception ex) { _log.LogError(ex, "Automatická aktivace selhala"); }
+            catch (Exception ex) { _log.LogError(ex, "Automatic activation failed"); }
         });
     }
 
-    /// <summary>Který mód aktivovat při přechodu stavu, nebo null.</summary>
+    /// <summary>Which mode to activate on a state transition, or null.</summary>
     public static ModeId? Decide(ControllerState prev, ControllerState next, ControllerSettings cfg)
     {
         bool wasOn = prev.Connection != ControllerConnection.None;
@@ -66,7 +66,7 @@ public sealed class AutomationService : IDisposable
             if (btOnly && prev.Connection != ControllerConnection.Bluetooth) return null;
             return ToMode(cfg.OnDisconnect);
         }
-        // Přechod mezi kabelem a Bluetooth ovladač pořád drží připojený: nic neměnit.
+        // Switching between cable and Bluetooth keeps the controller connected: change nothing.
         return null;
     }
 

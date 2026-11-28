@@ -23,8 +23,8 @@ public static class WebJson
 public enum ClientKind { Desktop, Phone }
 
 /// <summary>
-/// WebSocket spojení s klienty. Server posílá stav po každé změně (sloučeně), telefon posílá vstup
-/// myši a klávesnice. Prohlížeč neumí u WebSocketu nastavit hlavičku, proto se klient ověří první zprávou
+/// WebSocket connections with clients. The server sends the state after every change (coalesced), the phone sends
+/// mouse and keyboard input. A browser can't set a header on a WebSocket, so the client authenticates with the first message
 /// <c>{t:'auth', token}</c>.
 /// </summary>
 public sealed class StateHub : IDisposable
@@ -56,7 +56,7 @@ public sealed class StateHub : IDisposable
     public IReadOnlySet<string> ConnectedDevices() =>
         _clients.Values.Where(c => c.DeviceId is not null).Select(c => c.DeviceId!).ToHashSet();
 
-    /// <summary>Něco se změnilo: rozeslat stav nejpozději za 40 ms, více změn najednou se sloučí.</summary>
+    /// <summary>Something changed: broadcast the state within 40 ms, several changes at once are coalesced.</summary>
     public void NotifyChanged()
     {
         if (Interlocked.Exchange(ref _pending, 1) == 0) _flush.Change(40, Timeout.Infinite);
@@ -89,7 +89,7 @@ public sealed class StateHub : IDisposable
         }
         catch (Exception ex)
         {
-            _log.LogDebug(ex, "Odeslání stavu klientovi selhalo");
+            _log.LogDebug(ex, "Sending the state to a client failed");
             _clients.TryRemove(id, out _);
             c.Socket.Abort();
         }
@@ -110,16 +110,16 @@ public sealed class StateHub : IDisposable
                 try
                 {
                     using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                    await c.Socket.CloseAsync((WebSocketCloseStatus)4401, "Zařízení odebráno", cts.Token);
+                    await c.Socket.CloseAsync((WebSocketCloseStatus)4401, "Device removed", cts.Token);
                 }
-                catch { /* spojení už je pryč */ }
+                catch { /* the connection is already gone */ }
                 c.Socket.Abort();
             });
         }
         NotifyChanged();
     }
 
-    /// <summary>Obslouží jedno spojení. authenticate vrátí (druh, id zařízení) nebo null.</summary>
+    /// <summary>Serves one connection. authenticate returns (kind, device id) or null.</summary>
     public async Task RunAsync(WebSocket ws, Func<string?, (ClientKind Kind, string? DeviceId)?> authenticate, CancellationToken ct)
     {
         var buffer = new byte[MaxMessage];
@@ -140,14 +140,14 @@ public sealed class StateHub : IDisposable
         }
         if (who is null)
         {
-            await CloseQuietly(ws, (WebSocketCloseStatus)4401, "Neověřeno");
+            await CloseQuietly(ws, (WebSocketCloseStatus)4401, "Unauthenticated");
             return;
         }
 
         var id = Guid.NewGuid();
         var client = new Client(ws, who.Value.Kind, who.Value.DeviceId);
         _clients[id] = client;
-        _log.LogInformation("Klient připojen: {Kind} {Device}", client.Kind, client.DeviceId);
+        _log.LogInformation("Client connected: {Kind} {Device}", client.Kind, client.DeviceId);
         if (client.DeviceId is not null) NotifyChanged();
 
         try
@@ -164,12 +164,12 @@ public sealed class StateHub : IDisposable
         }
         catch (Exception ex) when (ex is WebSocketException or OperationCanceledException)
         {
-            // Klient zmizel (zamčený telefon, ztráta Wi-Fi).
+            // The client vanished (locked phone, lost Wi-Fi).
         }
         finally
         {
             _clients.TryRemove(id, out _);
-            _log.LogInformation("Klient odpojen: {Kind} {Device}", client.Kind, client.DeviceId);
+            _log.LogInformation("Client disconnected: {Kind} {Device}", client.Kind, client.DeviceId);
             if (client.DeviceId is not null) NotifyChanged();
             await CloseQuietly(ws, WebSocketCloseStatus.NormalClosure, "");
         }
@@ -221,7 +221,7 @@ public sealed class StateHub : IDisposable
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         {
-            _log.LogDebug("Neplatná zpráva vstupu: {Message}", ex.Message);
+            _log.LogDebug("Invalid input message: {Message}", ex.Message);
         }
     }
 
@@ -235,7 +235,7 @@ public sealed class StateHub : IDisposable
         var count = 0;
         while (true)
         {
-            if (count >= buffer.Length) throw new WebSocketException("Zpráva je moc velká");
+            if (count >= buffer.Length) throw new WebSocketException("Message too large");
             var r = await ws.ReceiveAsync(new ArraySegment<byte>(buffer, count, buffer.Length - count), ct);
             if (r.MessageType == WebSocketMessageType.Close) return null;
             count += r.Count;
@@ -254,7 +254,7 @@ public sealed class StateHub : IDisposable
                 await ws.CloseAsync(status, reason, cts.Token);
             }
         }
-        catch { /* už zavřeno */ }
+        catch { /* already closed */ }
     }
 
     public void Dispose() => _flush.Dispose();

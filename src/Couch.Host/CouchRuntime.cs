@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Couch.Host;
 
-/// <summary>Všechny služby aplikace na jednom místě; sdílí je lokální i LAN server.</summary>
+/// <summary>All app services in one place; shared by the local and the LAN server.</summary>
 public sealed class CouchRuntime : IDisposable
 {
     public ILoggerFactory LoggerFactory { get; }
@@ -31,13 +31,13 @@ public sealed class CouchRuntime : IDisposable
     public LocalServer Local { get; }
     public RemoteServer Remote { get; }
 
-    /// <summary>Token pro desktopové okno; Host ho předá WebView2 při startu, nikam se neukládá.</summary>
+    /// <summary>Token for the desktop window; the Host passes it to WebView2 at startup, it is never stored.</summary>
     public string LocalToken { get; } = DevOptions.LocalToken ?? Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
     public string Version { get; } =
         typeof(CouchRuntime).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 
-    /// <summary>Datum vydání (yyyy-MM-dd) z publikace, ve vývojovém buildu null.</summary>
+    /// <summary>Release date (yyyy-MM-dd) from the publish, null in a dev build.</summary>
     public string? ReleaseDate { get; } =
         typeof(CouchRuntime).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ReleaseDate")?.Value;
 
@@ -53,7 +53,7 @@ public sealed class CouchRuntime : IDisposable
 
         var dir = SettingsStore.DefaultDirectory;
         Settings = new SettingsStore(Path.Combine(dir, "settings.json"), loggerFactory.CreateLogger<SettingsStore>());
-        // Hlášky z PC v jazyce z nastavení; změna se projeví hned (další hlášky, lišta).
+        // PC messages in the language from the settings; a change applies right away (next messages, tray).
         Texts.Current = Settings.Current.Language;
         Settings.Changed += () => Texts.Current = Settings.Current.Language;
 
@@ -71,7 +71,7 @@ public sealed class CouchRuntime : IDisposable
         Local = new LocalServer(this);
         Remote = new RemoteServer(this);
 
-        // Každá změna stavu se rozešle všem klientům (sloučeně, viz StateHub).
+        // Every state change is broadcast to all clients (coalesced, see StateHub).
         Modes.Changed += Hub.NotifyChanged;
         Settings.Changed += Hub.NotifyChanged;
         Steam.Changed += Hub.NotifyChanged;
@@ -105,7 +105,7 @@ public sealed class CouchRuntime : IDisposable
 
     private (bool Autostart, bool Remote, int Port) _lastSystem;
 
-    /// <summary>Reakce na změny systémového nastavení: autostart, server pro telefon, port.</summary>
+    /// <summary>Reacts to changes in system settings: autostart, the phone server, the port.</summary>
     private void OnSettingsChanged()
     {
         var s = Settings.Current;
@@ -136,7 +136,7 @@ public sealed class CouchRuntime : IDisposable
                 }
                 catch (Exception ex)
                 {
-                    _log.LogError(ex, "Přepnutí serveru pro telefon selhalo");
+                    _log.LogError(ex, "Switching the phone server failed");
                 }
             });
         }
@@ -152,7 +152,7 @@ public sealed class CouchRuntime : IDisposable
     {
         foreach (var d in Enumerable.Reverse(_disposables))
         {
-            try { d.Dispose(); } catch (Exception ex) { _log.LogWarning(ex, "Uvolnění {Type} selhalo", d.GetType().Name); }
+            try { d.Dispose(); } catch (Exception ex) { _log.LogWarning(ex, "Disposing {Type} failed", d.GetType().Name); }
         }
     }
 }

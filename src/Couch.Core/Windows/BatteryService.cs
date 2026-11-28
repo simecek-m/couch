@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 namespace Couch.Core.Windows;
 
 /// <summary>
-/// Baterie DualSense a sluchátek HyperX Cloud III S Wireless (USB dongle).
-/// Ani jedno zařízení změny baterie samo nehlásí a Windows pro ně notifikaci nemá, proto se čtou jednou za minutu
-/// a hned po připojení nebo odpojení ovladače.
+/// Batteries of the DualSense and the HyperX Cloud III S Wireless headset (USB dongle).
+/// Neither device reports battery changes by itself and Windows has no notification for them, so they are read once a minute
+/// and right after the controller connects or disconnects.
 /// </summary>
 public sealed class BatteryService : IBatteryService, IDisposable
 {
@@ -39,7 +39,7 @@ public sealed class BatteryService : IBatteryService, IDisposable
         _ = Task.Run(async () =>
         {
             try { await RefreshAsync(); }
-            catch (Exception ex) { _log.LogWarning(ex, "Čtení baterií selhalo"); }
+            catch (Exception ex) { _log.LogWarning(ex, "Reading batteries failed"); }
             finally { Interlocked.Exchange(ref _running, 0); }
         });
     }
@@ -61,17 +61,17 @@ public sealed class BatteryService : IBatteryService, IDisposable
 
         if (list.SequenceEqual(_current)) return;
         _current = list;
-        _log.LogInformation("Baterie: {Batteries}", string.Join(", ", list.Select(b => $"{b.Name} {b.Percent?.ToString() ?? "?"} %{(b.Charging ? " nabíjí" : "")}")));
+        _log.LogInformation("Batteries: {Batteries}", string.Join(", ", list.Select(b => $"{b.Name} {b.Percent?.ToString() ?? "?"} %{(b.Charging ? " charging" : "")}")));
         Changed?.Invoke();
     }
 
     // --- HyperX Cloud III S Wireless ---
 
     /// <summary>
-    /// Dongle 03F0:02CC (nebo 06BE), rozhraní 3, kolekce s usage page 0x01C0. Dotaz je výstupní report
-    /// <c>0C 02 03 01 00 &lt;cmd&gt;</c> doplněný nulami; odpověď je vstupní report 0x0C s příkazem v bajtu 5
-    /// a hodnotou v bajtu 6. Příkaz 0x06 = baterie v %, 0x48 = nabíjení (0 = nenabíjí).
-    /// Ověřeno na tomto PC: odpověď 0C 02 03 01 00 06 1C 0E B1 = 28 % (3761 mV).
+    /// Dongle 03F0:02CC (or 06BE), interface 3, the collection with usage page 0x01C0. The query is the output report
+    /// <c>0C 02 03 01 00 &lt;cmd&gt;</c> padded with zeros; the response is input report 0x0C with the command in byte 5
+    /// and the value in byte 6. Command 0x06 = battery in %, 0x48 = charging (0 = not charging).
+    /// Verified on this PC: response 0C 02 03 01 00 06 1C 0E B1 = 28 % (3761 mV).
     /// </summary>
     private async Task<DeviceBattery?> ReadHyperX(List<string> paths)
     {
@@ -82,7 +82,7 @@ public sealed class BatteryService : IBatteryService, IDisposable
 
             var percent = await QueryHyperX(fs, caps, 0x06);
             if (percent is null || percent > 100)
-                return new DeviceBattery(BatteryDeviceKind.Headset, HyperXName, null, false); // sluchátka vypnutá
+                return new DeviceBattery(BatteryDeviceKind.Headset, HyperXName, null, false); // headset turned off
             var charging = await QueryHyperX(fs, caps, 0x48);
             return new DeviceBattery(BatteryDeviceKind.Headset, HyperXName, percent, charging is > 0 and < 0xFF);
         }
@@ -108,21 +108,21 @@ public sealed class BatteryService : IBatteryService, IDisposable
         }
         catch (IOException ex)
         {
-            _log.LogDebug(ex, "Dotaz na sluchátka HyperX selhal");
+            _log.LogDebug(ex, "Querying the HyperX headset failed");
             return null;
         }
     }
 
-    /// <summary>Hodnota z odpovědi donglu, nebo null (0xFF = sluchátka neodpovídají).</summary>
+    /// <summary>The value from the dongle's response, or null (0xFF = the headset doesn't respond).</summary>
     internal static int? ParseHyperX(byte[] reply, byte cmd) =>
         reply.Length > 6 && reply[0] == 0x0C && reply[5] == cmd && reply[6] != 0xFF ? reply[6] : null;
 
     // --- DualSense ---
 
     /// <summary>
-    /// Stav baterie je ve vstupním reportu (podle linuxového ovladače hid-playstation): USB report 0x01 bajt 53,
-    /// Bluetooth report 0x31 bajt 54. Přes Bluetooth posílá ovladač plné reporty 0x31 až po přečtení
-    /// feature reportu 0x05 (kalibrace), stejně to dělá Steam i Windows ovladače her.
+    /// The battery state is in the input report (according to the Linux hid-playstation driver): USB report 0x01 byte 53,
+    /// Bluetooth report 0x31 byte 54. Over Bluetooth the controller sends full 0x31 reports only after
+    /// feature report 0x05 (calibration) is read; Steam and Windows game drivers do the same.
     /// </summary>
     private async Task<(int Percent, bool Charging)?> ReadDualSense(string path, bool bluetooth)
     {
@@ -141,7 +141,7 @@ public sealed class BatteryService : IBatteryService, IDisposable
         }
         catch (IOException ex)
         {
-            _log.LogDebug(ex, "Čtení baterie DualSense selhalo");
+            _log.LogDebug(ex, "Reading the DualSense battery failed");
             return null;
         }
     }
@@ -158,10 +158,10 @@ public sealed class BatteryService : IBatteryService, IDisposable
         var state = status >> 4;
         return state switch
         {
-            0x0 => (Math.Min(level * 10 + 5, 100), false), // vybíjí se
-            0x1 => (Math.Min(level * 10 + 5, 100), true),  // nabíjí se
-            0x2 => (100, false),                           // nabito
-            _ => null,                                     // chyba nabíjení / teplota mimo rozsah
+            0x0 => (Math.Min(level * 10 + 5, 100), false), // discharging
+            0x1 => (Math.Min(level * 10 + 5, 100), true),  // charging
+            0x2 => (100, false),                           // full
+            _ => null,                                     // charging error / temperature out of range
         };
     }
 

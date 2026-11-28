@@ -4,7 +4,7 @@ namespace Couch.Core.Services;
 
 public enum StepStatus { Ok, AlreadySet, Skipped, Failed }
 
-/// <summary>Výsledek jednoho kroku aktivace (obraz, zvuk, Steam).</summary>
+/// <summary>Result of one activation step (display, audio, Steam).</summary>
 public sealed record StepOutcome(StepStatus Status, string? Message = null)
 {
     public static StepOutcome Done(string? message = null) => new(StepStatus.Ok, message);
@@ -47,7 +47,7 @@ public interface ISteamService
 
 public enum ControllerConnection { None, Bluetooth, Usb }
 
-/// <param name="Path">Cesta HID rozhraní ovladače (pro čtení baterie).</param>
+/// <param name="Path">Path of the controller's HID interface (for reading the battery).</param>
 public sealed record ControllerState(ControllerConnection Connection, string? Name, string? Path = null)
 {
     public static readonly ControllerState Disconnected = new(ControllerConnection.None, null);
@@ -55,7 +55,7 @@ public sealed record ControllerState(ControllerConnection Connection, string? Na
 
 public enum BatteryDeviceKind { Controller, Headset }
 
-/// <summary>Baterie bezdrátového zařízení. Percent je null, když zařízení neodpovídá (vypnuté, mimo dosah).</summary>
+/// <summary>Battery of a wireless device. Percent is null when the device doesn't respond (off, out of range).</summary>
 public sealed record DeviceBattery(BatteryDeviceKind Kind, string Name, int? Percent, bool Charging);
 
 public interface IBatteryService
@@ -66,10 +66,10 @@ public interface IBatteryService
 
 public interface IControllerService
 {
-    /// <summary>Stav po debounce.</summary>
+    /// <summary>State after debounce.</summary>
     ControllerState Current { get; }
 
-    /// <summary>Ustálená změna stavu (předchozí, nový).</summary>
+    /// <summary>A settled state change (previous, new).</summary>
     event Action<ControllerState, ControllerState>? StateChanged;
 }
 
@@ -81,6 +81,6 @@ public interface IInputService
     void Button(MouseButton button, bool down);
     void Scroll(double dy);
     void Text(string text);
-    /// <summary>Kombinace jako "alt+tab", "win+d", "backspace".</summary>
+    /// <summary>A combination such as "alt+tab", "win+d", "backspace".</summary>
     bool Key(string combo);
 }

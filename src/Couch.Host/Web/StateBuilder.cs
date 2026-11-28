@@ -4,7 +4,7 @@ using Couch.Core.Settings;
 
 namespace Couch.Host.Web;
 
-/// <summary>Stav aplikace pro klienty. Telefon dostane jen podmnožinu bez nastavení a párování (baterie zařízení ano).</summary>
+/// <summary>App state for clients. The phone gets only a subset without settings and pairing (device batteries included).</summary>
 public static class StateBuilder
 {
     public static object Desktop(CouchRuntime rt)

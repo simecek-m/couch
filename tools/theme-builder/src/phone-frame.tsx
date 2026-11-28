@@ -5,13 +5,13 @@ import '@couch/shared/ui';
 import '@couch/phone/phone.css';
 import { App } from '@couch/phone/App';
 
-// Párování a „nespárováno" ukazuje telefon jen bez tokenu (spárovaný telefon z /m/pair přesměruje na presety).
+// The phone shows pairing and "unpaired" only without a token (a paired phone is redirected from /m/pair to the presets).
 const v = view();
 installMock({ paired: v !== 'pair' && v !== 'pair-confirm' && v !== 'unpaired' });
 
-// Telefon směruje podle cesty; pro náhled nastavíme cestu ještě před prvním vykreslením.
+// The phone routes by path; for the preview we set the path before the first render.
 if (['control', 'mouse', 'keyboard', 'pair'].includes(v)) history.replaceState(null, '', `/m/${v}`);
-// Potvrzení párování: telefon jako po naskenování QR (klíč v adrese) odešle jméno a čeká na Povolit na PC.
+// Pairing confirmation: the phone, as after scanning the QR (key in the address), sends its name and waits for Allow on the PC.
 if (v === 'pair-confirm') {
   history.replaceState(null, '', '/m/pair?t=themes-demo');
   clickWhenReady((b) => b.getAttribute('type') === 'submit');

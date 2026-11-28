@@ -7,7 +7,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 namespace Couch.Host;
 
-/// <summary>Hlavní okno: WebView2 s React aplikací z lokálního rozhraní.</summary>
+/// <summary>Main window: WebView2 with the React app from the local interface.</summary>
 internal sealed class MainWindow : Form
 {
     private static readonly Color Background = Color.FromArgb(0x08, 0x09, 0x0B);
@@ -28,7 +28,7 @@ internal sealed class MainWindow : Form
         Icon = CouchApp.LoadIcon();
         BackColor = Background;
         StartPosition = FormStartPosition.CenterScreen;
-        // Rozměry níže jsou v logických pixelech (96 DPI); WinForms je přepočítá na aktuální DPI.
+        // The sizes below are in logical pixels (96 DPI); WinForms scales them to the current DPI.
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1280, 860);
@@ -39,7 +39,7 @@ internal sealed class MainWindow : Form
         ResumeLayout(false);
     }
 
-    /// <summary>Po přepočtu na DPI okno nesmí přesáhnout pracovní plochu monitoru.</summary>
+    /// <summary>After DPI scaling, the window must not exceed the monitor's work area.</summary>
     private void FitToWorkingArea()
     {
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
@@ -66,7 +66,7 @@ internal sealed class MainWindow : Form
         }
         catch (WebView2RuntimeNotFoundException)
         {
-            _log.LogError("WebView2 runtime chybí");
+            _log.LogError("WebView2 runtime is missing");
             var r = MessageBox.Show(this,
                 Texts.WebViewMissing,
                 "Couch", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
@@ -74,7 +74,7 @@ internal sealed class MainWindow : Form
         }
         catch (Exception ex)
         {
-            _log.LogError(ex, "Inicializace WebView2 selhala");
+            _log.LogError(ex, "WebView2 initialization failed");
             MessageBox.Show(this, Texts.WindowFailed(ex.Message), "Couch", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -96,11 +96,11 @@ internal sealed class MainWindow : Form
         core.Settings.AreBrowserAcceleratorKeysEnabled = false;
 #endif
 
-        // Lokální token dostane jen naše stránka; nikam se neukládá.
+        // Only our page gets the local token; it is never stored.
         await core.AddScriptToExecuteOnDocumentCreatedAsync(
             $"if (location.origin === '{_origin}') {{ window.__COUCH__ = {{ token: '{_rt.LocalToken}' }}; }}");
 
-        // Okno smí zobrazit jen lokální rozhraní; ostatní odkazy otevřít v prohlížeči.
+        // The window may show only the local interface; open other links in the browser.
         core.NavigationStarting += (_, a) =>
         {
             if (a.Uri.StartsWith(_origin + "/", StringComparison.Ordinal)) return;
@@ -120,7 +120,7 @@ internal sealed class MainWindow : Form
     {
         if (!uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && !uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) return;
         try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true })?.Dispose(); }
-        catch (Exception ex) { _log.LogWarning(ex, "Odkaz nejde otevřít"); }
+        catch (Exception ex) { _log.LogWarning(ex, "Can't open the link"); }
     }
 
     public void ShowAndActivate()

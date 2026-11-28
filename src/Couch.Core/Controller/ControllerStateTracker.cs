@@ -3,8 +3,8 @@ using Couch.Core.Services;
 namespace Couch.Core.Controller;
 
 /// <summary>
-/// Debounce stavu ovladače. Bluetooth se při zapínání obvykle několikrát připojí a odpojí,
-/// proto se změna ohlásí, až když syrový stav vydrží beze změny po celou dobu <see cref="Delay"/>.
+/// Debounces the controller state. Bluetooth usually connects and disconnects several times while turning on,
+/// so a change is reported only once the raw state stays unchanged for the whole <see cref="Delay"/>.
 /// </summary>
 public sealed class ControllerStateTracker : IDisposable
 {
@@ -28,7 +28,7 @@ public sealed class ControllerStateTracker : IDisposable
 
     public ControllerState Stable { get { lock (_gate) return _stable; } }
 
-    /// <summary>Ustálená změna (předchozí, nový).</summary>
+    /// <summary>A settled change (previous, new).</summary>
     public event Action<ControllerState, ControllerState>? StableChanged;
 
     public void Observe(ControllerState raw)

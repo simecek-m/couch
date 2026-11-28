@@ -7,7 +7,7 @@ import { Icon, Spinner } from '../shared/ui';
 import type { Route } from './router';
 import { PhoneHeader } from './chrome';
 
-/** Domovská obrazovka telefonu: přepínač presetů, aktuální nastavení PC a připojená zařízení s baterií. */
+/** Phone home screen: preset switcher, current PC setup and connected devices with batteries. */
 export function Modes(props: { state: PhoneState; navigate: (r: Route) => void; offline: boolean }) {
   const { state, navigate, offline } = props;
   const t = useT();

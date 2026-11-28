@@ -8,8 +8,8 @@ using static Couch.Core.Windows.DisplayNative;
 namespace Couch.Core.Windows;
 
 /// <summary>
-/// Přepíná topologii displejů přes CCD API (QueryDisplayConfig / SetDisplayConfig).
-/// Monitor a TV se rozpoznají podle názvu z EDID, přiřazení jde přepsat v nastavení.
+/// Switches the display topology via the CCD API (QueryDisplayConfig / SetDisplayConfig).
+/// The monitor and the TV are recognized by their EDID name; the assignment can be overridden in the settings.
 /// </summary>
 public sealed class DisplayService : IDisplayService, IDisposable
 {
@@ -45,7 +45,7 @@ public sealed class DisplayService : IDisplayService, IDisposable
         }
         catch (Exception ex)
         {
-            _log.LogError(ex, "Výpis displejů selhal");
+            _log.LogError(ex, "Listing displays failed");
             return [];
         }
     }
@@ -79,19 +79,19 @@ public sealed class DisplayService : IDisplayService, IDisposable
         if (newPaths is null)
             return StepOutcome.Fail(Texts.DisplayNoConfig);
 
-        // 1) Topologie z databáze Windows: zachová rozlišení a obnovovací frekvenci, kterou pro ni uživatel nastavil.
+        // 1) Topology from the Windows database: keeps the resolution and refresh rate the user set for it.
         var rc = SetDisplayConfig((uint)newPaths.Length, newPaths, 0, null,
             SDC_APPLY | SDC_TOPOLOGY_SUPPLIED | SDC_ALLOW_PATH_ORDER_CHANGES);
         if (rc != ERROR_SUCCESS)
         {
-            _log.LogInformation("SetDisplayConfig(TOPOLOGY_SUPPLIED) vrátil {Code}, zkouším vlastní konfiguraci", rc);
-            // 2) Pro topologii v databázi není záznam: nechat Windows dopočítat režimy a uložit ji.
+            _log.LogInformation("SetDisplayConfig(TOPOLOGY_SUPPLIED) returned {Code}, trying a custom configuration", rc);
+            // 2) The database has no record for the topology: let Windows compute the modes and save it.
             rc = SetDisplayConfig((uint)newPaths.Length, newPaths, 0, null,
                 SDC_APPLY | SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES | SDC_SAVE_TO_DATABASE);
         }
         if (rc != ERROR_SUCCESS && target == DisplayTarget.Both)
         {
-            _log.LogInformation("SetDisplayConfig(USE_SUPPLIED) vrátil {Code}, zkouším TOPOLOGY_EXTEND", rc);
+            _log.LogInformation("SetDisplayConfig(USE_SUPPLIED) returned {Code}, trying TOPOLOGY_EXTEND", rc);
             rc = SetDisplayConfig(0, null, 0, null, SDC_APPLY | SDC_TOPOLOGY_EXTEND);
         }
         if (rc != ERROR_SUCCESS)
@@ -100,7 +100,7 @@ public sealed class DisplayService : IDisplayService, IDisposable
         var now = ActiveTargetKeys();
         if (!now.SetEquals(desiredKeys))
         {
-            // Po přepnutí může chvíli trvat, než se změna projeví.
+            // After switching, the change may take a moment to take effect.
             Thread.Sleep(500);
             now = ActiveTargetKeys();
         }
@@ -109,7 +109,7 @@ public sealed class DisplayService : IDisplayService, IDisposable
             : StepOutcome.Fail(Texts.DisplayMismatch);
     }
 
-    /// <summary>Pro každý požadovaný cíl vybere jednu cestu s volným zdrojem a označí ji jako aktivní.</summary>
+    /// <summary>For each requested target, picks one path with a free source and marks it active.</summary>
     private static DISPLAYCONFIG_PATH_INFO[]? BuildPaths(DISPLAYCONFIG_PATH_INFO[] all, List<Target> desired)
     {
         var result = new List<DISPLAYCONFIG_PATH_INFO>();
@@ -205,12 +205,12 @@ public sealed class DisplayService : IDisplayService, IDisposable
             var paths = new DISPLAYCONFIG_PATH_INFO[np];
             var modes = new DISPLAYCONFIG_MODE_INFO[nm];
             rc = QueryDisplayConfig(flags, ref np, paths, ref nm, modes, IntPtr.Zero);
-            // Mezi dvěma voláními se konfigurace mohla změnit: zkusit znovu.
+            // The configuration may have changed between the two calls: try again.
             if (rc == ERROR_INSUFFICIENT_BUFFER) continue;
             if (rc != ERROR_SUCCESS) throw new InvalidOperationException($"QueryDisplayConfig: {rc}");
             return (paths[..(int)np], modes[..(int)nm]);
         }
-        throw new InvalidOperationException("QueryDisplayConfig: konfigurace se pořád mění");
+        throw new InvalidOperationException("QueryDisplayConfig: the configuration keeps changing");
     }
 
     public void Dispose() => SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;

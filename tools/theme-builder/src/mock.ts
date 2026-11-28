@@ -1,10 +1,10 @@
 /**
- * Falešný backend pro vývojový nástroj tools/theme-builder: podvrhne WebSocket a fetch, aby se skutečné obrazovky
- * PC i telefonu vykreslily bez běžícího Couch.exe. Leží mimo Couch.Web, do buildu aplikace se nedostane.
+ * Fake backend for the dev tool tools/theme-builder: stubs WebSocket and fetch so the real PC and phone
+ * screens render without a running Couch.exe. It lives outside Couch.Web and never reaches the app build.
  */
 import type { DesktopState, Hardware, Language } from '@couch/shared/types';
 
-/** Značka nástroje; build/publish.ps1 publikaci zastaví, kdyby se objevila ve wwwroot. */
+/** Tool marker; build/publish.ps1 stops the publish if it shows up in wwwroot. */
 export const TOOL_MARKER = 'couch-theme-builder';
 
 const params = new URLSearchParams(location.search);
@@ -41,7 +41,7 @@ const state: DesktopState = {
   ],
   pairing: { active: false, expiresAt: null, claim: null, completedName: null },
   appearance: { mode: params.get('mode') === 'light' ? 'light' : 'dark', color: 'pink' },
-  // ?lang=en pro náhled v angličtině.
+  // ?lang=en for an English preview.
   language: params.get('lang') === 'en' ? 'en' : 'cs',
 };
 
@@ -131,15 +131,17 @@ async function handle(method: string, path: string, body: any): Promise<Response
   if (method === 'POST' && path === '/api/pair/start') {
     return json({ url: 'http://192.168.1.20:47900/m/pair?t=themes-demo', shortCode: 'K7Q2XM', address: '192.168.1.20:47900', expiresAt: new Date(Date.now() + 5 * 60_000).toISOString() });
   }
-  // Párování na telefonu: kód k porovnání s PC, PC zatím nepotvrdilo.
+  // Pairing on the phone: a code to compare with the PC, not confirmed on the PC yet.
   if (method === 'GET' && path === '/api/pair/info') return json({ host: state.host, language: state.language });
   if (method === 'POST' && path === '/api/pair/claim') return json({ claimId: 'demo', secret: 'demo', code: '4821', host: state.host });
   if (method === 'POST' && path === '/api/pair/poll') return json({ status: 'pending', code: '4821', token: null });
   return json(undefined);
 }
 
-/** Varianty stavu pro náhled chybových a průběžných stavů. */
+/** State variants for previewing error and in-progress states. */
 function applyScenario(v: string) {
+  // Messages from the PC come in the chosen language, as from the real Couch.exe.
+  const en = state.language === 'en';
   if (v === 'failed') {
     state.lastResult = {
       mode: 'couch',
@@ -147,7 +149,7 @@ function applyScenario(v: string) {
       at: new Date().toISOString(),
       ok: false,
       steps: [
-        { step: 'display', status: 'failed', message: 'TV nereaguje na HDMI-2' },
+        { step: 'display', status: 'failed', message: en ? 'TV does not respond on HDMI-2' : 'TV nereaguje na HDMI-2' },
         { step: 'audio', status: 'ok', message: null },
       ],
     };
@@ -155,7 +157,7 @@ function applyScenario(v: string) {
       { kind: 'controller', name: 'DualSense', percent: null, charging: false },
       { kind: 'headset', name: 'HyperX Cloud III S', percent: 80, charging: true },
     ];
-    state.remote.error = 'Port 47900 je obsazený';
+    state.remote.error = en ? 'Port 47900 is in use' : 'Port 47900 je obsazený';
   }
   if (v === 'busy') {
     Object.assign(state, { activating: true, activatingMode: 'couch', activeMode: 'desk' });
@@ -174,7 +176,7 @@ export function installMock(opts: { paired?: boolean } = {}) {
   };
 }
 
-/** Počká, až se v DOM objeví prvek, a klikne na něj (otevření nastavení / párování pro náhled). */
+/** Waits for an element to appear in the DOM and clicks it (opening settings / pairing for a preview). */
 export function clickWhenReady(match: (el: HTMLElement) => boolean, then?: () => void) {
   const t = window.setInterval(() => {
     const el = [...document.querySelectorAll<HTMLElement>('button')].find(match);

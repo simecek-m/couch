@@ -1,4 +1,4 @@
-/* Telefon podle návrhu (stránka Default): presety, ovládání, myš, klávesnice, párování. */
+/* Phone per the design (Default page): presets, control, mouse, keyboard, pairing. */
 
 html,
 body {
@@ -41,7 +41,7 @@ body {
   padding: calc(24px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
 }
 
-/* --- Navigace --- */
+/* --- Navigation --- */
 
 .phone-header {
   display: flex;
@@ -82,7 +82,7 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* --- Domů: běžící preset, přepínač, aktuální nastavení, připojení --- */
+/* --- Home: running preset, switcher, current setup, connections --- */
 
 .now-hero {
   display: flex;
@@ -95,9 +95,9 @@ body {
   font-size: 13px;
 }
 
-/* Presety pod sebou pixelovým písmem: běžící bílý s růžovou šipkou, ostatní šedé bez šipky.
-   Písmo je neproporcionální (znak = 1 em), takže na úzkém telefonu se zmenší podle nejdelšího názvu:
-   --preset-chars = počet znaků názvu + šipka s mezerou (1,3 em), nastavuje Modes.tsx. */
+/* Presets stacked in the pixel font: the running one white with a pink arrow, the others gray without it.
+   The font is monospaced (character = 1 em), so on a narrow phone it shrinks to fit the longest name:
+   --preset-chars = name length + arrow with a space (1.3 em), set by Modes.tsx. */
 .preset-list {
   display: flex;
   flex-direction: column;
@@ -196,7 +196,7 @@ body {
   padding: 12px 14px;
 }
 
-/* --- Ovládání --- */
+/* --- Control --- */
 
 .volume-card {
   display: flex;
@@ -264,7 +264,7 @@ body {
   font-weight: 700;
 }
 
-/* --- Myš --- */
+/* --- Mouse --- */
 
 .touchpad {
   flex: 1;
@@ -287,7 +287,7 @@ body {
   pointer-events: none;
 }
 
-/* --- Klávesnice --- */
+/* --- Keyboard --- */
 
 .kb-tabs .seg {
   display: grid;
@@ -325,7 +325,7 @@ body {
   gap: 10px;
 }
 
-/* Zkratky: tmavší spodní panel s funkčními klávesami a dlaždicemi. */
+/* Shortcuts: a darker bottom panel with function keys and tiles. */
 .kb-keys {
   flex: 1;
   min-height: 0;
@@ -435,7 +435,7 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Krátké bliknutí akcentem po stisku. */
+/* A short accent flash after a press. */
 .fkey.pressed,
 .shortcut.pressed {
   background: var(--accent);
@@ -451,7 +451,7 @@ body {
   color: var(--on-accent);
 }
 
-/* --- Velká tlačítka --- */
+/* --- Large buttons --- */
 
 .big-btn {
   display: flex;
@@ -485,7 +485,7 @@ body {
   color: var(--text);
 }
 
-/* --- Párování --- */
+/* --- Pairing --- */
 
 .pair-screen {
   padding: calc(36px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));

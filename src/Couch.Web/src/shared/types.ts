@@ -8,9 +8,9 @@ export type ControllerConnection = 'none' | 'bluetooth' | 'usb';
 export type StepStatus = 'ok' | 'alreadySet' | 'skipped' | 'failed';
 export type ThemeMode = 'dark' | 'light' | 'system';
 export type ThemeColor = 'pink' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'coral';
-/** Jazyk rozhraní, stejný na PC i v telefonu. */
+/** UI language, the same on the PC and the phone. */
 export type Language = 'cs' | 'en';
-/** Sekce dialogu nastavení na PC. */
+/** Sections of the settings dialog on the PC. */
 export type SettingsSection = 'general' | 'look' | 'controller' | 'devices' | 'phone' | 'about';
 
 export interface Appearance {
@@ -96,14 +96,14 @@ export interface Phone {
 export interface DeviceBattery {
   kind: 'controller' | 'headset';
   name: string;
-  /** null = zařízení neodpovídá (vypnuté) */
+  /** null = the device doesn't respond (off) */
   percent: number | null;
   charging: boolean;
 }
 
 export interface DesktopState extends CommonState {
   version: string;
-  /** Datum vydání (yyyy-MM-dd); null ve vývojovém buildu. */
+  /** Release date (yyyy-MM-dd); null in a dev build. */
   releaseDate: string | null;
   settings: Settings;
   remote: { running: boolean; port: number | null; address: string | null; error: string | null };

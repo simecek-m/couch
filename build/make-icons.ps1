@@ -1,5 +1,5 @@
-﻿# Vygeneruje ikonu Couche: tmavý čtverec s pixelovým ovladačem a růžovým kabelem z loga.
-# Výstup: src/Couch.Host/Assets/couch.ico a PNG ikony pro telefon v src/Couch.Web/public/icons.
+﻿# Generates the Couch icon: a dark square with the pixel controller and the pink cable from the logo.
+# Output: src/Couch.Host/Assets/couch.ico and PNG icons for the phone in src/Couch.Web/public/icons.
 Add-Type -AssemblyName System.Drawing
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -21,14 +21,14 @@ function Fill-Cells($g, $brush, [double]$unit, $rects) {
 function New-IconBitmap([int]$size) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
-    # Pixelové logo: bez vyhlazování, ostré hrany.
+    # Pixel logo: no anti-aliasing, sharp edges.
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::None
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
     $bg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 0x14, 0x14, 0x17))
     $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 0xF2, 0xF2, 0xF5))
     $pink = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 0xE8, 0x5C, 0xC6))
     $g.FillRectangle($bg, 0, 0, $size, $size)
-    # Mřížka 16 × 16: bílé tělo ovladače, tmavý kříž, růžový kabel a tlačítka.
+    # 16 × 16 grid: white controller body, dark D-pad, pink cable and buttons.
     $unit = $size / 16.0
     Fill-Cells $g $white $unit @(, @(3, 8, 10, 5))
     Fill-Cells $g $bg $unit @(@(5, 9, 1, 1), @(4, 10, 3, 1), @(5, 11, 1, 1))
@@ -43,7 +43,7 @@ function Get-PngBytes($bmp) {
     return , $ms.ToArray()
 }
 
-# ICO s PNG obrázky (podporováno od Windows Vista).
+# ICO with PNG images (supported since Windows Vista).
 $sizes = 16, 20, 24, 32, 40, 48, 64, 256
 $images = foreach ($s in $sizes) { , (Get-PngBytes (New-IconBitmap $s)) }
 $fs = [System.IO.File]::Create($icoPath)
@@ -61,10 +61,10 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 foreach ($img in $images) { $w.Write($img) }
 $w.Close()
 
-# Telefon: apple-touch-icon bez průhlednosti (iOS si roh zaoblí sám), manifest ikony.
+# Phone: apple-touch-icon without transparency (iOS rounds the corners itself), manifest icons.
 foreach ($s in 180, 192, 512) {
     $bmp = New-IconBitmap $s
     $bmp.Save((Join-Path $pngDir "icon-$s.png"), [System.Drawing.Imaging.ImageFormat]::Png)
     $bmp.Dispose()
 }
-Write-Output "Ikony vytvořeny: $icoPath, $pngDir"
+Write-Output "Icons created: $icoPath, $pngDir"

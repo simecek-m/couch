@@ -13,7 +13,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        // Jedna instance: druhé spuštění jen otevře okno první instance.
+        // Single instance: a second launch only opens the first instance's window.
         using var mutex = new Mutex(initiallyOwned: true, MutexName, out var isFirst);
         if (!isFirst)
         {
@@ -24,7 +24,7 @@ internal static class Program
                     using var show = EventWaitHandle.OpenExisting(ShowEventName);
                     show.Set();
                 }
-                catch (WaitHandleCannotBeOpenedException) { /* první instance ještě startuje */ }
+                catch (WaitHandleCannotBeOpenedException) { /* the first instance is still starting */ }
             }
             return 0;
         }
@@ -41,13 +41,13 @@ internal static class Program
             b.AddProvider(fileLogs);
         });
         var log = loggerFactory.CreateLogger("Couch");
-        log.LogInformation("Couch startuje ({Args})", string.Join(' ', args));
+        log.LogInformation("Couch starting ({Args})", string.Join(' ', args));
 
-        Application.ThreadException += (_, e) => log.LogError(e.Exception, "Neošetřená výjimka v UI");
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => log.LogCritical(e.ExceptionObject as Exception, "Neošetřená výjimka");
+        Application.ThreadException += (_, e) => log.LogError(e.Exception, "Unhandled exception in the UI");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => log.LogCritical(e.ExceptionObject as Exception, "Unhandled exception");
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
-            log.LogError(e.Exception, "Nesledovaná výjimka v úloze");
+            log.LogError(e.Exception, "Unobserved task exception");
             e.SetObserved();
         };
 
@@ -55,12 +55,12 @@ internal static class Program
         {
             using var context = new CouchApp(loggerFactory, startHidden: args.Contains(Autostart.TrayArg));
             Application.Run(context);
-            log.LogInformation("Couch končí");
+            log.LogInformation("Couch is exiting");
             return 0;
         }
         catch (Exception ex)
         {
-            log.LogCritical(ex, "Couch se nepodařilo spustit");
+            log.LogCritical(ex, "Couch failed to start");
             MessageBox.Show(Texts.StartFailed(ex.Message, logDir), "Couch",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;

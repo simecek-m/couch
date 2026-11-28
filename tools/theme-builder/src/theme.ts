@@ -1,8 +1,8 @@
 import stylesCss from '@couch/shared/styles.css?raw';
 
-/** Barevné proměnné z :root ve styles.css – načtené přímo ze zdroje, ať se nerozjedou s aplikací. */
+/** Color variables from :root in styles.css – loaded straight from the source so they never drift from the app. */
 export const DEFAULTS: Record<string, string> = (() => {
-  // Tmavé výchozí hodnoty: bloky s :root bez data-mode (neutrální barvy, oranžová, mapování akcentu); var() se dosadí.
+  // Dark defaults: the :root blocks without data-mode (neutral colors, orange, accent mapping); var() gets substituted.
   const decls: Record<string, string> = {};
   const css = stylesCss.replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -23,14 +23,14 @@ export const DEFAULTS: Record<string, string> = (() => {
 })();
 
 export const GROUPS: { label: string; keys: string[] }[] = [
-  { label: 'Akcent', keys: ['accent', 'on-accent', 'accent-shadow'] },
-  { label: 'Stavy', keys: ['ok', 'error'] },
-  { label: 'Plochy', keys: ['bg', 'panel', 'card', 'raised', 'raised-2', 'deep'] },
-  { label: 'Linky', keys: ['line', 'line-2', 'line-strong', 'track'] },
+  { label: 'Accent', keys: ['accent', 'on-accent', 'accent-shadow'] },
+  { label: 'States', keys: ['ok', 'error'] },
+  { label: 'Surfaces', keys: ['bg', 'panel', 'card', 'raised', 'raised-2', 'deep'] },
+  { label: 'Lines', keys: ['line', 'line-2', 'line-strong', 'track'] },
   { label: 'Text', keys: ['text', 'text-2', 'text-3', 'muted', 'faint', 'ghost'] },
 ];
 
-/** Tokeny, které se dají odvodit z akcentu. */
+/** Tokens that can be derived from the accent. */
 export const DERIVED = ['on-accent', 'accent-shadow'] as const;
 
 type Rgb = [number, number, number];
@@ -61,8 +61,8 @@ export function contrast(a: string, b: string) {
 }
 
 /**
- * Odvození podle výchozího vzhledu: stín ≈ 32 % jasu akcentu (#e85cc6 → #4a1742),
- * text na akcentu ≈ 11 % (#1a0416), u tmavého akcentu naopak skoro bílá s nádechem akcentu.
+ * Derived from the default look: shadow ≈ 32 % of the accent's lightness (#e85cc6 → #4a1742),
+ * text on the accent ≈ 11 % (#1a0416); for a dark accent, near-white with a tint of the accent instead.
  */
 export function derive(accent: string): Record<(typeof DERIVED)[number], string> {
   const a = hexToRgb(accent);
@@ -76,12 +76,12 @@ export function derive(accent: string): Record<(typeof DERIVED)[number], string>
 }
 
 export const PRESETS: { name: string; accent: string }[] = [
-  { name: 'Růžová', accent: '#e85cc6' },
-  { name: 'Fialová', accent: '#9b7bff' },
-  { name: 'Modrá', accent: '#4d9fff' },
-  { name: 'Tyrkys', accent: '#2ed3c6' },
-  { name: 'Limetka', accent: '#a6e22e' },
-  { name: 'Žlutá', accent: '#ffcc33' },
-  { name: 'Oranžová', accent: '#ff8a3d' },
-  { name: 'Červená', accent: '#ff4d6a' },
+  { name: 'Pink', accent: '#e85cc6' },
+  { name: 'Purple', accent: '#9b7bff' },
+  { name: 'Blue', accent: '#4d9fff' },
+  { name: 'Teal', accent: '#2ed3c6' },
+  { name: 'Lime', accent: '#a6e22e' },
+  { name: 'Yellow', accent: '#ffcc33' },
+  { name: 'Orange', accent: '#ff8a3d' },
+  { name: 'Red', accent: '#ff4d6a' },
 ];

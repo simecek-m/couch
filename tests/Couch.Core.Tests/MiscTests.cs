@@ -170,13 +170,13 @@ public class BatteryParsingTests
     {
         var r = new byte[64];
         r[0] = 0x01;
-        r[53] = 0x17; // nabíjí se, úroveň 7
+        r[53] = 0x17; // charging, level 7
         Assert.Equal((75, true), BatteryService.ParseDualSense(r, 64));
-        r[53] = 0x03; // vybíjí se, úroveň 3
+        r[53] = 0x03; // discharging, level 3
         Assert.Equal((35, false), BatteryService.ParseDualSense(r, 64));
-        r[53] = 0x2A; // nabito
+        r[53] = 0x2A; // full
         Assert.Equal((100, false), BatteryService.ParseDualSense(r, 64));
-        r[53] = 0xA0; // chyba
+        r[53] = 0xA0; // error
         Assert.Null(BatteryService.ParseDualSense(r, 64));
     }
 

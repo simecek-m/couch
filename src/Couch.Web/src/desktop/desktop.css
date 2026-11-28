@@ -1,4 +1,4 @@
-/* Desktopové okno podle návrhu (stránka Default): hlavní okno, nastavení, párování (PC). */
+/* Desktop window per the design (Default page): main window, settings, pairing (PC). */
 
 html,
 body,
@@ -19,7 +19,7 @@ body {
   gap: 20px;
 }
 
-/* --- Rozložení --- */
+/* --- Layout --- */
 
 .layout {
   position: relative;
@@ -53,7 +53,7 @@ body {
   overflow-y: auto;
 }
 
-/* --- Presety v postranním panelu --- */
+/* --- Presets in the sidebar --- */
 
 .mode-nav {
   display: flex;
@@ -120,7 +120,7 @@ body {
   margin-bottom: 4px;
 }
 
-/* --- Hlavní část --- */
+/* --- Main area --- */
 
 .mode-header {
   display: flex;
@@ -169,7 +169,7 @@ body {
   z-index: 30;
 }
 
-/* --- Překryvy --- */
+/* --- Overlays --- */
 
 .scrim {
   position: fixed;
@@ -188,7 +188,7 @@ body {
   padding: 24px;
 }
 
-/* --- Nastavení: dialog s navigací sekcí vlevo --- */
+/* --- Settings: dialog with section navigation on the left --- */
 
 .settings {
   width: 920px;
@@ -261,7 +261,7 @@ body {
   color: var(--accent);
 }
 
-/* Na zvýrazněném pozadí nemá akcent ve světlém režimu dost kontrastu (< 4,5 : 1). */
+/* On a highlighted background the accent lacks contrast in light mode (< 4.5 : 1). */
 .settings-nav-item[aria-current='page'] .settings-nav-badge.on {
   color: var(--text);
 }
@@ -356,7 +356,7 @@ body {
   width: 300px;
 }
 
-/* --- Vzhled: dlaždice barev. Každá má data-color, takže --accent uvnitř je barva dlaždice v aktuálním režimu. --- */
+/* --- Appearance: color tiles. Each has data-color, so --accent inside is the tile's color in the current mode. --- */
 
 .theme-grid {
   display: grid;
@@ -493,8 +493,8 @@ body {
   font-size: 13px;
 }
 
-/* Customizable select (Chromium 135+): vlastní vzhled rozbaleného seznamu, chování zůstává nativní.
-   Starší runtime zobrazí systémový seznam. */
+/* Customizable select (Chromium 135+): custom look of the open list, behavior stays native.
+   Older runtimes show the system list. */
 @supports (appearance: base-select) {
   .select,
   .select::picker(select) {
@@ -581,7 +581,7 @@ body {
     font-style: italic;
   }
 
-  /* Pixelová fajfka (PX.check) vpravo, v barvě akcentu. */
+  /* Pixel check mark (PX.check) on the right, in the accent color. */
   .select option::checkmark {
     order: 1;
     margin-left: auto;
@@ -639,7 +639,7 @@ body {
   color: var(--faint);
 }
 
-/* --- Nastavení → O aplikaci --- */
+/* --- Settings → About --- */
 
 .about-hero {
   padding: 36px 20px 32px;
@@ -711,7 +711,7 @@ body {
   color: var(--text);
 }
 
-/* Malé okno (minimum je 760 × 600): užší navigace, ovládací prvky pod popisem, barvy ve dvou sloupcích. */
+/* Small window (the minimum is 760 × 600): narrower navigation, controls below the description, colors in two columns. */
 @media (max-width: 899px) {
   .settings-nav {
     width: 184px;
@@ -743,7 +743,7 @@ body {
   }
 }
 
-/* --- Párování --- */
+/* --- Pairing --- */
 
 .pair {
   width: 560px;
@@ -906,7 +906,7 @@ body {
   justify-content: center;
 }
 
-/* --- Úzké okno --- */
+/* --- Narrow window --- */
 
 @media (max-width: 900px) {
   .layout {
