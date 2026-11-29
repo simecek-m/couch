@@ -1,7 +1,7 @@
 # Couch
 
 Windows utility to comfortably switch between desk and couch gaming.
-Turn on the controller and the picture, sound and Steam move to the TV.
+Turn on the controller and the screen and sound switch to the TV, with Steam in Big Picture mode.
 
 ## Features
 
