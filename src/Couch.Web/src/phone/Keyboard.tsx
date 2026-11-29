@@ -16,7 +16,9 @@ const SHORTCUTS: { combo: string; keys: string; icon: string }[] = [
   { combo: 'win', keys: 'Win', icon: PX.apps },
   { combo: 'win+d', keys: 'Win + D', icon: PX.display },
   { combo: 'alt+f4', keys: 'Alt + F4', icon: PX.closeWindow },
+  { combo: 'alt+enter', keys: 'Alt + Enter', icon: PX.fullscreen },
   { combo: 'ctrl+z', keys: 'Ctrl + Z', icon: PX.undo },
+  { combo: 'ctrl+y', keys: 'Ctrl + Y', icon: PX.redo },
   { combo: 'ctrl+c', keys: 'Ctrl + C', icon: PX.copy },
   { combo: 'ctrl+v', keys: 'Ctrl + V', icon: PX.paste },
 ];

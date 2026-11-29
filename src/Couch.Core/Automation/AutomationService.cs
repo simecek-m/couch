@@ -52,6 +52,7 @@ public sealed class AutomationService : IDisposable
     /// <summary>Which mode to activate on a state transition, or null.</summary>
     public static ModeId? Decide(ControllerState prev, ControllerState next, ControllerSettings cfg)
     {
+        if (!cfg.Enabled) return null;
         bool wasOn = prev.Connection != ControllerConnection.None;
         bool isOn = next.Connection != ControllerConnection.None;
         bool btOnly = cfg.Connection == ConnectionFilter.BluetoothOnly;

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using Couch.Core.Pairing;
+using Couch.Core.Services;
 using Couch.Core.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -12,6 +13,8 @@ namespace Couch.Host.Web;
 public sealed record VolumeRequest(int? Level, bool? Muted);
 
 public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices, AppearanceSettings? Appearance, AppLanguage? Language);
+
+public sealed record AudioOutputRequest(AudioTarget? Target);
 
 public sealed record ClaimRequest(string Key, string Name);
 
@@ -175,6 +178,20 @@ public static class Api
         {
             rt.Audio.SetVolume(req.Level, req.Muted);
             return Results.Ok(rt.Audio.GetVolume());
+        });
+
+        // Quick switch of the default audio output; the presets stay as they are.
+        app.MapPut("/api/audio/output", async (AudioOutputRequest req) =>
+        {
+            if (req.Target is not { } target || !Enum.IsDefined(target)) return Results.BadRequest();
+            var outputs = rt.Audio.GetOutputs();
+            var available = target == AudioTarget.Tv ? outputs.Any(o => o.IsTv) : outputs.Any(o => o.IsHeadphones);
+            if (!available)
+                return Results.Conflict(new { error = target == AudioTarget.Tv ? Texts.TvAudioMissing : Texts.HeadphonesMissing });
+            var outcome = await rt.Audio.SetDefaultOutputAsync(target);
+            return outcome.Status == StepStatus.Failed
+                ? Results.Conflict(new { error = outcome.Message })
+                : Results.NoContent();
         });
     }
 }

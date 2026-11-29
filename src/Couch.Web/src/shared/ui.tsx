@@ -142,15 +142,14 @@ export const PX = {
   chevronRight: 'M5 3h2v2h-2z M7 5h2v2h-2z M9 7h2v2h-2z M7 9h2v2h-2z M5 11h2v2h-2z',
   mouse: 'M5 2h6v12h-6z M6 3h4v10h-4z M7 4h2v3h-2z',
   keyboard: 'M1 4h14v8h-14z M2 5h12v6h-12z M3 6h2v1h-2z M6 6h2v1h-2z M9 6h2v1h-2z M12 6h1v1h-1z M4 9h8v1h-8z',
-  speaker: 'M2 6h3v4h-3z M5 5h1v6h-1z M6 4h1v8h-1z M7 3h1v10h-1z',
-  waves: 'M10 6h1v4h-1z M12 4h1v8h-1z',
-  mutedX: 'M10 5h1v1h-1z M14 5h1v1h-1z M11 6h1v1h-1z M13 6h1v1h-1z M12 7h1v2h-1z M11 9h1v1h-1z M13 9h1v1h-1z M10 10h1v1h-1z M14 10h1v1h-1z',
   // Keyboard shortcuts
   enter: 'M12 3h2v8h-12v-2h10z M4 7h2v2h-2z M4 11h2v2h-2z',
   tab: 'M2 7h9v2h-9z M9 5h2v2h-2z M9 9h2v2h-2z M13 3h2v10h-2z',
   alttab: 'M1 1h9v2h-9z M1 3h2v7h-2z M5 5h10v10h-10z',
   closeWindow: 'M1 2h14v12h-14z M2 3h12v10h-12z M5 6h2v2h-2z M9 6h2v2h-2z M7 8h2v2h-2z M5 10h2v2h-2z M9 10h2v2h-2z',
   undo: 'M3 6h9v2h-9z M12 8h2v4h-2z M6 12h6v2h-6z M5 4h2v2h-2z M5 8h2v2h-2z',
+  redo: 'M4 6h9v2h-9z M2 8h2v4h-2z M4 12h6v2h-6z M9 4h2v2h-2z M9 8h2v2h-2z',
+  fullscreen: 'M1 1h5v2h-3v3h-2z M10 1h5v5h-2v-3h-3z M1 10h2v3h3v2h-5z M13 10h2v5h-5v-2h3z',
   copy: 'M2 1h8v2h-8z M2 3h2v8h-2z M6 5h8v10h-8z M8 7h4v6h-4z',
   paste: 'M3 3h10v12h-10z M5 5h6v8h-6z M6 1h4v2h-4z',
   space: 'M2 9h2v3h-2z M2 12h12v2h-12z M12 9h2v3h-2z',
@@ -173,11 +172,6 @@ export const Icon = {
   ChevronLeft: () => <Px d={PX.chevronLeft} />,
   ChevronRight: () => <Px d={PX.chevronRight} />,
   ChevronDown: () => <Px d={PX.chevronDown} />,
-  Speaker: (p: { muted: boolean }) => (
-    <Px d={PX.speaker}>
-      <path d={p.muted ? PX.mutedX : PX.waves} fill="currentColor" />
-    </Px>
-  ),
   Key: (p: { d: string }) => <Px d={p.d} />,
   /** A hand with sparks on the touchpad surface. */
   Hand: () => (

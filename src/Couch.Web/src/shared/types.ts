@@ -43,6 +43,14 @@ export interface VolumeState {
   muted: boolean;
 }
 
+export interface AudioState {
+  /** Role of the current default output; null = some other device. */
+  output: AudioTarget | null;
+  /** Whether the headphones and the TV sound output are connected. */
+  headphones: boolean;
+  tv: boolean;
+}
+
 export interface CommonState {
   host: string;
   activeMode: ModeId | null;
@@ -52,6 +60,7 @@ export interface CommonState {
   modes: Record<ModeId, ModeConfig>;
   steam: { running: boolean; bigPicture: boolean };
   volume: VolumeState;
+  audio: AudioState;
   controller: { connection: ControllerConnection; name: string | null };
   batteries: DeviceBattery[];
   appearance: Appearance;
@@ -61,6 +70,8 @@ export interface CommonState {
 export interface PhoneState extends CommonState {}
 
 export interface ControllerSettings {
+  /** Whether Couch reacts to the controller at all. */
+  enabled: boolean;
   onConnect: ModeChoice;
   onDisconnect: ModeChoice;
   connection: ConnectionFilter;

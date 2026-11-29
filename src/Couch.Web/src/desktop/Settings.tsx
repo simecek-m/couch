@@ -136,6 +136,7 @@ export function SettingsPanel(props: {
   const modeChoices = options(MODE_CHOICES, t.modeChoices);
   const connectionChoices = options(CONNECTION_CHOICES, t.connectionChoices);
   const remoteOn = s.system.remoteControl;
+  const automationOn = s.controller.enabled;
   const pairedPhoneCount = state.phones.length;
   const sec = t.settingsSections[section];
 
@@ -146,7 +147,7 @@ export function SettingsPanel(props: {
           <h2 id="settings-title">{t.settings}</h2>
           {SETTINGS_SECTIONS.map((id) => {
             const current = id === section;
-            const badge = id === 'phone' ? (remoteOn ? String(pairedPhoneCount) : t.remoteOffBadge) : null;
+            const badge = id === 'phone' ? (remoteOn ? String(pairedPhoneCount) : t.offBadge) : id === 'controller' && !automationOn ? t.offBadge : null;
             return (
               <button key={id} type="button" className="settings-nav-item" data-section={id} aria-current={current ? 'page' : undefined} onClick={() => pick(id)}>
                 <svg className="px-icon" width={16} height={16} viewBox="0 0 16 16" aria-hidden="true">
@@ -154,7 +155,7 @@ export function SettingsPanel(props: {
                 </svg>
                 <span className="settings-nav-label">{t.settingsSections[id].label}</span>
                 {badge && (
-                  <span className={`mono settings-nav-badge${remoteOn ? ' on' : ''}`} aria-label={remoteOn ? t.pairedPhoneCount(pairedPhoneCount) : undefined}>
+                  <span className={`mono settings-nav-badge${id === 'phone' && remoteOn ? ' on' : ''}`} aria-label={id === 'phone' && remoteOn ? t.pairedPhoneCount(pairedPhoneCount) : undefined}>
                     {badge}
                   </span>
                 )}
@@ -235,14 +236,22 @@ export function SettingsPanel(props: {
             {section === 'controller' && (
               <>
                 <div className="settings-box">
+                  <CheckRow label={t.reactToController} description={t.reactToControllerDesc} checked={automationOn} onChange={(enabled) => setController({ enabled })} last />
+                </div>
+                {!automationOn && (
+                  <div className="notice" role="status">
+                    {t.automationPaused}
+                  </div>
+                )}
+                <div className={`settings-box${automationOn ? '' : ' disabled'}`}>
                   <Row label={t.onConnect} desc={t.onConnectDesc}>
-                    <Segmented label={t.onConnect} variant="grid" options={modeChoices} value={s.controller.onConnect} onChange={(onConnect) => setController({ onConnect })} />
+                    <Segmented label={t.onConnect} variant="grid" options={modeChoices} value={s.controller.onConnect} onChange={(onConnect) => setController({ onConnect })} disabled={!automationOn} />
                   </Row>
                   <Row label={t.onDisconnect} desc={t.onDisconnectDesc}>
-                    <Segmented label={t.onDisconnect} variant="grid" options={modeChoices} value={s.controller.onDisconnect} onChange={(onDisconnect) => setController({ onDisconnect })} />
+                    <Segmented label={t.onDisconnect} variant="grid" options={modeChoices} value={s.controller.onDisconnect} onChange={(onDisconnect) => setController({ onDisconnect })} disabled={!automationOn} />
                   </Row>
                   <Row label={t.reactTo} desc={t.reactToDesc} last>
-                    <Segmented label={t.reactTo} variant="grid" options={connectionChoices} value={s.controller.connection} onChange={(connection) => setController({ connection })} />
+                    <Segmented label={t.reactTo} variant="grid" options={connectionChoices} value={s.controller.connection} onChange={(connection) => setController({ connection })} disabled={!automationOn} />
                   </Row>
                 </div>
                 <span className="hint settings-note">{t.controllerNote}</span>
