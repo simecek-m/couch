@@ -45,6 +45,25 @@ public class AutomationTests
     }
 
     [Fact]
+    public void Disabled_automation_does_nothing()
+    {
+        var cfg = Cfg(f: ConnectionFilter.Any);
+        cfg.Enabled = false;
+        Assert.Null(AutomationService.Decide(Off, Bt, cfg));
+        Assert.Null(AutomationService.Decide(Bt, Off, cfg));
+        Assert.Null(AutomationService.Decide(Off, Usb, cfg));
+    }
+
+    [Fact]
+    public void Automation_is_enabled_by_default_and_in_old_settings()
+    {
+        Assert.True(new ControllerSettings().Enabled);
+        var old = System.Text.Json.JsonSerializer.Deserialize<CouchSettings>(
+            """{ "controller": { "onConnect": "couch", "onDisconnect": "desk", "connection": "any" } }""", CouchJson.Options)!;
+        Assert.True(old.Controller.Enabled);
+    }
+
+    [Fact]
     public void Switching_between_cable_and_bluetooth_does_nothing()
     {
         Assert.Null(AutomationService.Decide(Bt, Usb, Cfg(f: ConnectionFilter.Any)));

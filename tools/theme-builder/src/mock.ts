@@ -23,13 +23,14 @@ const state: DesktopState = {
   },
   steam: { running: true, bigPicture: true },
   volume: { level: 42, muted: false },
+  audio: { output: 'headphones', headphones: true, tv: true },
   controller: { connection: 'bluetooth', name: 'DualSense' },
   batteries: [
     { kind: 'controller', name: 'DualSense', percent: 64, charging: false },
     { kind: 'headset', name: 'HyperX Cloud III S', percent: 15, charging: false },
   ],
   settings: {
-    controller: { onConnect: 'couch', onDisconnect: 'desk', connection: 'bluetoothOnly' },
+    controller: { enabled: true, onConnect: 'couch', onDisconnect: 'desk', connection: 'bluetoothOnly' },
     system: { autostart: true, remoteControl: true },
     server: { port: 47900 },
     devices: { monitorPath: 'mon', tvPath: 'tv', headphonesAudioId: 'hp', tvAudioId: 'tva' },
@@ -127,6 +128,11 @@ async function handle(method: string, path: string, body: any): Promise<Response
     state.volume = { ...state.volume, ...body };
     broadcast();
     return json(undefined);
+  }
+  if (method === 'PUT' && path === '/api/audio/output') {
+    state.audio = { ...state.audio, output: (body as { target: DesktopState['audio']['output'] }).target };
+    broadcast();
+    return new Response(null, { status: 204 });
   }
   if (method === 'POST' && path === '/api/pair/start') {
     return json({ url: 'http://192.168.1.20:47900/m/pair?t=themes-demo', shortCode: 'K7Q2XM', address: '192.168.1.20:47900', expiresAt: new Date(Date.now() + 5 * 60_000).toISOString() });

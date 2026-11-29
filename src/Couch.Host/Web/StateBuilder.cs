@@ -26,6 +26,7 @@ public static class StateBuilder
             batteries = Batteries(rt),
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
+            audio = Audio(rt),
             appearance = s.Appearance,
             language = s.Language,
             settings = new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices },
@@ -60,6 +61,7 @@ public static class StateBuilder
             modes = s.Modes,
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
+            audio = Audio(rt),
             controller = Controller(rt.Controller.Current),
             batteries = Batteries(rt),
             appearance = s.Appearance,
@@ -84,6 +86,15 @@ public static class StateBuilder
 
     private static object Batteries(CouchRuntime rt) =>
         rt.Batteries.Current.Select(b => new { kind = b.Kind, name = b.Name, percent = b.Percent, charging = b.Charging }).ToArray();
+
+    /// <summary>Which role the default output has (null = neither) and which roles are connected.</summary>
+    private static object Audio(CouchRuntime rt)
+    {
+        var outputs = rt.Audio.GetOutputs();
+        var current = outputs.FirstOrDefault(o => o.IsDefault);
+        AudioTarget? role = current is null ? null : current.IsTv ? AudioTarget.Tv : current.IsHeadphones ? AudioTarget.Headphones : null;
+        return new { output = role, headphones = outputs.Any(o => o.IsHeadphones), tv = outputs.Any(o => o.IsTv) };
+    }
 
     private static object Controller(ControllerState c) => new { connection = c.Connection, name = c.Name };
 }

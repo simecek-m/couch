@@ -251,6 +251,11 @@ body {
   font-weight: 600;
 }
 
+/* Controls that currently have no effect (the controller section while automation is paused). */
+.settings-box.disabled {
+  opacity: 0.45;
+}
+
 .settings-nav-badge {
   font-size: 12px;
   font-weight: 700;

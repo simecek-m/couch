@@ -36,6 +36,8 @@ public sealed class ModeConfig
 
 public sealed class ControllerSettings
 {
+    /// <summary>Whether Couch reacts to the controller at all. Off = presets switch only by hand.</summary>
+    public bool Enabled { get; set; } = true;
     public ModeChoice OnConnect { get; set; } = ModeChoice.Couch;
     public ModeChoice OnDisconnect { get; set; } = ModeChoice.Desk;
     public ConnectionFilter Connection { get; set; } = ConnectionFilter.BluetoothOnly;
