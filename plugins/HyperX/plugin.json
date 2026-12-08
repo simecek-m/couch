@@ -1,0 +1,9 @@
+{
+  "id": "hyperx",
+  "name": "HyperX Cloud III S Wireless",
+  "version": "1.0.0",
+  "kinds": ["headset"],
+  "assembly": "Couch.Plugins.HyperX.dll",
+  "description": "The headset through its USB dongle: on or off and battery.",
+  "author": "Martin Šimeček"
+}

@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    Shared setup for every device plugin. A plugin is a folder plugins/<Name>/ with Couch.Plugins.<Name>.csproj
+    (just <Project Sdk="Microsoft.NET.Sdk" />), plugin.json and a class implementing Couch.Devices.IDevicePlugin.
+    The plugins in this folder are built in: Couch.Host references them and they become part of Couch.exe, with
+    plugin.json embedded as a resource. A community plugin has the same shape but lives in its own repository; its
+    build output (the DLL and plugin.json) goes into %APPDATA%\Couch\plugins\<Name> and the user enables it in
+    Settings → Plugins.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Couch provides the SDK and its dependencies; the output is just the plugin's own DLL. -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\Couch.Devices\Couch.Devices.csproj" Private="false" />
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" Condition="Exists('plugin.json')" />
+    <EmbeddedResource Include="plugin.json" LogicalName="plugin.json" Condition="Exists('plugin.json')" />
+    <InternalsVisibleTo Include="Couch.Core.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+{
+  "id": "dualsense",
+  "name": "Sony DualSense",
+  "version": "1.0.0",
+  "kinds": ["controller"],
+  "assembly": "Couch.Plugins.DualSense.dll",
+  "description": "DualSense and DualSense Edge over USB or Bluetooth: connection and battery.",
+  "author": "Martin Šimeček"
+}

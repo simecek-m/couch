@@ -15,5 +15,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Couch.Core\Couch.Core.csproj" />
+    <ProjectReference Include="..\..\plugins\*\*.csproj" />
   </ItemGroup>
 </Project>

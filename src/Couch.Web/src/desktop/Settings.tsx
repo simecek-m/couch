@@ -11,10 +11,12 @@ import {
   type Hardware,
   type Language,
   type ModeChoice,
+  type PluginInfo,
   type Settings,
   type SettingsSection,
   type ThemeMode,
 } from '../shared/types';
+import { KIND_ICONS } from '../shared/devices';
 import { DeviceIcon, Icon, Logo, PX, Segmented, CheckRow, options } from '../shared/ui';
 
 const MODE_CHOICES: ModeChoice[] = ['couch', 'desk', 'none'];
@@ -30,6 +32,7 @@ const SECTION_ICONS: Record<SettingsSection, string> = {
   controller: PX.pad,
   devices: PX.display,
   phone: PX.phone,
+  plugins: PX.apps,
   about: 'M1 1h14v14h-14z M2 2h12v12h-12z M7 4h2v2h-2z M7 7h2v5h-2z',
 };
 
@@ -128,6 +131,65 @@ export function SettingsPanel(props: {
     }
   };
 
+  const pluginAction = async (path: string) => {
+    try {
+      setError(null);
+      await api('POST', path);
+    } catch (e) {
+      setError(t.pluginsActionFailed((e as Error).message));
+    }
+  };
+
+  // Built-in plugins are on unless listed in disabled, community ones are off unless listed in enabled.
+  const pluginOn = (p: PluginInfo) => (p.builtIn ? !s.plugins.disabled.includes(p.id) : s.plugins.enabled.includes(p.id));
+  const setPlugin = (p: PluginInfo, on: boolean) => {
+    const { enabled, disabled } = s.plugins;
+    const toggle = (list: string[], add: boolean) => (add ? [...list.filter((x) => x !== p.id), p.id] : list.filter((x) => x !== p.id));
+    save({ plugins: p.builtIn ? { enabled, disabled: toggle(disabled, !on) } : { enabled: toggle(enabled, on), disabled } });
+  };
+  const builtInPlugins = state.plugins.list.filter((p) => p.builtIn);
+  const communityPlugins = state.plugins.list.filter((p) => !p.builtIn);
+  const enabledPluginCount = state.plugins.list.filter((p) => p.id && pluginOn(p)).length;
+
+  /** A plugin with its device-kind icon (green running, red failed, gray off) and a toggle; a broken folder has no toggle. */
+  const pluginRow = (p: PluginInfo, last: boolean) => {
+    const kind = KIND_ICONS[p.kinds[0] ?? 'other']();
+    if (!p.id) {
+      return (
+        <div key={p.folder} className="settings-row plugin-row" style={last ? { borderBottom: 'none' } : undefined}>
+          <DeviceIcon icon={<Icon.Apps />} status="problem" />
+          <span className="row-text">
+            <span className="row-label">{p.name}</span>
+            <span className="row-desc error-text">{t.pluginBroken(p.error ?? '')}</span>
+          </span>
+        </div>
+      );
+    }
+    const on = pluginOn(p);
+    return (
+      <CheckRow
+        key={p.id}
+        icon={<DeviceIcon icon={kind} status={!on ? 'off' : p.error ? 'problem' : 'on'} />}
+        label={p.name}
+        description={
+          <>
+            <span className="mono">{p.version}</span>
+            {p.description && <> · {p.description}</>}
+            {on && p.error && (
+              <>
+                <br />
+                <span className="error-text">{t.pluginLoadFailed(p.error)}</span>
+              </>
+            )}
+          </>
+        }
+        checked={on}
+        onChange={(v) => setPlugin(p, v)}
+        last={last}
+      />
+    );
+  };
+
   const autoName = <T extends { name: string }>(list: T[] | undefined, match: (x: T) => boolean) => {
     const found = list?.find(match);
     return found ? t.automaticWith(found.name) : t.automatic;
@@ -147,7 +209,18 @@ export function SettingsPanel(props: {
           <h2 id="settings-title">{t.settings}</h2>
           {SETTINGS_SECTIONS.map((id) => {
             const current = id === section;
-            const badge = id === 'phone' ? (remoteOn ? String(pairedPhoneCount) : t.offBadge) : id === 'controller' && !automationOn ? t.offBadge : null;
+            const badge =
+              id === 'phone'
+                ? remoteOn
+                  ? String(pairedPhoneCount)
+                  : t.offBadge
+                : id === 'controller' && !automationOn
+                  ? t.offBadge
+                  : id === 'plugins'
+                    ? String(enabledPluginCount)
+                    : null;
+            const badgeOn = (id === 'phone' && remoteOn) || (id === 'plugins' && enabledPluginCount > 0);
+            const badgeLabel = id === 'phone' && remoteOn ? t.pairedPhoneCount(pairedPhoneCount) : id === 'plugins' ? t.enabledPluginCount(enabledPluginCount) : undefined;
             return (
               <button key={id} type="button" className="settings-nav-item" data-section={id} aria-current={current ? 'page' : undefined} onClick={() => pick(id)}>
                 <svg className="px-icon" width={16} height={16} viewBox="0 0 16 16" aria-hidden="true">
@@ -155,7 +228,7 @@ export function SettingsPanel(props: {
                 </svg>
                 <span className="settings-nav-label">{t.settingsSections[id].label}</span>
                 {badge && (
-                  <span className={`mono settings-nav-badge${id === 'phone' && remoteOn ? ' on' : ''}`} aria-label={id === 'phone' && remoteOn ? t.pairedPhoneCount(pairedPhoneCount) : undefined}>
+                  <span className={`mono settings-nav-badge${badgeOn ? ' on' : ''}`} aria-label={badgeLabel}>
                     {badge}
                   </span>
                 )}
@@ -358,6 +431,45 @@ export function SettingsPanel(props: {
                     </button>
                   </section>
                 )}
+              </>
+            )}
+
+            {section === 'plugins' && (
+              <>
+                <section className="settings-section" aria-labelledby="plugins-builtin-label">
+                  <span className="section-label settings-label" id="plugins-builtin-label">
+                    {t.pluginsBuiltIn}
+                  </span>
+                  <div className="settings-box">{builtInPlugins.map((p, i) => pluginRow(p, i === builtInPlugins.length - 1))}</div>
+                </section>
+                <section className="settings-section" aria-labelledby="plugins-community-label">
+                  <span className="section-label settings-label" id="plugins-community-label">
+                    {t.pluginsCommunity}
+                  </span>
+                  <div className="settings-box">
+                    {communityPlugins.length === 0 && (
+                      <div className="settings-row hint" style={{ borderBottom: 'none' }}>
+                        {t.noCommunityPlugins}
+                      </div>
+                    )}
+                    {communityPlugins.map((p, i) => pluginRow(p, i === communityPlugins.length - 1))}
+                  </div>
+                  <div className="about-actions">
+                    <button type="button" className="small-btn" title={state.plugins.directory} onClick={() => pluginAction('/api/plugins/open')}>
+                      <Icon.Folder />
+                      {t.openPluginsFolder}
+                    </button>
+                    <button type="button" className="small-btn" onClick={() => pluginAction('/api/plugins/rescan')}>
+                      <Icon.Reload />
+                      {t.reloadPlugins}
+                    </button>
+                  </div>
+                  <span className="hint settings-note">
+                    {t.pluginsNote}
+                    <br />
+                    <span className="mono">{state.plugins.directory}</span>
+                  </span>
+                </section>
               </>
             )}
 

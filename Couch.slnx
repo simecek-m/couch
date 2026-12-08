@@ -1,6 +1,11 @@
 <Solution>
+  <Folder Name="/plugins/">
+    <Project Path="plugins/DualSense/Couch.Plugins.DualSense.csproj" />
+    <Project Path="plugins/HyperX/Couch.Plugins.HyperX.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Couch.Core/Couch.Core.csproj" />
+    <Project Path="src/Couch.Devices/Couch.Devices.csproj" />
     <Project Path="src/Couch.Host/Couch.Host.csproj" />
   </Folder>
   <Folder Name="/tests/">

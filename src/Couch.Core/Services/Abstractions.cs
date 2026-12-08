@@ -1,3 +1,4 @@
+using Couch.Devices;
 using Couch.Core.Settings;
 
 namespace Couch.Core.Services;
@@ -45,32 +46,52 @@ public interface ISteamService
     event Action? Changed;
 }
 
-public enum ControllerConnection { None, Bluetooth, Usb }
+public enum ControllerConnection { None, Bluetooth, Usb, Wireless }
 
-/// <param name="Path">Path of the controller's HID interface (for reading the battery).</param>
-public sealed record ControllerState(ControllerConnection Connection, string? Name, string? Path = null)
+/// <summary>The controller automation reacts to: the first wireless one, otherwise the first on a cable.</summary>
+public sealed record ControllerState(ControllerConnection Connection, string? Name)
 {
     public static readonly ControllerState Disconnected = new(ControllerConnection.None, null);
+
+    public bool IsWireless => Connection is ControllerConnection.Bluetooth or ControllerConnection.Wireless;
+
+    public static ControllerState From(IEnumerable<DetectedDevice> devices)
+    {
+        var controllers = devices.Where(d => d.Kind == DeviceKind.Controller).ToList();
+        var pick = controllers.FirstOrDefault(d => d.Connection != DeviceConnection.Usb) ?? controllers.FirstOrDefault();
+        return pick is null ? Disconnected : new ControllerState(pick.Connection switch
+        {
+            DeviceConnection.Bluetooth => ControllerConnection.Bluetooth,
+            DeviceConnection.Wireless => ControllerConnection.Wireless,
+            _ => ControllerConnection.Usb,
+        }, pick.Name);
+    }
 }
 
-public enum BatteryDeviceKind { Controller, Headset }
+/// <summary>A present device with its last battery reading (null = not read yet or the plugin can't read it).</summary>
+public sealed record DeviceStatus(DetectedDevice Device, BatteryReading? Battery);
 
-/// <summary>Battery of a wireless device. Percent is null when the device doesn't respond (off, out of range).</summary>
-public sealed record DeviceBattery(BatteryDeviceKind Kind, string Name, int? Percent, bool Charging);
-
-public interface IBatteryService
+/// <summary>Devices recognized by the loaded plugins.</summary>
+public interface IDeviceService
 {
-    IReadOnlyList<DeviceBattery> Current { get; }
+    /// <summary>Present devices after debounce.</summary>
+    IReadOnlyList<DetectedDevice> Present { get; }
+
+    /// <summary>Present devices with batteries.</summary>
+    IReadOnlyList<DeviceStatus> Devices { get; }
+
+    /// <summary>A settled change of the present devices (previous, new).</summary>
+    event Action<IReadOnlyList<DetectedDevice>, IReadOnlyList<DetectedDevice>>? PresenceChanged;
+
+    /// <summary>Anything in <see cref="Devices"/> changed (presence or a battery).</summary>
     event Action? Changed;
 }
 
-public interface IControllerService
+/// <summary>Present HID interfaces and a notification when one arrives or leaves.</summary>
+public interface IHidSource
 {
-    /// <summary>State after debounce.</summary>
-    ControllerState Current { get; }
-
-    /// <summary>A settled state change (previous, new).</summary>
-    event Action<ControllerState, ControllerState>? StateChanged;
+    IReadOnlyList<HidInterface> Enumerate();
+    event Action? Changed;
 }
 
 public enum MouseButton { Left, Right }

@@ -12,7 +12,7 @@ namespace Couch.Host.Web;
 
 public sealed record VolumeRequest(int? Level, bool? Muted);
 
-public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices, AppearanceSettings? Appearance, AppLanguage? Language);
+public sealed record SettingsPatch(ControllerSettings? Controller, SystemSettings? System, ServerSettings? Server, DeviceAssignments? Devices, AppearanceSettings? Appearance, AppLanguage? Language, PluginSettings? Plugins);
 
 public sealed record AudioOutputRequest(AudioTarget? Target);
 
@@ -46,7 +46,7 @@ public static class Api
         app.MapGet("/api/settings", () =>
         {
             var s = rt.Settings.Current;
-            return Results.Ok(new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices, appearance = s.Appearance, language = s.Language });
+            return Results.Ok(new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices, appearance = s.Appearance, language = s.Language, plugins = s.Plugins });
         });
 
         app.MapPut("/api/settings", (SettingsPatch patch) =>
@@ -60,6 +60,11 @@ public static class Api
                 if (patch.Server is { } srv) s.Server = srv;
                 if (patch.Appearance is { } appearance) s.Appearance = appearance;
                 if (patch.Language is { } language) s.Language = language;
+                if (patch.Plugins is { } plugins)
+                {
+                    plugins.Normalize();
+                    s.Plugins = plugins;
+                }
                 if (patch.Devices is { } d)
                 {
                     static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v;
@@ -117,6 +122,21 @@ public static class Api
             var dir = SettingsStore.LogDirectory;
             Directory.CreateDirectory(dir);
             using var _ = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { dir }, UseShellExecute = false });
+            return Results.NoContent();
+        });
+
+        // Plugins (Settings → Plugins). Window only: a plugin runs code on the PC, the phone can't add or enable one.
+        app.MapPost("/api/plugins/open", () =>
+        {
+            var dir = rt.Plugins.UserDirectory;
+            Directory.CreateDirectory(dir);
+            using var _ = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { dir }, UseShellExecute = false });
+            return Results.NoContent();
+        });
+
+        app.MapPost("/api/plugins/rescan", () =>
+        {
+            rt.Plugins.Rescan();
             return Results.NoContent();
         });
 

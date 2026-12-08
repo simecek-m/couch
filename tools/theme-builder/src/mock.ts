@@ -25,15 +25,25 @@ const state: DesktopState = {
   volume: { level: 42, muted: false },
   audio: { output: 'headphones', headphones: true, tv: true },
   controller: { connection: 'bluetooth', name: 'DualSense' },
-  batteries: [
-    { kind: 'controller', name: 'DualSense', percent: 64, charging: false },
-    { kind: 'headset', name: 'HyperX Cloud III S', percent: 15, charging: false },
+  devices: [
+    { id: 'dualsense/controller', plugin: 'dualsense', kind: 'controller', name: 'DualSense', connection: 'bluetooth', battery: { percent: 64, charging: false } },
+    { id: 'hyperx/cloud3s', plugin: 'hyperx', kind: 'headset', name: 'HyperX Cloud III S', connection: 'wireless', battery: { percent: 15, charging: false } },
   ],
   settings: {
     controller: { enabled: true, onConnect: 'couch', onDisconnect: 'desk', connection: 'bluetoothOnly' },
     system: { autostart: true, remoteControl: true },
     server: { port: 47900 },
     devices: { monitorPath: 'mon', tvPath: 'tv', headphonesAudioId: 'hp', tvAudioId: 'tva' },
+    plugins: { enabled: ['flydigi'], disabled: [] },
+  },
+  plugins: {
+    directory: String.raw`C:\Users\you\AppData\Roaming\Couch\plugins`,
+    list: [
+      { id: 'hyperx', name: 'HyperX Cloud III S Wireless', version: '1.0.0', description: 'The headset through its USB dongle: on or off and battery.', author: null, folder: null, builtIn: true, kinds: ['headset'], enabled: true, loaded: true, error: null },
+      { id: 'dualsense', name: 'Sony DualSense', version: '1.0.0', description: 'DualSense and DualSense Edge over USB or Bluetooth: connection and battery.', author: null, folder: null, builtIn: true, kinds: ['controller'], enabled: true, loaded: true, error: null },
+      { id: 'flydigi', name: 'Flydigi Vader 4', version: '0.3.1', description: 'Flydigi controllers through the 2.4 GHz dongle: connection and battery.', author: null, folder: 'u/Flydigi', builtIn: false, kinds: ['controller'], enabled: true, loaded: true, error: null },
+      { id: 'mymouse', name: 'Vendor MyMouse', version: '0.2.0', description: 'Battery of a wireless mouse.', author: null, folder: 'u/MyMouse', builtIn: false, kinds: ['mouse'], enabled: false, loaded: false, error: null },
+    ],
   },
   remote: { running: true, port: 47900, address: '192.168.1.20', error: null },
   phones: [
@@ -96,6 +106,7 @@ async function handle(method: string, path: string, body: any): Promise<Response
   let m: RegExpMatchArray | null;
   if (method === 'GET' && path === '/api/hardware') return json(hardware);
   if (method === 'POST' && path === '/api/logs/open') return new Response(null, { status: 204 });
+  if (method === 'POST' && path.startsWith('/api/plugins/')) return new Response(null, { status: 204 });
   if (method === 'PUT' && (m = path.match(/^\/api\/modes\/(\w+)$/))) {
     state.modes[m[1] as 'couch'] = body;
     broadcast();
@@ -159,9 +170,9 @@ function applyScenario(v: string) {
         { step: 'audio', status: 'ok', message: null },
       ],
     };
-    state.batteries = [
-      { kind: 'controller', name: 'DualSense', percent: null, charging: false },
-      { kind: 'headset', name: 'HyperX Cloud III S', percent: 80, charging: true },
+    state.devices = [
+      { id: 'dualsense/controller', plugin: 'dualsense', kind: 'controller', name: 'DualSense', connection: 'bluetooth', battery: { percent: null, charging: false } },
+      { id: 'hyperx/cloud3s', plugin: 'hyperx', kind: 'headset', name: 'HyperX Cloud III S', connection: 'wireless', battery: { percent: 80, charging: true } },
     ];
     state.remote.error = en ? 'Port 47900 is in use' : 'Port 47900 je obsazený';
   }

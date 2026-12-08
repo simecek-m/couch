@@ -1,8 +1,9 @@
 using Couch.Core.Automation;
-using Couch.Core.Controller;
+using Couch.Core.Devices;
 using Couch.Core.Modes;
 using Couch.Core.Services;
 using Couch.Core.Settings;
+using Couch.Devices;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Couch.Core.Tests;
@@ -64,6 +65,32 @@ public class AutomationTests
     }
 
     [Fact]
+    public void Old_settings_have_no_plugins_enabled()
+    {
+        var old = System.Text.Json.JsonSerializer.Deserialize<CouchSettings>("""{ "language": "cs" }""", CouchJson.Options)!;
+        old.Normalize();
+        Assert.Empty(old.Plugins.Enabled);
+    }
+
+    [Fact]
+    public void Vendor_dongle_counts_as_wireless()
+    {
+        var dongle = new ControllerState(ControllerConnection.Wireless, "Pad");
+        Assert.Equal(ModeId.Couch, AutomationService.Decide(Off, dongle, Cfg()));
+        Assert.Equal(ModeId.Desk, AutomationService.Decide(dongle, Off, Cfg()));
+    }
+
+    [Fact]
+    public void Wireless_controller_wins_over_cable_when_several_are_present()
+    {
+        DetectedDevice Pad(string key, DeviceConnection c) => new(key, key, DeviceKind.Controller, c, []) { PluginId = "p" };
+        var headset = new DetectedDevice("h", "Headset", DeviceKind.Headset, DeviceConnection.Wireless, []) { PluginId = "p" };
+        Assert.Equal(new ControllerState(ControllerConnection.Bluetooth, "b"),
+            ControllerState.From([headset, Pad("a", DeviceConnection.Usb), Pad("b", DeviceConnection.Bluetooth)]));
+        Assert.Equal(ControllerState.Disconnected, ControllerState.From([headset]));
+    }
+
+    [Fact]
     public void Switching_between_cable_and_bluetooth_does_nothing()
     {
         Assert.Null(AutomationService.Decide(Bt, Usb, Cfg(f: ConnectionFilter.Any)));
@@ -76,7 +103,7 @@ public class AutomationTests
         var log = new CallLog();
         var settings = new InMemorySettingsStore();
         var modes = new ModeService(settings, new FakeDisplay(log), new FakeAudio(log), new FakeSteam(log));
-        var controller = new FakeController();
+        var controller = new FakeDevices();
         using var auto = new AutomationService(controller, modes, settings);
 
         controller.Set(ControllerConnection.Bluetooth);
@@ -108,7 +135,7 @@ public class AutomationRetryTests
         var settings = new InMemorySettingsStore();
         var display = new FakeDisplay(log) { Result = StepOutcome.Fail("TV is not connected") };
         var modes = new ModeService(settings, display, new FakeAudio(log), new FakeSteam(log));
-        var controller = new FakeController();
+        var controller = new FakeDevices();
         using var auto = new AutomationService(controller, modes, settings);
         settings.Update(s => s.Controller.OnDisconnect = ModeChoice.None);
 
@@ -126,7 +153,7 @@ public class AutomationRetryTests
     }
 }
 
-public class ControllerStateTrackerTests
+public class StableStateTrackerTests
 {
     private static readonly ControllerState Off = ControllerState.Disconnected;
     private static readonly ControllerState Bt = new(ControllerConnection.Bluetooth, "DualSense");
@@ -135,7 +162,7 @@ public class ControllerStateTrackerTests
     public void Change_is_reported_only_after_state_is_stable_for_two_seconds()
     {
         var time = new FakeTimeProvider();
-        using var t = new ControllerStateTracker(Off, time);
+        using var t = new StableStateTracker<ControllerState>(Off, time);
         var events = new List<(ControllerState, ControllerState)>();
         t.StableChanged += (a, b) => events.Add((a, b));
 
@@ -152,7 +179,7 @@ public class ControllerStateTrackerTests
     public void Bluetooth_flapping_during_power_on_reports_a_single_connect()
     {
         var time = new FakeTimeProvider();
-        using var t = new ControllerStateTracker(Off, time);
+        using var t = new StableStateTracker<ControllerState>(Off, time);
         var events = new List<(ControllerState, ControllerState)>();
         t.StableChanged += (a, b) => events.Add((a, b));
 
@@ -170,7 +197,7 @@ public class ControllerStateTrackerTests
     public void Flapping_that_ends_in_original_state_reports_nothing()
     {
         var time = new FakeTimeProvider();
-        using var t = new ControllerStateTracker(Off, time);
+        using var t = new StableStateTracker<ControllerState>(Off, time);
         var count = 0;
         t.StableChanged += (_, _) => count++;
 

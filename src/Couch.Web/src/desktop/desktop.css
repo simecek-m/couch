@@ -711,6 +711,7 @@ body {
 }
 
 .about-actions .small-btn {
+  gap: 8px;
   min-height: 44px;
   padding: 0 16px;
   color: var(--text);
@@ -934,4 +935,9 @@ body {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* A plugin that can't be used or loaded (Settings → Plugins). Same color as error notices. */
+.error-text {
+  color: var(--error);
 }

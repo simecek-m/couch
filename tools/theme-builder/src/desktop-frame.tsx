@@ -9,7 +9,7 @@ installMock();
 
 const v = view();
 /** View → settings dialog section. */
-const SECTIONS: Record<string, string> = { settings: 'general', appearance: 'look', controller: 'controller', devices: 'devices', phone: 'phone', pair: 'phone', about: 'about' };
+const SECTIONS: Record<string, string> = { settings: 'general', appearance: 'look', controller: 'controller', devices: 'devices', phone: 'phone', pair: 'phone', plugins: 'plugins', about: 'about' };
 const section = SECTIONS[v];
 if (section) {
   clickWhenReady(

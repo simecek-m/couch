@@ -22,7 +22,9 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1   # tests, single-fil
 
 | Project | Contents |
 | --- | --- |
-| `src/Couch.Core` | UI-free logic: `Modes/ModeService` (preset activation: display → audio → Steam; a failed step does not stop the next ones), `Automation/` (reacting to the controller), `Pairing/` (phone pairing), `Settings/` (`CouchSettings`, `SettingsStore` with atomic writes). Windows services live in `Windows/` behind the interfaces in `Services/Abstractions.cs`. |
+| `src/Couch.Devices` | The device plugin SDK, no dependency on the rest of Couch: `IDevicePlugin` (detects its devices among the present HID interfaces), capabilities such as `IBatteryCapability`, `HidInterface` (VID/PID parsed from the path), `Hid` (open, read, write, feature reports). |
+| `plugins/<Name>` | Sources of the built-in device plugins (`DualSense`, `HyperX`): `Couch.Plugins.<Name>.csproj`, `plugin.json` (embedded into the DLL as a resource), the plugin class. The Host references them, so they are part of `Couch.exe`, and `CouchRuntime` hands their assemblies to `PluginManager`. Community plugins have the same shape but live outside the repo, in `%APPDATA%\Couch\plugins\<Name>\`. |
+| `src/Couch.Core` | UI-free logic: `Modes/ModeService` (preset activation: display → audio → Steam; a failed step does not stop the next ones), `Devices/` (`PluginManager`: built-in plugins run unless listed in `settings.plugins.disabled`; community plugin folders in `%APPDATA%\Couch\plugins` load only when listed in `settings.plugins.enabled`, each into its own collectible `PluginLoadContext`; `DeviceService`: debounced presence from the active plugins plus battery reads every minute), `Automation/` (reacting to any controller), `Pairing/` (phone pairing), `Settings/` (`CouchSettings`, `SettingsStore` with atomic writes). Windows services live in `Windows/` behind the interfaces in `Services/Abstractions.cs`. |
 | `src/Couch.Host` | WinForms + WebView2. `CouchRuntime` holds all services. `Web/Servers.cs` contains two servers: a local one for the window (127.0.0.1, random port, token kept only in memory) and a LAN one for the phone (port 47900, only when phone control is enabled). `Web/Api.cs` holds the endpoints, `StateBuilder` assembles the client state, `StateHub` pushes it over the `/ws` WebSocket. |
 | `src/Couch.Web` | React 19 + Vite + TypeScript. `desktop/` is the window (`/app`), `phone/` is the phone (`/m`), `shared/` is common code (`api.ts`, `types.ts`, `i18n.tsx`, `theme.ts`, `ui.tsx`, `styles.css`). The build is embedded into `Couch.exe` as embedded resources. |
 | `tests/Couch.Core.Tests` | Logic tests with fake services (`Fakes.cs`) and `FakeTimeProvider`. |
@@ -33,9 +35,9 @@ Data flow: the UI calls REST (`PUT /api/settings`, `PUT /api/modes/{id}`, …). 
 
 ## Conventions
 
-- **Everything in the repository is in English:** code, identifiers, comments, XML docs, logs, exception messages, build
-  scripts, the dev tools, tests, documentation and commit messages. Czech exists only as a UI language (see the next point)
-  and in data that has to match Czech Windows or Steam (e.g. the audio device name "Sluchátka", the Big Picture window title).
+- **Czech only in the UI and in matching data:** logs, exception messages, build scripts and the dev tools are English too.
+  Czech exists only as a UI language (see the next point) and in data that has to match Czech Windows or Steam (e.g. the
+  audio device name "Sluchátka", the Big Picture window title).
 - **UI texts always exist in both languages (cs, en).** Web texts are in `src/Couch.Web/src/shared/i18n.tsx` (the `cs`
   and `en` objects have the same shape, type `Dict`). Messages from the PC (tray, API errors, step results) are in
   `src/Couch.Core/Localization/Texts.cs`. The installer has both languages in `[CustomMessages]` in `installer/couch.iss`.
@@ -52,6 +54,14 @@ Data flow: the UI calls REST (`PUT /api/settings`, `PUT /api/modes/{id}`, …). 
 - **Accessibility:** real `<button>`, `<label>`, `aria-*`, keyboard control, targets ≥ 44 px.
 - **Security:** the local token is never persisted. Phone tokens are stored in settings only as SHA-256 hashes. The LAN server
   must not run when phone control is disabled. New phone endpoints belong only among those that require pairing.
+- **Device plugins:** device-specific code (VID/PID, report formats) lives only in `plugins/`, never in Core, Host or the web.
+  The UI shows devices generically by kind (`controller`, `headset`, `mouse`, `keyboard`, `other`) and shows only what the
+  plugin's capabilities provide. A new capability = an interface in `Couch.Devices`, its use in `DeviceService`, the state in
+  `StateBuilder` and `types.ts`. A plugin catches its own I/O errors; `DeviceService` still isolates one that throws.
+  `plugin.json` declares `kinds` for the icon in Settings → Plugins. Community plugins are external code: none is enabled
+  by default, a disabled one is never loaded (only its `plugin.json` is read), and none may take a built-in plugin's id.
+  Enabling, disabling or reloading plugins (`/api/plugins/*`, `settings.plugins`) is available only to the local window, never the
+  phone. Changing the SDK in `Couch.Devices` breaks plugins built against the old one; keep it backwards compatible.
 - Logs: `%APPDATA%\Couch\logs`, daily files, 7 days, at most 10 MB per day (`Platform/FileLogger.cs`).
 
 ## UI designs
@@ -62,17 +72,12 @@ Design a new look or a larger UI change there first, and implement it only after
 Screenshots in `docs/screenshots/` come from the theme-builder (`?lang=en`) captured in headless Edge with
 `--force-device-scale-factor=2`. The window is captured at 1100 × 720, phones side by side at 390 × 844. Refresh them after a visible UI change.
 
-## Git
-
-- Commits are in English and short (see global instructions). Work happens on branches (`feat/…`) and goes into `master` via merge or PR.
-- Commit and push only when the user asks.
-
 ## Versioning
 
 The single source of the version is `<Version>` in `Directory.Build.props` (SemVer `MAJOR.MINOR.PATCH`).
 `build/publish.ps1` reads it from there and passes it to the installer (`installer/couch.iss`). It reaches the UI via `StateBuilder`.
 
-Every app change must bump the version, in the same commit as the change itself:
+Every app change must bump the version together with the change:
 
 - **PATCH** (0.1.0 → 0.1.1): a bug fix or a small tweak without a new feature.
 - **MINOR** (0.1.1 → 0.2.0): a new feature or a visible change in behavior. PATCH resets to zero.
@@ -81,20 +86,5 @@ Every app change must bump the version, in the same commit as the change itself:
 Rules:
 
 - Change the version only in `Directory.Build.props`. Do not edit the default `AppVersion` in `couch.iss` or examples in comments.
-- One branch or PR means one bump. If the branch has already bumped the version relative to `master`, do not bump it again in later commits. At most, raise a PATCH bump to MINOR if a feature was added.
 - Changes that do not affect the app (documentation, `CLAUDE.md`, `.gitignore`, `.claude/` settings, tests alone, `tools/`, screenshots) do not bump the version.
 - `version` in `src/Couch.Web/package.json` is unused; ignore it.
-
-## Git tags
-
-Every released version gets an annotated tag `vMAJOR.MINOR.PATCH` (e.g. `v0.2.0`), pushed to `origin`:
-
-```
-git tag -a v0.2.0 -m "Couch 0.2.0" <commit>
-git push origin v0.2.0
-```
-
-- Tag the commit on `master` that already contains the version bump, i.e. after the branch or PR is merged. For a squash or merge commit, tag the resulting commit on `master`, not the branch commit.
-- The tag version must match `<Version>` in `Directory.Build.props` in the tagged commit.
-- Never move or delete an existing tag. If something went wrong, release the next PATCH version.
-- Push only the specific tag (`git push origin vX.Y.Z`), not `git push --tags`.

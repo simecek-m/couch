@@ -10,6 +10,9 @@
     <PackageReference Include="Microsoft.Win32.SystemEvents" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Couch.Devices\Couch.Devices.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Couch.Core.Tests" />
   </ItemGroup>
 </Project>

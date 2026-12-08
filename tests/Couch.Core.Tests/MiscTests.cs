@@ -1,5 +1,8 @@
 using Couch.Core.Settings;
 using Couch.Core.Windows;
+using Couch.Devices;
+using Couch.Plugins.DualSense;
+using Couch.Plugins.HyperX;
 
 namespace Couch.Core.Tests;
 
@@ -105,7 +108,7 @@ public class SettingsStoreTests
     }
 }
 
-public class ControllerPathTests
+public class DualSenseDetectTests
 {
     [Theory]
     [InlineData(@"\\?\HID#VID_054C&PID_0CE6&MI_03#8&1a2b&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}", true, false, false)]
@@ -115,10 +118,11 @@ public class ControllerPathTests
     [InlineData(@"\\?\HID#VID_046D&PID_C52B&MI_00#8&1&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}", false, false, false)]
     public void Recognizes_dualsense_and_connection_type(string path, bool match, bool edge, bool bluetooth)
     {
-        var (m, e) = ControllerService.IsDualSense(path);
-        Assert.Equal(match, m);
-        Assert.Equal(edge, e);
-        if (match) Assert.Equal(bluetooth, ControllerService.IsBluetooth(path));
+        var found = new DualSensePlugin().Detect([HidInterface.Parse(path)]).ToList();
+        Assert.Equal(match, found.Count == 1);
+        if (!match) return;
+        Assert.Equal(edge ? "DualSense Edge" : "DualSense", found[0].Name);
+        Assert.Equal(bluetooth ? DeviceConnection.Bluetooth : DeviceConnection.Usb, found[0].Connection);
     }
 }
 
@@ -146,16 +150,16 @@ public class BatteryParsingTests
     public void HyperX_reply_captured_on_real_dongle_is_28_percent()
     {
         var reply = Pad(64, 0x0C, 0x02, 0x03, 0x01, 0x00, 0x06, 0x1C, 0x0E, 0xB1);
-        Assert.Equal(28, BatteryService.ParseHyperX(reply, 0x06));
+        Assert.Equal(28, HyperXCloudPlugin.Parse(reply, 0x06));
     }
 
     [Fact]
     public void HyperX_ignores_other_reports_and_headset_off()
     {
-        Assert.Null(BatteryService.ParseHyperX(Pad(64, 0x0D, 0x02, 0x03, 0x01, 0x00, 0x06, 0x1C), 0x06));
-        Assert.Null(BatteryService.ParseHyperX(Pad(64, 0x0C, 0x02, 0x03, 0x01, 0x00, 0x48, 0x01), 0x06));
-        Assert.Null(BatteryService.ParseHyperX(Pad(64, 0x0C, 0x02, 0x03, 0x01, 0x00, 0x06, 0xFF), 0x06));
-        Assert.Equal(0, BatteryService.ParseHyperX(Pad(64, 0x0C, 0x02, 0x03, 0x01, 0x00, 0x48, 0x00), 0x48));
+        Assert.Null(HyperXCloudPlugin.Parse(Pad(64, 0x0D, 0x02, 0x03, 0x01, 0x00, 0x06, 0x1C), 0x06));
+        Assert.Null(HyperXCloudPlugin.Parse(Pad(64, 0x0C, 0x02, 0x03, 0x01, 0x00, 0x48, 0x01), 0x06));
+        Assert.Null(HyperXCloudPlugin.Parse(Pad(64, 0x0C, 0x02, 0x03, 0x01, 0x00, 0x06, 0xFF), 0x06));
+        Assert.Equal(0, HyperXCloudPlugin.Parse(Pad(64, 0x0C, 0x02, 0x03, 0x01, 0x00, 0x48, 0x00), 0x48));
     }
 
     [Theory]
@@ -163,7 +167,7 @@ public class BatteryParsingTests
     [InlineData(@"\\?\HID#VID_03F0&PID_06BE&MI_03&Col05#x#{4d1e55b2-f16f-11cf-88cb-001111000030}", true)]
     [InlineData(@"\\?\HID#VID_03F0&PID_02CC&MI_00#x#{4d1e55b2-f16f-11cf-88cb-001111000030}", false)]
     public void Finds_hyperx_dongle_interface(string path, bool expected) =>
-        Assert.Equal(expected, BatteryService.IsHyperXDongle(path));
+        Assert.Equal(expected, HyperXCloudPlugin.IsDongleControl(HidInterface.Parse(path)));
 
     [Fact]
     public void DualSense_usb_report_battery_and_charging()
@@ -171,13 +175,13 @@ public class BatteryParsingTests
         var r = new byte[64];
         r[0] = 0x01;
         r[53] = 0x17; // charging, level 7
-        Assert.Equal((75, true), BatteryService.ParseDualSense(r, 64));
+        Assert.Equal(new BatteryReading(75, true), DualSensePlugin.Parse(r, 64));
         r[53] = 0x03; // discharging, level 3
-        Assert.Equal((35, false), BatteryService.ParseDualSense(r, 64));
+        Assert.Equal(new BatteryReading(35, false), DualSensePlugin.Parse(r, 64));
         r[53] = 0x2A; // full
-        Assert.Equal((100, false), BatteryService.ParseDualSense(r, 64));
+        Assert.Equal(new BatteryReading(100, false), DualSensePlugin.Parse(r, 64));
         r[53] = 0xA0; // error
-        Assert.Null(BatteryService.ParseDualSense(r, 64));
+        Assert.Null(DualSensePlugin.Parse(r, 64));
     }
 
     [Fact]
@@ -186,10 +190,10 @@ public class BatteryParsingTests
         var r = new byte[78];
         r[0] = 0x31;
         r[54] = 0x0A;
-        Assert.Equal((100, false), BatteryService.ParseDualSense(r, 78));
+        Assert.Equal(new BatteryReading(100, false), DualSensePlugin.Parse(r, 78));
         var simple = new byte[78];
         simple[0] = 0x01;
-        Assert.Null(BatteryService.ParseDualSense(simple, 10));
+        Assert.Null(DualSensePlugin.Parse(simple, 10));
     }
 }
 

@@ -44,8 +44,8 @@ export function Segmented<T extends string>(props: {
 }
 
 /** Row with a checkbox (role checkbox); the whole row is clickable. */
-export function CheckRow(props: { label: string; description?: ReactNode; checked: boolean; onChange: (v: boolean) => void; last?: boolean }) {
-  const { label, description, checked, onChange, last } = props;
+export function CheckRow(props: { label: string; description?: ReactNode; icon?: ReactNode; checked: boolean; onChange: (v: boolean) => void; last?: boolean }) {
+  const { label, description, icon, checked, onChange, last } = props;
   return (
     <button
       type="button"
@@ -55,6 +55,7 @@ export function CheckRow(props: { label: string; description?: ReactNode; checke
       className="settings-row check-row"
       style={last ? { borderBottom: 'none' } : undefined}
     >
+      {icon}
       <span className="row-text">
         <span className="row-label">{label}</span>
         {description && <span className="row-desc">{description}</span>}
@@ -140,6 +141,8 @@ export const PX = {
   chevronLeft: 'M9 3h2v2h-2z M7 5h2v2h-2z M5 7h2v2h-2z M7 9h2v2h-2z M9 11h2v2h-2z',
   chevronDown: 'M3 5h2v2h-2z M5 7h2v2h-2z M7 9h2v2h-2z M9 7h2v2h-2z M11 5h2v2h-2z',
   chevronRight: 'M5 3h2v2h-2z M7 5h2v2h-2z M9 7h2v2h-2z M7 9h2v2h-2z M5 11h2v2h-2z',
+  folder: 'M1 3h6v1h1v1h7v9h-14z M2 6h12v7h-12z',
+  reload: 'M4 2h7v2h-7z M11 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1z M2 4h2v8h-2z M4 12h8v2h-8z M12 8h2v4h-2z',
   mouse: 'M5 2h6v12h-6z M6 3h4v10h-4z M7 4h2v3h-2z',
   keyboard: 'M1 4h14v8h-14z M2 5h12v6h-12z M3 6h2v1h-2z M6 6h2v1h-2z M9 6h2v1h-2z M12 6h1v1h-1z M4 9h8v1h-8z',
   // Keyboard shortcuts
@@ -168,6 +171,8 @@ export const Icon = {
   Check: (p: { size?: number }) => <Px d={PX.check} size={p.size ?? 32} />,
   Plus: () => <Px d={PX.plus} />,
   Mouse: () => <Px d={PX.mouse} />,
+  Folder: () => <Px d={PX.folder} />,
+  Reload: () => <Px d={PX.reload} />,
   Keyboard: () => <Px d={PX.keyboard} />,
   ChevronLeft: () => <Px d={PX.chevronLeft} />,
   ChevronRight: () => <Px d={PX.chevronRight} />,

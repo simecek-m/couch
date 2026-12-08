@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace Couch.Core.Windows;
+namespace Couch.Devices;
 
-/// <summary>Shared HID P/Invoke: listing interfaces, opening a device, report and feature report.</summary>
-internal static class Hid
+/// <summary>HID access for plugins: listing interfaces, opening a device, input, output and feature reports.</summary>
+public static class Hid
 {
     public static readonly Guid InterfaceGuid = new("4D1E55B2-F16F-11CF-88CB-001111000030");
 

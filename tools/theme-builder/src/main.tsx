@@ -34,6 +34,7 @@ const FRAMES: Frame[] = [
   { kind: 'desktop', view: 'controller', label: 'PC – settings, controller' },
   { kind: 'desktop', view: 'devices', label: 'PC – settings, devices' },
   { kind: 'desktop', view: 'phone', label: 'PC – settings, phone' },
+  { kind: 'desktop', view: 'plugins', label: 'PC – settings, plugins' },
   { kind: 'desktop', view: 'about', label: 'PC – about' },
   { kind: 'desktop', view: 'pair', label: 'PC – pairing' },
   { kind: 'desktop', view: 'failed', label: 'PC – errors' },

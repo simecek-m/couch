@@ -71,6 +71,24 @@ public sealed class DeviceAssignments
     public string? TvAudioId { get; set; }
 }
 
+/// <summary>Device plugins the user enabled (manifest ids). A plugin runs code inside Couch, so none is on by default.</summary>
+public sealed class PluginSettings
+{
+    /// <summary>Community plugins the user turned on (they are off by default).</summary>
+    public List<string> Enabled { get; set; } = [];
+
+    /// <summary>Built-in plugins the user turned off (they are on by default).</summary>
+    public List<string> Disabled { get; set; } = [];
+
+    public void Normalize()
+    {
+        Enabled = Clean(Enabled);
+        Disabled = Clean(Disabled);
+    }
+
+    private static List<string> Clean(List<string>? ids) => (ids ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
+}
+
 public sealed class PairedPhone
 {
     public string Id { get; set; } = "";
@@ -106,6 +124,8 @@ public sealed class CouchSettings
 
     public List<PairedPhone> Phones { get; set; } = [];
 
+    public PluginSettings Plugins { get; set; } = new();
+
     public static Dictionary<ModeId, ModeConfig> DefaultModes() => new()
     {
         [ModeId.Couch] = new ModeConfig { Display = DisplayTarget.Tv, Audio = AudioTarget.Headphones, Steam = SteamAction.BigPicture },
@@ -133,6 +153,8 @@ public sealed class CouchSettings
         if (!Enum.IsDefined(Language)) Language = DefaultLanguage();
         Devices ??= new();
         Phones ??= [];
+        Plugins ??= new();
+        Plugins.Normalize();
         SchemaVersion = CurrentSchemaVersion;
     }
 

@@ -1,33 +1,37 @@
 using Couch.Core.Modes;
 using Couch.Core.Services;
 using Couch.Core.Settings;
+using Couch.Devices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Couch.Core.Automation;
 
-/// <summary>Activates a mode according to the settings on a settled controller event.</summary>
+/// <summary>Activates a mode according to the settings when a controller (of any plugin) settles on or off.</summary>
 public sealed class AutomationService : IDisposable
 {
-    private readonly IControllerService _controller;
+    private readonly IDeviceService _devices;
     private readonly ModeService _modes;
     private readonly ISettingsStore _settings;
     private readonly ILogger _log;
 
-    public AutomationService(IControllerService controller, ModeService modes, ISettingsStore settings, ILogger<AutomationService>? log = null)
+    public AutomationService(IDeviceService devices, ModeService modes, ISettingsStore settings, ILogger<AutomationService>? log = null)
     {
-        _controller = controller;
+        _devices = devices;
         _modes = modes;
         _settings = settings;
         _log = (ILogger?)log ?? NullLogger.Instance;
-        _controller.StateChanged += OnStateChanged;
+        _devices.PresenceChanged += OnPresenceChanged;
     }
 
     /// <summary>The last started activation (for tests).</summary>
     internal Task? LastActivation { get; private set; }
 
-    private void OnStateChanged(ControllerState prev, ControllerState next)
+    private void OnPresenceChanged(IReadOnlyList<DetectedDevice> before, IReadOnlyList<DetectedDevice> after)
     {
+        var prev = ControllerState.From(before);
+        var next = ControllerState.From(after);
+        if (prev == next) return;
         var target = Decide(prev, next, _settings.Current.Controller);
         if (target is null)
         {
@@ -55,19 +59,20 @@ public sealed class AutomationService : IDisposable
         if (!cfg.Enabled) return null;
         bool wasOn = prev.Connection != ControllerConnection.None;
         bool isOn = next.Connection != ControllerConnection.None;
+        // "Bluetooth only" means wireless only: Bluetooth or the vendor's dongle, not a charging cable.
         bool btOnly = cfg.Connection == ConnectionFilter.BluetoothOnly;
 
         if (!wasOn && isOn)
         {
-            if (btOnly && next.Connection != ControllerConnection.Bluetooth) return null;
+            if (btOnly && !next.IsWireless) return null;
             return ToMode(cfg.OnConnect);
         }
         if (wasOn && !isOn)
         {
-            if (btOnly && prev.Connection != ControllerConnection.Bluetooth) return null;
+            if (btOnly && !prev.IsWireless) return null;
             return ToMode(cfg.OnDisconnect);
         }
-        // Switching between cable and Bluetooth keeps the controller connected: change nothing.
+        // Switching between cable and wireless keeps the controller connected: change nothing.
         return null;
     }
 
@@ -78,5 +83,5 @@ public sealed class AutomationService : IDisposable
         _ => null,
     };
 
-    public void Dispose() => _controller.StateChanged -= OnStateChanged;
+    public void Dispose() => _devices.PresenceChanged -= OnPresenceChanged;
 }

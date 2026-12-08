@@ -4,7 +4,7 @@ using Couch.Core.Settings;
 
 namespace Couch.Host.Web;
 
-/// <summary>App state for clients. The phone gets only a subset without settings and pairing (device batteries included).</summary>
+/// <summary>App state for clients. The phone gets only a subset without settings and pairing (devices included).</summary>
 public static class StateBuilder
 {
     public static object Desktop(CouchRuntime rt)
@@ -22,20 +22,38 @@ public static class StateBuilder
             activatingMode = rt.Modes.ActivatingMode,
             lastResult = Result(rt.Modes.LastResult),
             modes = s.Modes,
-            controller = Controller(rt.Controller.Current),
-            batteries = Batteries(rt),
+            controller = Controller(rt),
+            devices = Devices(rt),
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
             audio = Audio(rt),
             appearance = s.Appearance,
             language = s.Language,
-            settings = new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices },
+            settings = new { controller = s.Controller, system = s.System, server = s.Server, devices = s.Devices, plugins = s.Plugins },
             remote = new
             {
                 running = rt.Remote.IsRunning,
                 port = rt.Remote.Port,
                 address = rt.Remote.Address,
                 error = rt.Remote.Error,
+            },
+            plugins = new
+            {
+                directory = rt.Plugins.UserDirectory,
+                list = rt.Plugins.Plugins.Select(p => new
+                {
+                    id = p.Id,
+                    name = p.Name,
+                    version = p.Version,
+                    description = p.Description,
+                    author = p.Author,
+                    folder = p.Folder,
+                    builtIn = p.BuiltIn,
+                    kinds = p.Kinds,
+                    enabled = p.Enabled,
+                    loaded = p.Loaded,
+                    error = p.Error,
+                }),
             },
             phones = s.Phones.Select(p => new { id = p.Id, name = p.Name, pairedAt = p.PairedAt, lastSeen = p.LastSeen, connected = connected.Contains(p.Id) }),
             pairing = new
@@ -62,8 +80,8 @@ public static class StateBuilder
             steam = rt.Steam.GetState(),
             volume = rt.Audio.GetVolume(),
             audio = Audio(rt),
-            controller = Controller(rt.Controller.Current),
-            batteries = Batteries(rt),
+            controller = Controller(rt),
+            devices = Devices(rt),
             appearance = s.Appearance,
             language = s.Language,
         };
@@ -84,8 +102,16 @@ public static class StateBuilder
         steps = r.Steps.Select(x => new { step = x.Step, status = x.Status, message = x.Message }),
     };
 
-    private static object Batteries(CouchRuntime rt) =>
-        rt.Batteries.Current.Select(b => new { kind = b.Kind, name = b.Name, percent = b.Percent, charging = b.Charging }).ToArray();
+    private static object Devices(CouchRuntime rt) =>
+        rt.Devices.Devices.Select(d => new
+        {
+            id = d.Device.Id,
+            plugin = d.Device.PluginId,
+            kind = d.Device.Kind,
+            name = d.Device.Name,
+            connection = d.Device.Connection,
+            battery = d.Battery is { } b ? new { percent = b.Percent, charging = b.Charging } : null,
+        }).ToArray();
 
     /// <summary>Which role the default output has (null = neither) and which roles are connected.</summary>
     private static object Audio(CouchRuntime rt)
@@ -96,5 +122,9 @@ public static class StateBuilder
         return new { output = role, headphones = outputs.Any(o => o.IsHeadphones), tv = outputs.Any(o => o.IsTv) };
     }
 
-    private static object Controller(ControllerState c) => new { connection = c.Connection, name = c.Name };
+    private static object Controller(CouchRuntime rt)
+    {
+        var c = ControllerState.From(rt.Devices.Present);
+        return new { connection = c.Connection, name = c.Name };
+    }
 }

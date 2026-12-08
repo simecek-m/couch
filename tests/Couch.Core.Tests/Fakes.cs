@@ -1,5 +1,6 @@
 using Couch.Core.Services;
 using Couch.Core.Settings;
+using Couch.Devices;
 
 namespace Couch.Core.Tests;
 
@@ -74,15 +75,40 @@ public sealed class FakeSteam(CallLog log) : ISteamService
     }
 }
 
-public sealed class FakeController : IControllerService
+/// <summary>Device service driven by hand: <see cref="Set"/> settles the given controller connection at once.</summary>
+public sealed class FakeDevices : IDeviceService
 {
-    public ControllerState Current { get; private set; } = ControllerState.Disconnected;
-    public event Action<ControllerState, ControllerState>? StateChanged;
+    public IReadOnlyList<DetectedDevice> Present { get; private set; } = [];
+    public IReadOnlyList<DeviceStatus> Devices => Present.Select(d => new DeviceStatus(d, null)).ToList();
+    public event Action<IReadOnlyList<DetectedDevice>, IReadOnlyList<DetectedDevice>>? PresenceChanged;
+    public event Action? Changed;
 
     public void Set(ControllerConnection c)
     {
-        var prev = Current;
-        Current = new ControllerState(c, c == ControllerConnection.None ? null : "DualSense");
-        StateChanged?.Invoke(prev, Current);
+        var prev = Present;
+        Present = c switch
+        {
+            ControllerConnection.None => [],
+            _ => [new DetectedDevice("controller", "DualSense", DeviceKind.Controller,
+                c == ControllerConnection.Usb ? DeviceConnection.Usb : c == ControllerConnection.Wireless ? DeviceConnection.Wireless : DeviceConnection.Bluetooth, ["path"]) { PluginId = "dualsense" }],
+        };
+        PresenceChanged?.Invoke(prev, Present);
+        Changed?.Invoke();
+    }
+}
+
+/// <summary>HID interfaces set by hand.</summary>
+public sealed class FakeHid : IHidSource
+{
+    public List<HidInterface> Interfaces { get; } = [];
+    public event Action? Changed;
+
+    public IReadOnlyList<HidInterface> Enumerate() => Interfaces.ToList();
+
+    public void Set(params string[] paths)
+    {
+        Interfaces.Clear();
+        Interfaces.AddRange(paths.Select(HidInterface.Parse));
+        Changed?.Invoke();
     }
 }

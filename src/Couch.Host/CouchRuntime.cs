@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using Couch.Core.Automation;
+using Couch.Core.Devices;
 using Couch.Core.Localization;
 using Couch.Core.Modes;
 using Couch.Core.Pairing;
@@ -21,8 +22,8 @@ public sealed class CouchRuntime : IDisposable
     public IDisplayService Display { get; }
     public IAudioService Audio { get; }
     public ISteamService Steam { get; }
-    public IControllerService Controller { get; }
-    public IBatteryService Batteries { get; }
+    public PluginManager Plugins { get; }
+    public IDeviceService Devices { get; }
     public IInputService Input { get; }
     public ModeService Modes { get; }
     public AutomationService Automation { get; }
@@ -60,11 +61,18 @@ public sealed class CouchRuntime : IDisposable
         Display = Track(new DisplayService(Settings, loggerFactory.CreateLogger<DisplayService>()));
         Audio = Track(new AudioService(Settings, loggerFactory.CreateLogger<AudioService>()));
         Steam = Track(new SteamService(loggerFactory.CreateLogger<SteamService>()));
-        Controller = Track(new ControllerService(loggerFactory.CreateLogger<ControllerService>()));
-        Batteries = Track(new BatteryService(Controller, loggerFactory.CreateLogger<BatteryService>()));
+        // Device plugins: the built-in ones (on unless turned off) and community ones from %APPDATA%\Couch\plugins
+        // (loaded only once enabled in the settings).
+        Plugins = Track(new PluginManager(Path.Combine(dir, "plugins"),
+            [typeof(Couch.Plugins.DualSense.DualSensePlugin).Assembly, typeof(Couch.Plugins.HyperX.HyperXCloudPlugin).Assembly],
+            Settings, loggerFactory));
+        var hid = Track(new HidWatcher(loggerFactory.CreateLogger<HidWatcher>()));
+        var devices = Track(new DeviceService(Plugins.Active, hid, loggerFactory.CreateLogger<DeviceService>()));
+        Plugins.ActiveChanged += devices.SetPlugins;
+        Devices = devices;
         Input = new InputService(loggerFactory.CreateLogger<InputService>());
         Modes = new ModeService(Settings, Display, Audio, Steam, log: loggerFactory.CreateLogger<ModeService>());
-        Automation = Track(new AutomationService(Controller, Modes, Settings, loggerFactory.CreateLogger<AutomationService>()));
+        Automation = Track(new AutomationService(Devices, Modes, Settings, loggerFactory.CreateLogger<AutomationService>()));
         Pairing = new PairingService(Settings, log: loggerFactory.CreateLogger<PairingService>());
 
         Hub = Track(new StateHub(this, loggerFactory.CreateLogger<StateHub>()));
@@ -78,8 +86,8 @@ public sealed class CouchRuntime : IDisposable
         Audio.VolumeChanged += Hub.NotifyChanged;
         Audio.DevicesChanged += Hub.NotifyChanged;
         Display.Changed += Hub.NotifyChanged;
-        Controller.StateChanged += (_, _) => Hub.NotifyChanged();
-        Batteries.Changed += Hub.NotifyChanged;
+        Devices.Changed += Hub.NotifyChanged;
+        Plugins.Changed += Hub.NotifyChanged;
         Pairing.Changed += Hub.NotifyChanged;
         Pairing.DevicesChanged += Hub.NotifyChanged;
         Pairing.DeviceRemoved += id => Hub.DisconnectDevice(id);

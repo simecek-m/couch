@@ -1,24 +1,24 @@
-using Couch.Core.Services;
-
-namespace Couch.Core.Controller;
+namespace Couch.Core.Devices;
 
 /// <summary>
-/// Debounces the controller state. Bluetooth usually connects and disconnects several times while turning on,
+/// Debounces a state. Bluetooth usually connects and disconnects several times while a device turns on,
 /// so a change is reported only once the raw state stays unchanged for the whole <see cref="Delay"/>.
 /// </summary>
-public sealed class ControllerStateTracker : IDisposable
+public sealed class StableStateTracker<T> : IDisposable where T : notnull
 {
     public static readonly TimeSpan DefaultDelay = TimeSpan.FromSeconds(2);
 
     private readonly TimeProvider _time;
+    private readonly IEqualityComparer<T> _comparer;
     private readonly object _gate = new();
     private readonly ITimer _timer;
-    private ControllerState _raw;
-    private ControllerState _stable;
+    private T _raw;
+    private T _stable;
 
-    public ControllerStateTracker(ControllerState initial, TimeProvider? time = null, TimeSpan? delay = null)
+    public StableStateTracker(T initial, TimeProvider? time = null, TimeSpan? delay = null, IEqualityComparer<T>? comparer = null)
     {
         _time = time ?? TimeProvider.System;
+        _comparer = comparer ?? EqualityComparer<T>.Default;
         Delay = delay ?? DefaultDelay;
         _raw = _stable = initial;
         _timer = _time.CreateTimer(_ => Fire(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
@@ -26,12 +26,12 @@ public sealed class ControllerStateTracker : IDisposable
 
     public TimeSpan Delay { get; }
 
-    public ControllerState Stable { get { lock (_gate) return _stable; } }
+    public T Stable { get { lock (_gate) return _stable; } }
 
     /// <summary>A settled change (previous, new).</summary>
-    public event Action<ControllerState, ControllerState>? StableChanged;
+    public event Action<T, T>? StableChanged;
 
-    public void Observe(ControllerState raw)
+    public void Observe(T raw)
     {
         lock (_gate)
         {
@@ -42,10 +42,10 @@ public sealed class ControllerStateTracker : IDisposable
 
     private void Fire()
     {
-        ControllerState prev, next;
+        T prev, next;
         lock (_gate)
         {
-            if (_raw == _stable) return;
+            if (_comparer.Equals(_raw, _stable)) return;
             prev = _stable;
             next = _raw;
             _stable = _raw;

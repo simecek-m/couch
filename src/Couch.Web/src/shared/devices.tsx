@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { useT, type Dict } from './i18n';
-import type { CommonState, DeviceBattery } from './types';
+import type { BatteryState, CommonState, DeviceInfo, DeviceKind } from './types';
 import { DeviceIcon, Icon, type DeviceStatus } from './ui';
 
 /** Low battery: 20 % or less and not charging. */
-export const isLow = (b: DeviceBattery) => b.percent !== null && b.percent <= 20 && !b.charging;
+export const isLow = (b: BatteryState) => b.percent !== null && b.percent <= 20 && !b.charging;
 
 /** Battery percentage with an icon; a lightning bolt while charging, red below 20 %. */
-export function Battery({ battery }: { battery: DeviceBattery }) {
+export function Battery({ battery }: { battery: BatteryState }) {
   const t = useT();
   if (battery.percent === null) return null;
   const p = Math.max(0, Math.min(100, battery.percent));
@@ -32,36 +32,46 @@ export interface DeviceRow {
   name: string;
   detail: string;
   status: DeviceStatus;
-  battery?: DeviceBattery;
+  battery?: BatteryState;
 }
 
-/** Controller and headset with status and battery – the same on the PC and the phone. */
-export function deviceRows(state: Pick<CommonState, 'controller' | 'batteries'>, t: Dict): DeviceRow[] {
-  const rows: DeviceRow[] = [];
-  const connected = state.controller.connection !== 'none';
-  const pad = connected ? state.batteries.find((b) => b.kind === 'controller') : undefined;
-  // Battery read but without a value = the controller reports a charging error or can't be read.
-  const padProblem = connected && pad !== undefined && (pad.percent === null || isLow(pad));
-  rows.push({
-    key: 'controller',
-    icon: <Icon.Gamepad />,
-    name: state.controller.name ?? 'DualSense',
-    detail: padProblem && pad?.percent === null ? t.batteryUnreadable : t.controllerConnection[state.controller.connection],
-    status: !connected ? 'off' : padProblem ? 'problem' : 'on',
-    battery: pad,
-  });
-  const headset = state.batteries.find((b) => b.kind === 'headset');
-  if (headset) {
-    rows.push({
-      key: 'headset',
-      icon: <Icon.Headphones />,
-      name: headset.name,
-      detail: headset.percent === null ? t.headsetOff : headset.charging ? t.charging : isLow(headset) ? t.lowBattery : t.connected,
-      status: headset.percent === null ? 'off' : isLow(headset) ? 'problem' : 'on',
-      battery: headset,
-    });
+export const KIND_ICONS: Record<DeviceKind, () => ReactNode> = {
+  controller: () => <Icon.Gamepad />,
+  headset: () => <Icon.Headphones />,
+  mouse: () => <Icon.Mouse />,
+  keyboard: () => <Icon.Keyboard />,
+  other: () => <Icon.Apps />,
+};
+
+/**
+ * Devices from the plugins with status and battery, the same on the PC and the phone. Controllers come first;
+ * with none connected, a placeholder row says so.
+ */
+export function deviceRows(state: Pick<CommonState, 'devices'>, t: Dict): DeviceRow[] {
+  const order = (d: DeviceInfo) => (d.kind === 'controller' ? 0 : 1);
+  const devices = [...state.devices].sort((a, b) => order(a) - order(b));
+  const rows = devices.map((d) => deviceRow(d, t));
+  if (!devices.some((d) => d.kind === 'controller')) {
+    rows.unshift({ key: 'controller', icon: KIND_ICONS.controller(), name: t.controllerPlaceholder, detail: t.controllerConnection.none, status: 'off' });
   }
   return rows;
+}
+
+function deviceRow(d: DeviceInfo, t: Dict): DeviceRow {
+  const b = d.battery ?? undefined;
+  const base = { key: d.id, icon: KIND_ICONS[d.kind](), name: d.name, battery: b };
+  if (d.kind === 'controller') {
+    // A controller is on while it's present; no battery value means it reports a charging error or can't be read.
+    const problem = b !== undefined && (b.percent === null || isLow(b));
+    return { ...base, detail: b?.percent === null ? t.batteryUnreadable : t.controllerConnection[d.connection], status: problem ? 'problem' : 'on' };
+  }
+  // Other devices can be present (their dongle is) yet turned off: no answer to the battery query.
+  if (b === undefined) return { ...base, detail: t.connected, status: 'on' };
+  return {
+    ...base,
+    detail: b.percent === null ? (d.kind === 'headset' ? t.headsetOff : t.deviceOff) : b.charging ? t.charging : isLow(b) ? t.lowBattery : t.connected,
+    status: b.percent === null ? 'off' : isLow(b) ? 'problem' : 'on',
+  };
 }
 
 /** Device row: icon colored by status, name, status and battery on the right. */
